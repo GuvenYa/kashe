@@ -2,7 +2,8 @@
 
 Hazirlayan: Guven + Claude, 28 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ilk paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-28`), onizleme turu bekliyor.
+Durum: DALDA (`duzeltme-28`). Ilk onizleme turu iki sorun cikardi; ikisi de ikinci commit'te duzeltildi, ikinci tur
+bekliyor.
 
 ## 28-A Ayni kisi ekibe iki kez eklenemez (bulgu 164, 166; Fahri satir 41, 43)
 
@@ -61,12 +62,26 @@ Acik: dugme simdilik yalniz etkinlik SAYFASINDA; merkezdeki kartta kisa yol Duze
 ## Dogrulama
 
 - `tsc --noEmit` ve `eslint` (degisen dort dosya + dort yeni dosya) temiz.
-- Onizleme turu (yapilacak), Lumen ile Sahne'de bir test etkinliginde:
-  - Adaylar: "Ekipte" isareti; ikinci "Ekibi olustur" mukerrer eklemiyor; dugme metni.
-  - Ekip: "Kac kisi?" azalt / artir; onayla -> "Duzenlemeye ac"; ayni kisiyi havuzdan ikinci kez ekleme denemesi.
-  - Hizli bakis: uc giris noktasi, Escape ve disari tiklama, yeni sekme baglantisi, 375 px.
-  - "Kendi ekibimle devam et" karti (1280 ve 375 px).
-  - Etkinligi iptal: onay kutusu, "Sonuclanmayan" sekmesi; onayli teklifi olan etkinlikte engel mesaji.
+- Onizleme turu 1 (28 Kas, `dpl_ASK8qLNgam5qechuw75afHx25cz7`, ilk commit), Lumen, etkinlik `b6398872...`:
+  - Hizli bakis: "Profili gor" -> pencere (Can U.: kategori, sehir, puan, tanitim, uc hizmet ve fiyat, bes gorsel,
+    "Profili yeni sekmede ac"); Escape kapatiyor, sayfa yerinde kaliyor. TAMAM.
+  - "Kendi ekibimle devam et" karti tam genislikte (858 / 954 px), dugme belirgin. TAMAM.
+  - Mukerrer: "Ekibe 4 kisi ekle" -> 4 uye; Adaylar'a donunce 4 "Ekipte" isareti ve dugme "Ekip sekmesine git";
+    basinca yeni uye EKLENMIYOR (4 uye). TAMAM.
+  - Havuzdan ikinci kez: ekipteki "Can Uysal" Videograf rolunde havuzdan secildi -> "Can Uysal bu rolde ekipte zaten
+    var.", uye sayisi degismedi. TAMAM (istemci kontrolu; sunucudaki kimlik kontrolu arayuzden tetiklenemedi).
+  - Ekip kilidi: dort uye "Onaylandi" -> "Onayla" -> "Ekip - Onaylandi", "Cikar" ve "Kac kisi?" gizli, not gorunuyor;
+    "Duzenlemeye ac" -> "Ekip - Onerildi", dugmeler geri geldi. TAMAM.
+  - BULUNDU 1: "Kac kisi?" bes denemenin ikisinde TAKILDI (sunucu sayiyi yazdi ama dugmeler sayfa yenilenene kadar
+    kapali kaldi). Neden: eylemden sonra ayrica `router.refresh()` cagriliyordu; arka arkaya eylemde gecis
+    cozulmuyor. Ayni sayfadaki uye durumu eylemleri (yenileme cagirmayan) dort kez art arda sorunsuz calisti.
+    DUZELTILDI (ikinci commit): `router.refresh()` kaldirildi; eylemin `revalidatePath`'i yeterli.
+  - BULUNDU 2: "Etkinligi iptal et" onay kutusu panel basliginin icinde acilinca satiri tasiriyordu (kutu 1325 px,
+    pencere 1209 px; yatay kaydirma). DUZELTILDI (ikinci commit): onay ayri PENCEREDE aciliyor.
+  - Ek (ikinci commit): Ekip sekmesindeki uye kartinda da "Profili gor" hizli bakis penceresini aciyor.
+  - Sahne'de kalan veri: test etkinliginin ekibinde 4 onayli uye (Can Uysal, Levent Avci ...), ekip "Onerildi".
+- Onizleme turu 2 (yapilacak, ikinci commit): "Kac kisi?" art arda basis; iptal penceresi ve GERCEK iptal (sihirbazla
+  acilan atilacak bir etkinlikte); onayli ekibe Adaylar'dan ekleme engeli; 375 px.
 
 ## Bu dala giren dokumanlar
 

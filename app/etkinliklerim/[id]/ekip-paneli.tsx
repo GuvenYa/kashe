@@ -31,6 +31,7 @@ import {
   updateCrewMember,
 } from './ekip-actions';
 import { rolIhtiyaciGuncelle } from './aday-actions';
+import { ProfilHizliBakisPenceresi } from '@/app/components/profil-hizli-bakis';
 import {
   listCrewCommercials,
   snapshotCrewCommercial,
@@ -122,6 +123,11 @@ export function EkipPaneli({
    */
   const [rolsuzAcik, setRolsuzAcik] = useState<Record<number, boolean>>({});
   const [notDuzenlenen, setNotDuzenlenen] = useState<string | null>(null);
+  // Duzeltme 28-D: uye kartindaki "Profili gor" sayfadan cikarmaz.
+  const [hizliBakis, setHizliBakis] = useState<{
+    providerId: string;
+    ad: string;
+  } | null>(null);
   const [notMetni, setNotMetni] = useState('');
 
   // Ic maliyet karti — tembel yukleme (acilinca tek RPC, tum ekip).
@@ -239,10 +245,13 @@ export function EkipPaneli({
   function ihtiyacDegistir(roleId: number, yeni: number) {
     if (yeni < 1 || yeni > 100) return;
     mesajlariTemizle();
+    // `router.refresh()` YOK (onizleme turu, 28 Kas): eylem `revalidatePath`
+    // yaziyor, sayfa ayni yanitla tazeleniyor. Ayrica yenileme istenince
+    // arka arkaya basista sonraki eylemin gecisi takili kaliyor, dugmeler
+    // sayfa yenilenene kadar kapali duruyordu (uye eklemedeki gibi birakildi).
     startTransition(async () => {
       const res = await rolIhtiyaciGuncelle({ eventId, roleId, adet: yeni });
       if (!res.success) setHata(res.error);
-      else router.refresh();
     });
   }
 
@@ -715,12 +724,15 @@ export function EkipPaneli({
                     <p className="text-sm text-ink-72 mt-1">Not: {u.not}</p>
                   )}
                   {u.providerId && (
-                    <Link
-                      href={`/p/${u.providerId}`}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHizliBakis({ providerId: u.providerId!, ad: u.ad })
+                      }
                       className="kashe-tap text-sm text-brand-ink hover:underline inline-block mt-1"
                     >
                       Profili gör
-                    </Link>
+                    </button>
                   )}
                 </div>
 
@@ -1183,6 +1195,13 @@ export function EkipPaneli({
             </div>
           )}
         </div>
+      )}
+      {hizliBakis && (
+        <ProfilHizliBakisPenceresi
+          providerId={hizliBakis.providerId}
+          ad={hizliBakis.ad}
+          onKapat={() => setHizliBakis(null)}
+        />
       )}
     </div>
   );
