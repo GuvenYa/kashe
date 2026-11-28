@@ -88,6 +88,61 @@ function metin(v: string | null | undefined, enFazla: number): string | null {
   return t.slice(0, enFazla);
 }
 
+type Istemci = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Duzeltme 28-A (Fahri satir 41, 43): uye eklemeden once ekibe bakilir.
+ *  - Ekip onayli ya da iptal ise ekleme yapilmaz (arayuzdeki kilidin sunucu
+ *    karsiligi; veritabani bunu engellemiyordu, Adaylar'dan eklenebiliyordu).
+ *  - Ayni kaynak (saglayici ya da havuz kaydi) AYNI ROLDE zaten varsa eklenmez.
+ * Ayni kisi FARKLI rolde eklenebilir (bir kisi iki is ustlenebilir).
+ */
+async function eklemeOnKontrol(
+  supabase: Istemci,
+  crewId: string,
+  roleId: number,
+  kaynak: { kolon: 'provider_id' | 'talent_record_id'; deger: string }
+): Promise<{ tamam: true } | { tamam: false; tekrar: boolean; error: string }> {
+  const [ekipRes, uyeRes] = await Promise.all([
+    supabase.from('crews').select('status').eq('id', crewId).maybeSingle(),
+    supabase
+      .from('crew_members')
+      .select('id')
+      .eq('crew_id', crewId)
+      .eq('role_id', roleId)
+      .eq(kaynak.kolon, kaynak.deger)
+      .limit(1),
+  ]);
+  const durum =
+    (ekipRes.data as unknown as { status: string } | null)?.status ?? null;
+  if (!durum) {
+    return { tamam: false, tekrar: false, error: 'Ekip bulunamadı.' };
+  }
+  if (durum === 'confirmed') {
+    return {
+      tamam: false,
+      tekrar: false,
+      error:
+        'Ekip onaylı. Üye eklemek için Ekip sekmesinde "Düzenlemeye aç" de.',
+    };
+  }
+  if (durum === 'cancelled') {
+    return {
+      tamam: false,
+      tekrar: false,
+      error: 'İptal edilmiş ekibe üye eklenemez.',
+    };
+  }
+  if ((uyeRes.data ?? []).length > 0) {
+    return {
+      tamam: false,
+      tekrar: true,
+      error: 'Bu kişi bu rolde ekipte zaten var.',
+    };
+  }
+  return { tamam: true };
+}
+
 /** Ekip kurar. `organizationId` NULL -> bireysel ekip. */
 export async function createCrew(input: {
   eventId: string;
@@ -172,6 +227,11 @@ export async function addCrewMemberFromCandidate(input: {
   providerId: string;
   matchCandidateId: string;
   sortOrder?: number;
+  /**
+   * Duzeltme 28-A: toplu aktarimda (Adaylar -> "Ekibi olustur") zaten ekipte
+   * olan aday HATA sayilmaz, atlanir. Tek tek eklemede hata mesaji doner.
+   */
+  tekrariAtla?: boolean;
 }): Promise<ActionResult> {
   if (!UUID_KALIBI.test(input.crewId) || !UUID_KALIBI.test(input.providerId)) {
     return { success: false, error: 'Kayıt geçersiz.' };
@@ -185,6 +245,15 @@ export async function addCrewMemberFromCandidate(input: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Giriş yapmalısın.' };
+
+  const on = await eklemeOnKontrol(supabase, input.crewId, input.roleId, {
+    kolon: 'provider_id',
+    deger: input.providerId,
+  });
+  if (!on.tamam) {
+    if (on.tekrar && input.tekrariAtla) return { success: true };
+    return { success: false, error: on.error };
+  }
 
   const { error } = await supabase.from('crew_members').insert({
     crew_id: input.crewId,
@@ -234,17 +303,46 @@ export async function addCrewMemberFromPool(input: {
   } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Giriş yapmalısın.' };
 
-  const { error } = await supabase.from('crew_members').insert({
-    crew_id: input.crewId,
-    role_id: input.roleId,
-    talent_record_id: input.talentRecordId,
-    status: 'proposed',
-    sort_order: input.sortOrder ?? 0,
+  const on = await eklemeOnKontrol(supabase, input.crewId, input.roleId, {
+    kolon: 'talent_record_id',
+    deger: input.talentRecordId,
   });
+  if (!on.tamam) return { success: false, error: on.error };
+
+  const { data: eklenen, error } = await supabase
+    .from('crew_members')
+    .insert({
+      crew_id: input.crewId,
+      role_id: input.roleId,
+      talent_record_id: input.talentRecordId,
+      status: 'proposed',
+      sort_order: input.sortOrder ?? 0,
+    })
+    .select('id, provider_id')
+    .single();
 
   if (error) {
     console.error('[ekip] havuz uye', error);
     return { success: false, error: ekipHataMesaji(error) };
+  }
+
+  // Duzeltme 28-A (Fahri satir 43): havuz kaydi bir Kashe uyesine bagliysa
+  // tetikleyici `provider_id`'yi turetir. Ayni saglayici bu rolde adaylardan
+  // ZATEN eklenmisse yeni satir geri alinir (iki "Naz Guler" olmasin).
+  const yeni = eklenen as unknown as { id: string; provider_id: string | null };
+  if (yeni?.provider_id) {
+    const { data: ayniKisi } = await supabase
+      .from('crew_members')
+      .select('id')
+      .eq('crew_id', input.crewId)
+      .eq('role_id', input.roleId)
+      .eq('provider_id', yeni.provider_id)
+      .neq('id', yeni.id)
+      .limit(1);
+    if ((ayniKisi ?? []).length > 0) {
+      await supabase.from('crew_members').delete().eq('id', yeni.id);
+      return { success: false, error: 'Bu kişi bu rolde ekipte zaten var.' };
+    }
   }
 
   revalidatePath(`/etkinliklerim/${input.eventId}`);

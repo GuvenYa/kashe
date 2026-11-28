@@ -3,8 +3,8 @@
 Hazirlayan: Guven + Claude, 14 Kasim 2026. Kaynak: Duzeltme 25 ve 26 onizleme turlarinda not edilen gozlemler (Fahri'nin
 "Sorular" sekmesindeki yanitlar beklenirken). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-27`), onizleme turu TAMAM (14 Kas); uretim bekliyor. Turda taramanin kacirdigi altinci sayfa
-(`/ilanlar`) bulundu; ikinci commit'te.
+Durum: URETIMDE (14 Kas; main = sahne = 1e616d7; uretim derlemesi `dpl_7DtEeeHu7YR212fE71ZtjbZ6Vh6U`, Sahne adresi
+`dpl_AMutfxd7zhGqRtM6VeLWwjYXZoFM`). Turda taramanin kacirdigi altinci sayfa (`/ilanlar`) bulundu; ikinci commit'te.
 
 ## Tarama
 
@@ -61,6 +61,10 @@ Sahne'de bir ekibi onaylamak gerekir (veri yazar); bu turda denenmedi.
   - Bulundu: `/ilanlar` listesinde `main` yok (yukaridaki tarama duzeltmesi). Ikinci commit: tek satirlik ayni
     degisiklik; `tsc` ve `eslint` temiz. Uretim sonrasi Sahne adresinde bakilacak.
   - Tur sonunda cikis yapildi; veri yazilmadi.
+- Uretim sonrasi (14 Kas, 04:00): kashe.net girissiz `/ilanlar` tek `main`, 8 ilan, gorunum ayni, `fra1::fra1`; Kesfet
+  34 kart. Uretimde ilan DETAYI acilmadi (goruntulenme sayacini artirir; uretim salt okunur kalsin). Sahne adresi,
+  girissiz: `/ilanlar` tek `main`, 12 ilan, 375 px tasma yok; ilan detayinda sekme basligi "Bayi toplantisi icin
+  sunucu - Kashe".
 
 ## Bu dala giren dokumanlar
 

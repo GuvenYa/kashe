@@ -30,6 +30,7 @@ import {
   setCrewStatus,
   updateCrewMember,
 } from './ekip-actions';
+import { rolIhtiyaciGuncelle } from './aday-actions';
 import {
   listCrewCommercials,
   snapshotCrewCommercial,
@@ -231,11 +232,40 @@ export function EkipPaneli({
     });
   }
 
+  /**
+   * Duzeltme 28-B (Fahri satir 41): rolun kisi sayisi Ekip sekmesinden de
+   * degisir (onceden yalniz Adaylar'da). Ayni eylem: `rolIhtiyaciGuncelle`.
+   */
+  function ihtiyacDegistir(roleId: number, yeni: number) {
+    if (yeni < 1 || yeni > 100) return;
+    mesajlariTemizle();
+    startTransition(async () => {
+      const res = await rolIhtiyaciGuncelle({ eventId, roleId, adet: yeni });
+      if (!res.success) setHata(res.error);
+      else router.refresh();
+    });
+  }
+
   function havuzdanEkle(blok: EkipRolBloku) {
     if (!ekip) return;
     const recordId = havuzSecimi[blok.roleId] ?? '';
     if (!recordId) {
       setHata('Havuzdan bir kişi seç.');
+      return;
+    }
+    // Duzeltme 28-A (Fahri satir 43): ayni adla biri bu rolde ekipteyse
+    // eklenmez (havuz kaydi Kashe uyesine bagli degilse kimlik karsilastirmasi
+    // yapilamaz; ad yeterli isaret).
+    const secilen = blok.havuz.find((h) => h.recordId === recordId);
+    const adAnahtari = (s: string) => s.trim().toLocaleLowerCase('tr');
+    if (
+      secilen &&
+      uyeler.some(
+        (u) =>
+          u.roleId === blok.roleId && adAnahtari(u.ad) === adAnahtari(secilen.ad)
+      )
+    ) {
+      setHata(`${secilen.ad} bu rolde ekipte zaten var.`);
       return;
     }
     mesajlariTemizle();
@@ -488,6 +518,18 @@ export function EkipPaneli({
                   Onayla
                 </button>
               )}
+              {/* Duzeltme 28-B (Fahri satir 41): onayli ekipte uye ve sayi
+                  kilitli; kilidi acmanin yolu yoktu. */}
+              {ekip.status === 'confirmed' && (
+                <button
+                  type="button"
+                  onClick={() => durumDegistir('proposed')}
+                  disabled={isPending}
+                  className={BTN_IKINCIL}
+                >
+                  Düzenlemeye aç
+                </button>
+              )}
               {ekip.status !== 'cancelled' && (
                 <button
                   type="button"
@@ -576,40 +618,73 @@ export function EkipPaneli({
               )
             )}
           </div>
+          {/* Duzeltme 28-B (Fahri satir 41): her rol kendi satirinda; kisi
+              sayisi buradan da degisir (onceden yalniz Adaylar'da). */}
           <ul className="space-y-1.5 text-sm">
-            {kapsam
-              .filter((k) => k.zorunlu)
+            {[...kapsam]
+              .sort((a, b) => Number(b.zorunlu) - Number(a.zorunlu))
               .map((k) => (
-                <li key={k.roleId} className="flex items-center gap-2">
-                  <span className="text-ink">
-                    {k.rolAdi} {k.onaylanan}/{k.gereken} onaylı
-                  </span>
-                  {k.onerilen > 0 && (
-                    <span className="text-ink-72">
-                      · {k.onerilen} önerildi
+                <li
+                  key={k.roleId}
+                  className="flex items-center justify-between gap-3 flex-wrap"
+                >
+                  <span className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span className={k.zorunlu ? 'text-ink' : 'text-ink-72'}>
+                      {k.rolAdi} {k.onaylanan}/{k.gereken} onaylı
                     </span>
-                  )}
-                  {k.onaylanan >= k.gereken && (
-                    <span className="text-moss" aria-hidden="true">
-                      ✓
+                    {k.onerilen > 0 && (
+                      <span className="text-ink-72">
+                        · {k.onerilen} önerildi
+                      </span>
+                    )}
+                    {!k.zorunlu && (
+                      <span className="text-ink-72">· isteğe bağlı</span>
+                    )}
+                    {k.onaylanan >= k.gereken && (
+                      <span className="text-moss" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                  </span>
+                  {duzenlenebilir && (
+                    <span
+                      className="inline-flex items-center gap-1.5 shrink-0"
+                      aria-label={`${k.rolAdi}: bu rolden kaç kişi`}
+                    >
+                      <span className="text-[11px] text-ink-72">Kaç kişi?</span>
+                      <button
+                        type="button"
+                        onClick={() => ihtiyacDegistir(k.roleId, k.gereken - 1)}
+                        disabled={isPending || k.gereken <= 1}
+                        aria-label="Bir azalt"
+                        className="kashe-tap w-6 h-6 rounded-md border border-line text-ink-72 hover:border-brand-ink hover:text-brand-ink disabled:opacity-40 transition-colors"
+                      >
+                        −
+                      </button>
+                      <span className="font-mono text-xs text-ink tabular-nums w-5 text-center">
+                        {k.gereken}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => ihtiyacDegistir(k.roleId, k.gereken + 1)}
+                        disabled={isPending || k.gereken >= 100}
+                        aria-label="Bir artır"
+                        className="kashe-tap w-6 h-6 rounded-md border border-line text-ink-72 hover:border-brand-ink hover:text-brand-ink disabled:opacity-40 transition-colors"
+                      >
+                        +
+                      </button>
                     </span>
                   )}
                 </li>
               ))}
-            {kapsam.some((k) => !k.zorunlu) && (
-              <li className="text-ink-72 pt-1">
-                İsteğe bağlı:{' '}
-                {kapsam
-                  .filter((k) => !k.zorunlu)
-                  .map((k) =>
-                    k.onerilen > 0
-                      ? `${k.rolAdi} ${k.onaylanan}/${k.gereken} (${k.onerilen} önerildi)`
-                      : `${k.rolAdi} ${k.onaylanan}/${k.gereken}`
-                  )
-                  .join(', ')}
-              </li>
-            )}
           </ul>
+          {ekip.status === 'confirmed' && yazabilir && (
+            <p className="text-xs text-ink-72 mt-3">
+              Ekip onaylı: üye eklemek, çıkarmak ya da kişi sayısını
+              değiştirmek için önce yukarıdaki &quot;Düzenlemeye aç&quot;
+              düğmesine bas.
+            </p>
+          )}
         </div>
       )}
 

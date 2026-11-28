@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -30,6 +32,7 @@ import {
 import { addCrewMemberFromCandidate, createCrew } from './ekip-actions';
 import { KpiKutu, OzetSerit, UyumHalkasi } from '@/app/components/panel';
 import { formatTL } from '@/app/lib/para';
+import { ProfilHizliBakisPenceresi } from '@/app/components/profil-hizli-bakis';
 import { IletisimButton } from '@/app/p/[id]/iletisim-button';
 import type { OnBehalfBusiness } from '@/app/components/on-behalf-selector';
 
@@ -78,6 +81,43 @@ export type TeklifBaglami = {
   kullaniciId: string;
   yazilabilirIsletmeler: OnBehalfBusiness[];
 };
+
+/**
+ * Duzeltme 28-D (Fahri satir 39): "Profili gor" sayfadan cikariyordu; ajans
+ * sonuc ekranini kaybediyordu. Profil artik HIZLI BAKIS penceresinde acilir
+ * (pencereyi `AdayPaneli` tutar); tam profil pencereden yeni sekmede acilir.
+ */
+const HizliBakisBaglami = createContext<
+  ((providerId: string, ad: string) => void) | null
+>(null);
+
+function ProfilDugmesi({
+  providerId,
+  ad,
+  etiket,
+  className,
+  onTik,
+}: {
+  providerId: string;
+  ad: string;
+  etiket: string;
+  className: string;
+  onTik?: () => void;
+}) {
+  const ac = useContext(HizliBakisBaglami);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onTik?.();
+        ac?.(providerId, ad);
+      }}
+      className={className}
+    >
+      {etiket}
+    </button>
+  );
+}
 
 function Rozet({ metin }: { metin: string }) {
   return (
@@ -130,11 +170,14 @@ function Avatar({ aday }: { aday: AdayKarti }) {
 function RolAdayKarti({
   aday,
   secili,
+  ekipte,
   onSecim,
   onProfil,
 }: {
   aday: AdayKarti;
   secili: boolean;
+  /** Duzeltme 28-A: bu aday bu rolde ekipte zaten var. */
+  ekipte: boolean;
   onSecim: () => void;
   onProfil: (candidateId: string) => void;
 }) {
@@ -155,7 +198,7 @@ function RolAdayKarti({
       />
 
       <div className="relative z-10 pointer-events-none">
-        {(aday.onerilen || aday.ajans || aday.aramadan || secili) && (
+        {(aday.onerilen || aday.ajans || aday.aramadan || secili || ekipte) && (
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5 flex-wrap min-w-0">
               {aday.onerilen && (
@@ -171,6 +214,11 @@ function RolAdayKarti({
               {aday.aramadan && (
                 <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-72 bg-paper-2 border border-line px-1.5 py-0.5 rounded">
                   Kashe araması
+                </span>
+              )}
+              {ekipte && (
+                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-moss bg-moss/10 border border-moss/30 px-1.5 py-0.5 rounded">
+                  Ekipte
                 </span>
               )}
             </div>
@@ -218,13 +266,13 @@ function RolAdayKarti({
         )}
 
         <div className="mt-2 pointer-events-auto">
-          <Link
-            href={`/p/${aday.providerId}`}
-            onClick={() => onProfil(aday.id)}
+          <ProfilDugmesi
+            providerId={aday.providerId}
+            ad={aday.ad}
+            etiket="Profili gör"
+            onTik={() => onProfil(aday.id)}
             className="kashe-tap relative z-20 text-xs text-brand-ink hover:underline"
-          >
-            Profili gör
-          </Link>
+          />
         </div>
       </div>
     </div>
@@ -358,12 +406,12 @@ function KasheArama({
                 </p>
               </div>
               <div className="shrink-0 flex items-center gap-2">
-                <Link
-                  href={`/p/${r.providerId}`}
+                <ProfilDugmesi
+                  providerId={r.providerId}
+                  ad={r.ad}
+                  etiket="Profil"
                   className="kashe-tap text-[11px] text-brand-ink hover:underline"
-                >
-                  Profil
-                </Link>
+                />
                 <button
                   type="button"
                   onClick={() => onSec(r)}
@@ -466,13 +514,13 @@ function AjansAdayKarti({
             etkinlikId={eventId}
           />
         )}
-        <Link
-          href={`/p/${aday.providerId}`}
-          onClick={() => onProfil(aday.id)}
+        <ProfilDugmesi
+          providerId={aday.providerId}
+          ad={aday.ad}
+          etiket="Profili gör"
+          onTik={() => onProfil(aday.id)}
           className="kashe-tap text-sm text-brand-ink hover:underline"
-        >
-          Profili gör
-        </Link>
+        />
       </div>
     </div>
   );
@@ -489,6 +537,7 @@ export function AdayPaneli({
   eslestirIstegi,
   kisitlar,
   mevcutEkipId,
+  ekiptekiler,
   ekipKurulusId,
   ekipYazilir,
   ihtiyacDuzenlenir,
@@ -510,6 +559,8 @@ export function AdayPaneli({
   eslestirIstegi: boolean;
   kisitlar: EtkinlikKisitlari;
   mevcutEkipId: string | null;
+  /** Duzeltme 28-A: ekipteki uyeler, `<rolId>:<saglayiciId>` anahtarlariyla. */
+  ekiptekiler: string[];
   /** Ekip kurulurken yazilacak kurulus; bireysel ekipte null. */
   ekipKurulusId: string | null;
   ekipYazilir: boolean;
@@ -527,6 +578,18 @@ export function AdayPaneli({
   const [hata, setHata] = useState<string | null>(null);
   const [segment, setSegment] = useState<Segment>('hibrit');
   const [ekipKuruluyor, setEkipKuruluyor] = useState(false);
+  // Duzeltme 28-D: profil hizli bakis penceresi (acik profil; yoksa null).
+  const [hizliBakis, setHizliBakis] = useState<{
+    providerId: string;
+    ad: string;
+  } | null>(null);
+  const hizliBakisAc = useCallback(
+    (providerId: string, ad: string) => setHizliBakis({ providerId, ad }),
+    []
+  );
+  const hizliBakisKapat = useCallback(() => setHizliBakis(null), []);
+  // Duzeltme 28-A: ekipte olan (rol, saglayici) ciftleri.
+  const ekipKumesi = useMemo(() => new Set(ekiptekiler), [ekiptekiler]);
 
   // "Az once eslestirildi": cift tiklama ve yenileme ile gereksiz kosu uretimini onler.
   // Saat ILK RENDER'da okunmaz (sunucu/istemci farki = hidrasyon uyarisi); zamanlayici
@@ -784,6 +847,15 @@ export function AdayPaneli({
    */
   function ekibiOlustur() {
     if (seciliAdaylar.length === 0) return;
+    // Duzeltme 28-A (Fahri satir 41): ekipte olan aday YENIDEN eklenmez.
+    // Onceden her basista tum secililer eklendigi icin uyeler mukerrer oluyordu.
+    const eklenecekler = seciliAdaylar.filter(
+      (s) => !ekipKumesi.has(`${s.roleId}:${s.aday.providerId}`)
+    );
+    if (mevcutEkipId && eklenecekler.length === 0) {
+      router.push(`/etkinliklerim/${eventId}?sekme=ekip`);
+      return;
+    }
     setHata(null);
     setEkipKuruluyor(true);
     void (async () => {
@@ -806,8 +878,8 @@ export function AdayPaneli({
         return;
       }
 
-      let sira = 0;
-      for (const s of seciliAdaylar) {
+      let sira = mevcutEkipId ? ekiptekiler.length : 0;
+      for (const s of eklenecekler) {
         const res = await addCrewMemberFromCandidate({
           crewId,
           eventId,
@@ -816,6 +888,7 @@ export function AdayPaneli({
           // Aramadan eklenenin eslestirme adayi yok (action UUID degilse null yazar)
           matchCandidateId: s.aday.aramadan ? '' : s.aday.id,
           sortOrder: sira,
+          tekrariAtla: true,
         });
         if (!res.success) {
           setHata(res.error);
@@ -829,6 +902,11 @@ export function AdayPaneli({
       router.push(`/etkinliklerim/${eventId}?sekme=ekip`);
     })();
   }
+
+  // Duzeltme 28-A: secililerden ekipte OLMAYANLAR (dugme metni icin).
+  const yeniSecilenSayisi = seciliAdaylar.filter(
+    (s) => !ekipKumesi.has(`${s.roleId}:${s.aday.providerId}`)
+  ).length;
 
   // ---- Gorunum ----
   const eslestirmeSuruyor = isPending && !sonKosu;
@@ -858,6 +936,7 @@ export function AdayPaneli({
   ].filter((v): v is string => v !== null);
 
   return (
+    <HizliBakisBaglami.Provider value={hizliBakisAc}>
     <div className="space-y-5">
       {/* ── KOSU DURUMU ── */}
       {sonKosu || eslestirmeSuruyor ? (
@@ -1023,24 +1102,6 @@ export function AdayPaneli({
                 {rolGruplari.length} rol · {toplamAday} aday · tarih, şehir ve
                 bütçe kısıtına göre puanlandı, uyum puanına göre sıralı.
               </p>
-              {/* Duzeltme 20-A (Fahri satir 32): adaylari begenmeyen ajans isi
-                  kendi ekibiyle yapabilir; yol vardi (Ekip sekmesi, havuz)
-                  ama bu ekranda yazmiyordu. Yalniz havuzu olan ajans
-                  kurulusunda (`havuzYolu`). */}
-              {havuzYolu && (
-                <p className="text-sm text-ink-72 mt-2">
-                  Adaylar uymadıysa işi kendi ekibinle de yapabilirsin: Ekip
-                  sekmesinde ekibini havuzundan kurarsın, buradan aday seçmen
-                  gerekmez.{' '}
-                  <Link
-                    href={havuzYolu}
-                    className="kashe-tap font-display font-semibold text-brand-ink hover:underline"
-                  >
-                    Kendi ekibimle devam et →
-                    <BaglantiBekleme />
-                  </Link>
-                </p>
-              )}
             </div>
 
             <div
@@ -1069,6 +1130,32 @@ export function AdayPaneli({
               })}
             </div>
           </div>
+
+          {/* Duzeltme 28-C (Fahri satir 40): "Kendi ekibimle devam et" baslik
+              altinda paragraf ici baglantiydi; yarim sutunda kesilen bir yazi
+              gibi duruyor, secenek gibi gorunmuyordu. Artik tam genislikte
+              ayri bir secenek karti. Yalniz havuzu olan ajans kurulusunda
+              (`havuzYolu`); Duzeltme 20-A'nin devami. */}
+          {havuzYolu && (
+            <div className="flex items-center justify-between gap-3 flex-wrap bg-paper-2 border border-line rounded-xl px-4 py-3">
+              <div className="min-w-0 flex-1 basis-64">
+                <p className="font-display font-semibold text-sm text-ink">
+                  Kendi ekibinle de yapabilirsin
+                </p>
+                <p className="text-sm text-ink-72 mt-0.5">
+                  Adaylar uymadıysa buradan seçim yapman gerekmez: Ekip
+                  sekmesinde ekibini kendi profesyonellerinden kurarsın.
+                </p>
+              </div>
+              <Link
+                href={havuzYolu}
+                className="kashe-tap shrink-0 px-4 py-2 border border-brand-ink text-brand-ink rounded-lg font-display font-semibold text-sm hover:bg-brand-ink hover:text-paper transition-colors"
+              >
+                Kendi ekibimle devam et →
+                <BaglantiBekleme />
+              </Link>
+            </div>
+          )}
 
           {/* ── ROL SUTUNLARI ──
               Duzeltme 13-A: sutun en az 260 px; sigmazsa yatay kaydirma
@@ -1148,6 +1235,7 @@ export function AdayPaneli({
                               key={a.id}
                               aday={a}
                               secili={(secim[g.roleId] ?? []).includes(a.id)}
+                              ekipte={ekipKumesi.has(`${g.roleId}:${a.providerId}`)}
                               onSecim={() =>
                                 secimDegistir(g.roleId, ihtiyac, a.id)
                               }
@@ -1263,7 +1351,13 @@ export function AdayPaneli({
                   }
                   className={BTN_SERIT}
                 >
-                  {ekipKuruluyor ? 'Ekip kuruluyor…' : 'Ekibi oluştur →'}
+                  {ekipKuruluyor
+                    ? 'Ekip kuruluyor…'
+                    : !mevcutEkipId
+                      ? 'Ekibi oluştur →'
+                      : yeniSecilenSayisi > 0
+                        ? `Ekibe ${yeniSecilenSayisi} kişi ekle →`
+                        : 'Ekip sekmesine git →'}
                 </button>
               }
             />
@@ -1271,5 +1365,13 @@ export function AdayPaneli({
         </>
       )}
     </div>
+    {hizliBakis && (
+      <ProfilHizliBakisPenceresi
+        providerId={hizliBakis.providerId}
+        ad={hizliBakis.ad}
+        onKapat={hizliBakisKapat}
+      />
+    )}
+    </HizliBakisBaglami.Provider>
   );
 }

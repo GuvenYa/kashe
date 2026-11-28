@@ -44,6 +44,7 @@ function butceMetni(
 }
 import { AdayPaneli } from './aday-paneli';
 import { EkipPaneli } from './ekip-paneli';
+import { EtkinlikIptal } from './etkinlik-iptal';
 import type {
   EkipRolBloku,
   EkipSatiri,
@@ -777,6 +778,12 @@ export default async function EtkinlikDetayPage({
   // Duzeltme 13-B: "Bu rolden kac kisi?" — gereksinim yazma kurali (RLS):
   // etkinlik sahibi ya da etkinligin kurulusunda events.manage.
   const ihtiyacDuzenlenir = sahip || rfpAcilabilir;
+  // Duzeltme 28-E (Fahri satir 42): etkinligi iptal etme. Yazma kurali ayni
+  // (RLS `events_update`); kapali etkinlikte dugme cizilmez.
+  const iptalEdilebilir =
+    ihtiyacDuzenlenir &&
+    etkinlik.status !== 'cancelled' &&
+    etkinlik.status !== 'completed';
 
   // Duzeltme 13-C: "Havuzdan ekle" — havuz yalniz ajans kurulusu ekibinde
   // (Ekip sekmesindeki ile ayni kosul); kisisel etkinlikte baglanti yok.
@@ -1305,6 +1312,9 @@ export default async function EtkinlikDetayPage({
                   butceMax: etkinlik.budget_max,
                 }}
                 mevcutEkipId={ekip?.id ?? null}
+                ekiptekiler={uyeSatirlari
+                  .filter((u) => !!u.provider_id)
+                  .map((u) => `${u.role_id}:${u.provider_id}`)}
                 ekipKurulusId={ekipKurmaKurulusu}
                 ekipYazilir={adayEkipYazilir}
                 ihtiyacDuzenlenir={ihtiyacDuzenlenir}
@@ -1390,6 +1400,7 @@ export default async function EtkinlikDetayPage({
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
                   {DURUM_ETIKETLERI[etkinlik.status] ?? etkinlik.status}
                 </span>
+                {iptalEdilebilir && <EtkinlikIptal eventId={etkinlik.id} />}
               </div>
               <h1 className="font-display text-4xl text-ink leading-tight">
                 {baslik}
@@ -1421,6 +1432,7 @@ export default async function EtkinlikDetayPage({
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
               {DURUM_ETIKETLERI[etkinlik.status] ?? etkinlik.status}
             </span>
+            {iptalEdilebilir && <EtkinlikIptal eventId={etkinlik.id} />}
             {/* Alici (kurum) etkinliginde birincil eylem teklif talebi acmaktir;
                 ajans etkinliginde eslestirme akisi Adaylar sekmesinde. */}
             {rfpAcilabilir &&
