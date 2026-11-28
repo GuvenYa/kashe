@@ -2,8 +2,8 @@
 
 Hazirlayan: Guven + Claude, 28 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ilk paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-28`). Ilk onizleme turu iki sorun cikardi; ikisi de ikinci commit'te duzeltildi, ikinci tur
-bekliyor.
+Durum: DALDA (`duzeltme-28`). Iki onizleme turu yapildi (28 ve 29 Kas). Ikinci tur islevde temiz; dar ekranda
+bulunan duzen sorunlari ucuncu commit'te (28-F). Uretim birlestirmesi bekliyor.
 
 ## 28-A Ayni kisi ekibe iki kez eklenemez (bulgu 164, 166; Fahri satir 41, 43)
 
@@ -59,6 +59,20 @@ etkinlik iptal edilmez. Yetki: RLS `events_update` (sahip ya da `events.manage`)
 
 Acik: dugme simdilik yalniz etkinlik SAYFASINDA; merkezdeki kartta kisa yol Duzeltme 29'da (kart zaten degisecek).
 
+## 28-F Ikinci turda bulunanlar (ucuncu commit)
+
+- Dar ekranda (375 px) etkinlik sayfasinin panel basligi sayfayi yana tasiriyordu: "Etkinligi iptal et" eklenince sag
+  alan satiri dort oge oldu (414 px; satir 327 px). `PanelBaslik` sag saricisi `shrink-0` oldugu icin icindeki
+  `flex-wrap` saramiyor, sayfa 438 px'e genisliyordu. DUZELTILDI: sarici `shrink-0 max-w-full`. Ortak bilesen; alti
+  baska panel sayfasinda (ajans genel bakis, musteriler, tedarikciler, etkinliklerim, ekibim, islerim) 375 px'te sag
+  alan zaten sigiyor (79 - 219 px), orada bir sey degismez.
+- "Kac kisi?" satirlari dar ekranda duzensizdi: sigan satirda sayac sagda, sigmayanda alt satirda SOLDA.
+  DUZELTILDI: sayac `ml-auto` (alt satira inince de saga yaslanir).
+- Iptal penceresinde iki dugme 2 px farkli yukseklikteydi. DUZELTILDI: kirmizi dugmeye ayni kalinlikta kenarlik.
+- Kapali (iptal / tamamlanan) etkinligin basliginda "Teklif talebi ac" baglantisi duruyordu. DUZELTILDI: kapali
+  etkinlikte cizilmez (`etkinlikKapali`). Kapali etkinlikte Adaylar / Ekip eylemlerinin de kapanmasi bulgu 182,
+  Duzeltme 29-C.
+
 ## Dogrulama
 
 - `tsc --noEmit` ve `eslint` (degisen dort dosya + dort yeni dosya) temiz.
@@ -80,9 +94,27 @@ Acik: dugme simdilik yalniz etkinlik SAYFASINDA; merkezdeki kartta kisa yol Duze
     pencere 1209 px; yatay kaydirma). DUZELTILDI (ikinci commit): onay ayri PENCEREDE aciliyor.
   - Ek (ikinci commit): Ekip sekmesindeki uye kartinda da "Profili gor" hizli bakis penceresini aciyor.
   - Sahne'de kalan veri: test etkinliginin ekibinde 4 onayli uye (Can Uysal, Levent Avci ...), ekip "Onerildi".
-- Onizleme turu 2 (yapilacak, ikinci commit): "Kac kisi?" art arda basis; iptal penceresi ve GERCEK iptal (sihirbazla
-  acilan atilacak bir etkinlikte); onayli ekibe Adaylar'dan ekleme engeli; 375 px.
+- Onizleme turu 2 (29 Kas, `dpl_AGcvBPWKDTU9uJ9DwwCXt9HADiWC`, ikinci commit 0bded24), Lumen:
+  - "Kac kisi?" alti kez art arda (3 sn arayla; Videograf 1 - 2 - 3 - 2 - 1 - 2 - 1): her basis uygulandi, takilma
+    yok, dugmeler acik. TAMAM.
+  - Iptal penceresi: masaustunde ortada (448 px; pencere 1209 px), yatay tasma yok; Escape ve "Vazgec" kapatiyor;
+    375 px'te 16 - 359 px. TAMAM.
+  - GERCEK iptal: sihirbazla acilan deneme etkinligi (`94f1d394...`, "Deneme: iptal testi (silinecek)") -> "Evet,
+    iptal et" -> merkeze dondu; "Sonuclanmayan" 1 -> 2, kartta "IPTAL"; etkinlik sayfasinda durum "IPTAL", iptal
+    dugmesi yok. TAMAM.
+  - Onayli ekibe Adaylar'dan ekleme: ekip "Onaylandi" iken yeni aday secilip "Ekibe 1 kisi ekle" -> 'Ekip onayli. Uye
+    eklemek icin Ekip sekmesinde "Duzenlemeye ac" de.'; uye eklenmedi. "Duzenlemeye ac" ile ekip "Onerildi"ye dondu.
+    TAMAM.
+  - Ekip sekmesinde uye kartindaki "Profili gor" hizli bakis penceresini aciyor (Can Uysal). TAMAM.
+  - 375 px: Adaylar ("Kendi ekibinle de yapabilirsin" karti 24 - 351 px, "Ekipte" isareti, alt serit) ve hizli bakis
+    penceresi (16 - 359 px) tasmiyor. TAMAM. Baslik ve "Kac kisi?" satiri: 28-F.
+  - 28-F duzeltmeleri canli onizleme sayfasinda ayni stil elle uygulanarak olculdu (baslik: sayfa 438 -> 375 px,
+    "Teklif talebi ac" ikinci satira indi; sayaclar dort satirda da 202 - 330 px). Ucuncu commit'in KENDISI
+    onizlemede gorulmedi; uretim birlestirmesinden sonra Sahne adresinde bakilacak.
+  - GORULMEDI: onayli rezervasyonu ya da musterinin onayladigi teklifi olan etkinlikte iptal engeli (denenmedi).
+  - Sahne'de kalan veri: test etkinligi `b6398872` (4 onayli uye, ekip "Onerildi", Videograf 1); iptal edilmis deneme
+    etkinligi `94f1d394` ("Sonuclanmayan"da kalir; fiziksel silme yok).
 
 ## Bu dala giren dokumanlar
 
-Tur 4 plani (`tur-4-plan.md`), bulgular 160 - 181, Duzeltme 27 kapanisi.
+Tur 4 plani (`tur-4-plan.md`), bulgular 160 - 183, Duzeltme 27 kapanisi.

@@ -657,7 +657,7 @@ export function EkipPaneli({
                   </span>
                   {duzenlenebilir && (
                     <span
-                      className="inline-flex items-center gap-1.5 shrink-0"
+                      className="inline-flex items-center gap-1.5 shrink-0 ml-auto"
                       aria-label={`${k.rolAdi}: bu rolden kaç kişi`}
                     >
                       <span className="text-[11px] text-ink-72">Kaç kişi?</span>

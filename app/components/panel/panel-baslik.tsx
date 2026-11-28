@@ -12,6 +12,11 @@ import type { ReactNode } from 'react';
  * `break-words` alir, `truncate` ALMAZ: uzun teklif/etkinlik adlari uc nokta ile
  * kesildiginde ayirt edilemiyordu.
  *
+ * Sag grup `max-w-full` (Duzeltme 28): `shrink-0` tek basina, icindeki
+ * `flex-wrap` satirin sarmasini engelliyordu; dar ekranda dort ogeli satir
+ * (etkinlik sayfasi) sayfayi yana tasiriyordu. Ust sinir satir genisligi olunca
+ * icerik kendi icinde sarar.
+ *
  * `eyebrow` ReactNode: bazi sayfalarda kurulus adlari gibi hesaplanan icerik
  * tasiyor (kurulus adlarini birlestiren bir ifade), duz metin degil.
  */
@@ -39,7 +44,7 @@ export function PanelBaslik({
           <p className="text-sm text-ink-72 mt-2 max-w-2xl">{altNot}</p>
         )}
       </div>
-      {sagAlan && <div className="shrink-0">{sagAlan}</div>}
+      {sagAlan && <div className="shrink-0 max-w-full">{sagAlan}</div>}
     </div>
   );
 }

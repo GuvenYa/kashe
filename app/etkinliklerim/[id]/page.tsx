@@ -780,10 +780,9 @@ export default async function EtkinlikDetayPage({
   const ihtiyacDuzenlenir = sahip || rfpAcilabilir;
   // Duzeltme 28-E (Fahri satir 42): etkinligi iptal etme. Yazma kurali ayni
   // (RLS `events_update`); kapali etkinlikte dugme cizilmez.
-  const iptalEdilebilir =
-    ihtiyacDuzenlenir &&
-    etkinlik.status !== 'cancelled' &&
-    etkinlik.status !== 'completed';
+  const etkinlikKapali =
+    etkinlik.status === 'cancelled' || etkinlik.status === 'completed';
+  const iptalEdilebilir = ihtiyacDuzenlenir && !etkinlikKapali;
 
   // Duzeltme 13-C: "Havuzdan ekle" — havuz yalniz ajans kurulusu ekibinde
   // (Ekip sekmesindeki ile ayni kosul); kisisel etkinlikte baglanti yok.
@@ -1436,6 +1435,7 @@ export default async function EtkinlikDetayPage({
             {/* Alici (kurum) etkinliginde birincil eylem teklif talebi acmaktir;
                 ajans etkinliginde eslestirme akisi Adaylar sekmesinde. */}
             {rfpAcilabilir &&
+              !etkinlikKapali &&
               (ajansEtkinligi ? (
                 <Link
                   href={`/kurumsal/rfp?etkinlik=${etkinlik.id}`}

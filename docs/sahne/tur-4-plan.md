@@ -59,8 +59,11 @@ Her paket: dal -> onizleme turu -> uretim; goclu paketlerde once Sahne veritaban
 - 28-C (satir 40): "Kendi ekibimle devam et" paragraf yerine ayri secenek karti.
 - 28-D (satir 39): profil HIZLI BAKIS penceresi (foto, tanitim, hizmetler, puan, sehir; "Yeni sekmede ac"). Aday
   kartlarinda; 34-F'de yonetici listesinde de ayni bilesen.
-- 28-E (satir 42): etkinligi kaldirma. Teklif gonderilmemis ve rezervasyonu olmayan etkinlik SILINIR (yalniz sahip);
-  digerlerinde "Iptal et" (durum `cancelled`, merkezde ayri sekme / filtre).
+- 28-E (satir 42): etkinligi kaldirma. Etkinlik sayfasinda "Etkinligi iptal et" (durum `cancelled`, merkezde
+  "Sonuclanmayan" sekmesi). Uygulamada FIZIKSEL SILME YAPILMADI (ilk taslakta vardi): bagli ekip, eslestirme ve teklif
+  kayitlari izlenebilir kalsin. Onayli rezervasyonu ya da onayli teklifi olan etkinlik iptal edilmez.
+- 28-F (onizleme turu 2): dar ekranda panel basligi tasmasi (`PanelBaslik` sag alan `max-w-full`), "Kac kisi?" sayaci
+  saga yasli, kapali etkinlikte "Teklif talebi ac" yok.
 
 ### Duzeltme 29 - Ekip sekmesi yeni duzen (goc YOK)
 
@@ -68,6 +71,9 @@ Her paket: dal -> onizleme turu -> uretim; goclu paketlerde once Sahne veritaban
   ayri kaynak: "Kashe onerileri", "<Ajans adi> profesyonelleri" (acik profilli ekip uyeleri; "Ekibinden" isareti),
   "<Ajans adi> kayitli kisileri" (kapali havuz; kisinin rolu yazilir). "Havuz" sozu bu ekranda kalkar.
 - 29-B (satir 47): etkinlik sayfasinin ustunde ve merkez kartinda "Teklif" blogu (durum, tutar, alici, "Teklifi ac").
+- 29-C (bulgu 182; satir 42'nin devami): kapali (iptal / tamamlanan) etkinlik SALT OKUNUR: Adaylar'da secim,
+  "Ekibi olustur" ve "Kac kisi?"; Ekip'te ekle / cikar / durum cizilmez, sunucu eylemleri de reddeder. Merkezdeki
+  etkinlik kartinda "Iptal et" kisa yolu.
 
 ### Duzeltme 30 - sohbetten ve sihirbazdan planlama (goc YOK)
 
@@ -144,7 +150,7 @@ Yanit gelmeden baslanabilenler: 28, 29, 30, 34 (soru 3'un ajan kismi haric). 31 
 
 | Paket | Durum |
 |---|---|
-| 28 | DALDA (`duzeltme-28`, 28 Kas); onizleme turu bekliyor. Ayrinti: `duzeltme-28-plan.md` |
+| 28 | DALDA (`duzeltme-28`); iki onizleme turu TAMAM (29 Kas), uretim birlestirmesi bekliyor. Ayrinti: `duzeltme-28-plan.md` |
 | 29, 30, 34 | PLANLANDI |
 | 31, 33, 32 | PLANLANDI (goc) |
 | 35 | PLANLANDI (Fahri onayi) |

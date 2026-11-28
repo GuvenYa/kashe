@@ -102,7 +102,7 @@ export function EtkinlikIptal({ eventId }: { eventId: string }) {
                 type="button"
                 onClick={iptalEt}
                 disabled={bekliyor}
-                className="kashe-tap px-4 py-2 bg-danger text-paper rounded-lg font-display font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="kashe-tap px-4 py-2 bg-danger border border-danger text-paper rounded-lg font-display font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {bekliyor ? 'İptal ediliyor…' : 'Evet, iptal et'}
               </button>
