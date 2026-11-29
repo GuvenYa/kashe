@@ -92,12 +92,33 @@ export async function generateMetadata({
 
   // FAZ 2c/P3: business saglayici degil (gorunumde satiri yok); kurum sayfasi
   // FAZ 8 (organizations). Kapi yalniz professional/agency.
-  if (
-    !data ||
-    !data.is_published ||
-    (data.role !== 'professional' && data.role !== 'agency')
-  ) {
+  if (!data || (data.role !== 'professional' && data.role !== 'agency')) {
     return { title: 'Profil bulunamadı — Kashe' };
+  }
+
+  /**
+   * Duzeltme 34-E: yayinda olmayan profili SAHIBI ve yonetici onizler (asagida,
+   * sayfa govdesinde ayni kural). Onizleme turunda sekme basligi sahibine de
+   * "Profil bulunamadi" diyordu; onizleyene "Onizleme" yazilir. Baskasi icin
+   * baslik da govde de "bulunamadi" kalir. Ek okuma yalniz yayinda olmayan
+   * profilde yapilir.
+   */
+  if (!data.is_published) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    let onizler = !!user && user.id === id;
+    if (user && !onizler) {
+      const { data: ben } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('id', user.id)
+        .maybeSingle();
+      onizler = (ben as { is_admin?: boolean } | null)?.is_admin === true;
+    }
+    return {
+      title: onizler ? 'Profil önizleme — Kashe' : 'Profil bulunamadı — Kashe',
+    };
   }
 
   /**

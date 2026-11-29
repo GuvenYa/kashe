@@ -2,7 +2,8 @@
 
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, dorduncu paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-34`), onizleme turu bekliyor.
+Durum: ONIZLEMEDE DOGRULANDI (29 Kas, `duzeltme-34` @ 6394bfc); ikinci commit (onizlemede sekme basligi, bir not
+metni) ile uretime gidiyor.
 
 Bu dalda: 34-A, 34-B, 34-C, 34-E, 34-F. Bu dalda OLMAYANLAR: 34-D (goc gerektiriyor, asagida) ve 34-G (test rehberi
 4.0; yeni ekranlar uretime ciktiktan sonra, ekran goruntuleriyle).
@@ -96,14 +97,31 @@ alinacagi icin bu dal uretime ciktiktan sonra yapilir.
 ## Dogrulama
 
 - `tsc --noEmit` ve `eslint` (degisen ve yeni 15 dosya) temiz.
-- Onizleme turu (yapilacak). Yonetici ekranlari icin Sahne'de tek yonetici hesabi var (`sahne+admin`, Fahri'nin
-  rehber hesabi): yalniz GORUNTULEME; onay / ret / revizyon ve itiraz karari dugmelerine BASILMAYACAK.
-  - 34-A: alti sekme ve sayaclari; "Onayli" ve "Askida" listeleri; kapsam notu; Kullanicilar'daki sayilarla
-    profesyonel + ajans + isletme = Profiller "Tumu".
-  - 34-B: menude "Itirazlar" ve rozet; sayaclar; suzgec; tablo. Zeka'da kuyruk yok, baglanti var.
-  - 34-C: bes blokta not; 375 px.
-  - 34-E: bir test profesyoneli yayindan kaldirilip `/p/<id>` sahibi olarak acilir (bant), cikis yapilip girissiz
-    acilir (404), sonra yeniden yayina alinir. Revizyon bandi ve "Tekrar onaya gonder" icin revizyonda bir test
-    hesabi gerekir; yoksa GORULMEDI yazilir.
-  - 34-F: yonetici listesinde "Hizli bakis" (yayinda ve yayinda olmayan profil), "Yeni sekmede ac". Yonetici olmayan
-    hesapla ayni eylem yayinda olmayan profili VERMEMELI.
+- Onizleme turu (29 Kas, `duzeltme-34` @ 6394bfc, Sahne verisi). Yonetici ekranlari Sahne'nin tek yonetici hesabiyla
+  (`sahne+admin`, Fahri'nin rehber hesabi) yalniz GORUNTULENDI; onay / ret / revizyon ve itiraz karari dugmelerine
+  basilmadi.
+  - 34-A: sekmeler Onay Bekleyen 8, Revizyonda 3, Reddedilen 2, Onayli 129, Askida 1, Tumu 142 (8 + 3 + 2 + 129 =
+    142; taslak yok, not cizilmedi). "Askida": Hakan Guler (Onayli + Yayinda + Askida isaretleri). Kullanicilar:
+    171 hesap = musteri 29 + profesyonel 122 + ajans 12 + isletme 8; profesyonel + ajans + isletme = 142 = Profiller
+    "Tumu". Isletme kartinda hizli bakis yok.
+  - 34-B: menude "Itirazlar" (acik itiraz 0, rozet cizilmedi); sayfa: Acik 0, Incelendi 1, Kapatildi 0; "Incelendi"
+    suzgecinde bir satir (itiraz metni, Kashe notu, puan / guncel puan, not kutusu, iki dugme, "Profili ac" yeni
+    sekme). Zeka: kuyruk yok; "Acik itiraz" kutusu ve "Itirazlar sayfasina git" baglantisi var.
+  - 34-C: bes blokta uc satirlik not; 375 px'te tasma yok. Konsolda hata yok.
+  - 34-F: yonetici, revizyondaki (yayinda olmayan) profilde "Hizli bakis" -> pencere acildi ("Yayinda degil" isareti,
+    hakkinda, uc hizmet, portfoy); "Yeni sekmede ac" `target=_blank`. Yetki kontrolu: ayni sunucu eylemi ayni
+    girdiyle (`yayinsizDahil: true`) yeniden cagrildi - yonetici: veri geldi; girissiz: "Bu profil su an yayinda
+    degil."; giris yapmis ama yonetici olmayan hesap: ayni ret.
+  - 34-E (Orhan Yalcin, revizyonda, yayinda degil): `/profil` revizyon bandi: not, yeni metin, "Tekrar onaya gonder",
+    "Profilimi onizle"; basliktaki baglanti "Profilimi onizle". `/p/<id>` sahibi olarak: onizleme bandi + "Panele
+    don", profilin tamami; teklif dugmesi yok. Ayni adres girissiz: "Profil bulunamadi". "Tekrar onaya gonder" ->
+    bant "Profilin onay bekliyor" + "Incelenen profili onizle"; dugme kalkti, hata yok. Yayindaki bir profil
+    girissiz: eskisi gibi, bant yok.
+  - Turda bulunan (ikinci commit): onizlemede sekme basligi sahibine de "Profil bulunamadi" yaziyordu (yoneticide
+    eskiden beri boyle) -> onizleyene "Profil onizleme". Zeka notunda "profil dolulugu" -> tablodaki adla "profil
+    onayi ve tamligi". Ikisi uretim sonrasi Sahne adresinde bakilacak.
+- GORULMEDI: acik itiraz varken menu rozeti ve itiraz karari (karar kodu tasindi, degismedi; dugmelere basilmadi);
+  taslak hesap notu; onay bekleyen profilin onaylanip kendiliginden yayina girmesi; isletme hesabinda "Tekrar onaya
+  gonder"; ajans hesabinda onizleme; Profiller / Itirazlar 375 px.
+- Sahne'de biraktigim veri: Orhan Yalcin (`sahne+orhan-yalcin`) revizyondan ONAY BEKLIYOR'a gecti (Revizyonda 3 -> 2,
+  Onay Bekleyen 8 -> 9); revizyon notu DB kurali geregi temizlendi. Geri almak yonetici islemi ister; yapilmadi.

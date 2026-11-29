@@ -155,6 +155,6 @@ Yanit gelmeden baslanabilenler: 28, 29, 30, 34 (soru 3'un ajan kismi haric). 31 
 | 28 | URETIMDE (29 Kas; main = sahne = 0b0ea57). Fahri tablosunda K39 - K43 dolduruldu. Ayrinti: `duzeltme-28-plan.md` |
 | 29 | URETIMDE (29 Kas; main = sahne = 786beb0; 29-E bekci dahil). Bulgu 184 KAPANDI: Next.js 16.4.6 URETIMDE (29 Kas; main = sahne = 123334b). Ayrinti: `duzeltme-29-plan.md` |
 | 30 | URETIMDE (29 Kas; main = sahne = d29ea60). Fahri tablosunda K37 - K38 dolduruldu. Ayrinti: `duzeltme-30-plan.md` |
-| 34 | DALDA (`duzeltme-34`): 34-A, B, C, E, F. 34-D goc turune tasindi (yeni ozet fonksiyonu gerekiyor); 34-G (rehber 4.0) uretimden sonra. Ayrinti: `duzeltme-34-plan.md` |
+| 34 | ONIZLEMEDE DOGRULANDI (29 Kas), uretime gidiyor: 34-A, B, C, E, F. 34-D goc turune tasindi (yeni ozet fonksiyonu gerekiyor); 34-G (rehber 4.0) uretimden sonra. Ayrinti: `duzeltme-34-plan.md` |
 | 31, 33, 32 | PLANLANDI (goc) |
 | 35 | PLANLANDI (Fahri onayi) |

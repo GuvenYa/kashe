@@ -958,7 +958,7 @@ export default function ZekaPage() {
           <PanelKart baslik="Güven puanı · Trust Score V0">
             <GostergeNotu
               olcer="Her sağlayıcının 0–100 arası güven puanı. Müşteriye gösterilmez ve Keşfet sıralamasını değiştirmez; 70 ve üzeri sağlayıcı eşleştirmede “yüksek güven” işareti alır."
-              kaynak="Sağlayıcının kendi kayıtları: doğrulama, profil doluluğu, tamamlanan işler, iptaller, değerlendirmeler ve mesajlara yanıt süresi."
+              kaynak="Sağlayıcının kendi kayıtları: doğrulama, profil onayı ve tamlığı, tamamlanan işler, iptaller, değerlendirmeler ve mesajlara yanıt süresi."
               hesap="Altı bileşenin toplamı: doğrulama 0–25, profil 0–15, tamamlanan iş 0–25, iptal −15…0, değerlendirme 0–20, yanıt süresi 0–15. Her gece yayındaki sağlayıcılar için yeniden hesaplanır; alttaki tablo bileşenlerin ortalamasıdır."
             />
             {guvenHatasi ? (
