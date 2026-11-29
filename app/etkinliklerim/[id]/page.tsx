@@ -738,6 +738,9 @@ export default async function EtkinlikDetayPage({
         not: u.note,
         providerId: u.provider_id,
         havuzKaydiVar: !!u.talent_record_id,
+        // Saglayici uzerinden "ekibinden" bilgisi dalga bitince eklenir
+        // (`ekipUyeKartlari`).
+        ekibinden: !!u.talent_record_id,
       };
     });
 
@@ -1137,6 +1140,16 @@ export default async function EtkinlikDetayPage({
 
   /** Ajansin kendi kisilerinden olan saglayicilar ("Ekibinden" isareti). */
   const ekibindenSaglayicilar = new Set(kendiEkip.talentSaglayici.values());
+
+  // Uye karti: adaylardan eklenen kisi de ajansin kendi kisisi olabilir
+  // (onizleme turu: Can Uysal adaylardan eklenmisti, kartta "Kashe'den"
+  // yaziyordu; oneri listesinde ise "Ekibinden").
+  const ekipUyeKartlari: UyeKarti[] = ekipUyeleri.map((u) => ({
+    ...u,
+    ekibinden:
+      u.ekibinden ||
+      (!!u.providerId && ekibindenSaglayicilar.has(u.providerId)),
+  }));
 
   // Rol bloklari iki kaynagi birlestirir: aday gruplari + ekip uyeleri / havuz.
   let rolBloklari: EkipRolBloku[] = [];
@@ -1543,7 +1556,7 @@ export default async function EtkinlikDetayPage({
                   ekipKurulusAjans ? (ekipKurulusu?.name ?? null) : null
                 }
                 ekip={ekip}
-                uyeler={ekipUyeleri}
+                uyeler={ekipUyeKartlari}
                 kapsam={kapsam}
                 rolBloklari={rolBloklari}
                 rolAdlari={rolSlugAdlari}

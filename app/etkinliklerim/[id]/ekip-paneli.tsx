@@ -511,7 +511,9 @@ export function EkipPaneli({
             </p>
             <p className="text-xs text-ink-72 mt-0.5">
               {rolGoster ? `${u.rolAdi} · ` : ''}
-              {KAYNAK_ETIKETLERI[u.kaynak] ?? u.kaynak}
+              {u.ekibinden
+                ? 'Ekibinden'
+                : (KAYNAK_ETIKETLERI[u.kaynak] ?? u.kaynak)}
               {u.sehir ? ` · ${u.sehir}` : ''}
             </p>
           </div>

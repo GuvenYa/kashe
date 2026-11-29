@@ -2,7 +2,8 @@
 
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ikinci paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-29`), onizleme turu bekliyor.
+Durum: DALDA (`duzeltme-29`). Onizleme turu TAMAM (29 Kas); turda bulunan etiket duzeltmesi ikinci commit'te (29-D).
+Uretim birlestirmesi bekliyor.
 
 ## 29-A Ekip sekmesi: rol seritleri ve uc kaynak (bulgu 166, 167; Fahri satir 43, 44)
 
@@ -61,15 +62,44 @@ YAPILDI:
 - Merkez: etkinlik kartinda "Etkinligi iptal et" kisa yolu (`Is.iptalEtkinlikId`; sahip ya da kurulusta
   `events.manage`, etkinlik acikken). Ayni onay penceresi ve ayni eylem.
 
+## 29-D Turda bulunan: uye kartindaki kaynak etiketi (ikinci commit)
+
+Uye kartindaki etiket `crew_members.pool_origin`'dan okunuyordu: adaylardan eklenen Can Uysal ve Levent Avci ajansin
+kendi kisileri olduklari halde "Kashe'den", kurulus kaydindan eklenen Bahar Toprak (Kashe hesabi yok) "Harici"
+yaziyordu. Fahri'nin sordugu sey ("benim ekibimden mi") bu degil. DUZELTILDI: `UyeKarti.ekibinden` (kurulus kaydindan
+eklendi YA DA saglayicisi ajansin kisilerinden) -> kartta "Ekibinden"; degilse "Kashe'den". Onizlemede GORULMEDI;
+uretim sonrasi Sahne adresinde bakilacak.
+
 ## Dogrulama
 
-- `tsc --noEmit` ve `eslint` (degisen dokuz dosya) temiz.
-- Onizleme turu (yapilacak), Lumen ile Sahne'de test etkinligi `b6398872`:
-  - Ekip: dort rol seridi; uye kartlari yan yana; "Kac kisi?"; uc kaynak sutunu ve basliklari ("Lumen Produksiyon
-    profesyonelleri / kayitli kisileri"); kiside rol yazisi; "Baska rollerdeki N kisi"; "Ekle" -> uye geldi, satirda
-    "Ekipte"; ayni kisi ikinci kez eklenemiyor; "Profil" hizli bakis; "Cikar".
-  - Adaylar: "Ekibinden" isareti (Lumen'in Kashe'de profili olan kisisi adaylar arasindaysa).
-  - Teklif blogu: durum, tutar, alici, "Teklifi ac"; dort sekmede de gorunuyor.
-  - Kapali etkinlik (`94f1d394`, iptal): not, Adaylar ve Ekip salt okunur.
-  - Merkez: acik etkinlik kartinda "Etkinligi iptal et" (pencere acilir, "Vazgec"); kapali kartta yok.
-  - 375 px: serit basligi, uye kartlari, uc sutun alt alta, teklif blogu.
+- `tsc --noEmit` ve `eslint` (degisen dosyalar) iki commit'te de temiz.
+- Onizleme turu (29 Kas, `dpl_5kZttSrm6CDCNMKkPieJoSLZqVt7`, ilk commit 0f956eb), Lumen, test etkinligi `b6398872`:
+  - Ekip: dort rol seridi (Videograf, Ses & Isik, Organizasyon, Sunucu), baslikta "1/1 onayli" ve "Kac kisi?";
+    uye karti seridin icinde; "Bu role ekle" uc sutun yan yana (264 px x 3): "Kashe onerileri", "Lumen Produksiyon
+    profesyonelleri", "Lumen Produksiyon kayitli kisileri". Sayfada "havuz" sozu YOK. TAMAM.
+  - Kiside is yazisi: "Tarik Cakir - Videograf", "Levent Avci - Ses & Isik, Canli Yayin", "Bahar Toprak - Ses & Isik".
+    "Baska rollerdeki 4 kisiyi goster" -> 6 satir, dugme "Yalniz bu roldekileri goster". Rolde kayitli kimse yokken
+    liste acik ve "Bu rolde kayitli kimse yok; baska rollerdeki kisiler:" notu. TAMAM.
+  - Ekle / cikar: "Lumen Produksiyon profesyonelleri"nden Tarik Cakir Videograf'a eklendi ("Uye ekibe eklendi.",
+    "1/1 onayli - 1 onerildi", iki kart YAN YANA); iki sutunda da satir "Ekipte"ye dondu (dugme yok). "Cikar" ->
+    onay -> "Uye ekipten cikarildi.". Kayitli kisilerden Bahar Toprak Ses & Isik'a eklendi (kartta "Profili gor"
+    yok), cikarildi. TAMAM.
+  - "Kac kisi?" serit basligindan: Ses & Isik 1 -> 2 ("1/2 onayli", "Tam hizmet" rozeti kalkti) -> 1. TAMAM.
+  - "Profil" (ikinci sutun) hizli bakis penceresini aciyor. TAMAM.
+  - Adaylar: Can U., Tarik C. ve Levent A. kartlarinda "Ekibinden"; dort "Ekipte"; "Kendi ekibinden ekle (Ekip
+    sekmesi)" baglantisi. TAMAM.
+  - Teklif blogu sekmelerin ustunde, Adaylar ve Ekip sekmelerinde goruldu: "Revizyon istendi - 60.000 TL - Alici:
+    Tur 19-A Musteri", "Teklifi ac". TAMAM. Merkez kartinda teklif satiri zaten vardi (Duzeltme 19-A).
+  - Kapali etkinlik (`94f1d394`, iptal): sayfa notu; Adaylar'da "Kac kisi?", "Kashe'den ara" ve "Kendi ekibinle"
+    karti yok, "Ekibi olustur" kapali; Ekip'te "Etkinlik kapali oldugu icin ekip kurulamaz.", dugme yok. TAMAM.
+  - Sunucu sigortasi (eski sekmeyle): yeni deneme etkinligi `e988ac6b` iki sekmede acikken ucuncu sekmeden iptal
+    edildi; eski Adaylar sekmesinde "+" -> "Etkinlik kapali ...; kisi sayisi degistirilemez.", eski Ekip sekmesinde
+    "Ekip kur" -> "Etkinlik kapali ...; ekip degistirilemez.", ekip kurulmadi. TAMAM.
+  - Merkez: iki acik etkinlik kartinda "Etkinligi iptal et"; deneme etkinliginde pencere -> "Evet, iptal et" ->
+    "Sonuclanmayan" 2 -> 3, kart listeden kalkti, takili dugme yok. TAMAM.
+  - 375 px: Ekip sekmesi (teklif blogu 24 - 351 px, sayac 186 - 330 px, uye karti ve uc sutun 45 - 330 px alt alta)
+    ve merkez karti (kisa yol 247 - 330 px); sayfa 375 px, tasma yok. TAMAM.
+  - GORULMEDI: uye ekleme on kontrolunun kapali etkinlik reddi (iptal edilmis etkinlikte ekip gerekir); kisisel /
+    alici kurum ekibinde tek sutun; tamamlanmis etkinlik notu.
+  - Sahne'de kalan veri: `b6398872` degismedi (4 onayli uye, "Onerildi"); iptal edilmis iki deneme etkinligi
+    (`94f1d394`, `e988ac6b`) "Sonuclanmayan"da.

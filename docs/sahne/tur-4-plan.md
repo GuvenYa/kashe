@@ -151,7 +151,7 @@ Yanit gelmeden baslanabilenler: 28, 29, 30, 34 (soru 3'un ajan kismi haric). 31 
 | Paket | Durum |
 |---|---|
 | 28 | URETIMDE (29 Kas; main = sahne = 0b0ea57). Fahri tablosunda K39 - K43 dolduruldu. Ayrinti: `duzeltme-28-plan.md` |
-| 29 | DALDA (`duzeltme-29`, 29 Kas); onizleme turu bekliyor. Ayrinti: `duzeltme-29-plan.md` |
+| 29 | DALDA (`duzeltme-29`); onizleme turu TAMAM (29 Kas), uretim birlestirmesi bekliyor. Ayrinti: `duzeltme-29-plan.md` |
 | 30, 34 | PLANLANDI |
 | 31, 33, 32 | PLANLANDI (goc) |
 | 35 | PLANLANDI (Fahri onayi) |

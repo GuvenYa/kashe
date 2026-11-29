@@ -103,6 +103,12 @@ export type UyeKarti = {
   providerId: string | null;
   /** Havuz kaydindan geldiyse "Varsayilan orandan al" anlamli olur. */
   havuzKaydiVar: boolean;
+  /**
+   * Uye ajansin KENDI kisisi mi (Duzeltme 29-A): kurulus kaydindan eklendi ya
+   * da adaylardan eklense de saglayicisi ajansin kisilerinden. Kartta
+   * "Ekibinden" yazar; degilse "Kashe'den".
+   */
+  ekibinden: boolean;
 };
 
 /** Kapsam ozeti satiri. */
