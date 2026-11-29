@@ -9,9 +9,16 @@ import { createClient } from '@/app/lib/supabase-server';
  * herkese acik alanlari okunur (`v_providers_public`, aktif hizmetler, portfoy
  * gorselleri, puan ozeti); yetkiyi RLS zorlar. AD DONMEZ: cagiran ekranin
  * gosterdigi ad kullanilir (ad kisaltma kurali o ekranin kararidir).
+ *
+ * Duzeltme 34-F (Fahri satir 50): yonetici onay listesinde YAYINDA OLMAYAN
+ * profili de acabilir (`yayinsizDahil`). Bayrak istemciden gelir ve ona
+ * GUVENILMEZ: yoneticilik burada, oturumdaki kullanicidan dogrulanir; yonetici
+ * degilse bayrak yok sayilir.
  */
 export type ProfilHizliBakis = {
   id: string;
+  /** Yalniz yonetici onizlemesinde `false` olabilir. */
+  yayinda: boolean;
   avatarUrl: string | null;
   bio: string | null;
   ajans: boolean;
@@ -40,23 +47,45 @@ const UUID_KALIBI =
 const HIZMET_SINIRI = 5;
 const GORSEL_SINIRI = 6;
 
-export async function profilHizliBakis(providerId: string): Promise<Sonuc> {
+export async function profilHizliBakis(
+  providerId: string,
+  secenek?: { yayinsizDahil?: boolean }
+): Promise<Sonuc> {
   if (!UUID_KALIBI.test(providerId)) {
     return { success: false, error: 'Profil bulunamadı.' };
   }
 
   const supabase = await createClient();
 
-  const { data: satir, error } = await supabase
+  // Yayinda olmayan profil yalniz YONETICIYE acilir (bayrak burada dogrulanir).
+  let yayinsizDahil = false;
+  if (secenek?.yayinsizDahil) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data: ben } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('id', user.id)
+        .maybeSingle();
+      yayinsizDahil = (ben as { is_admin?: boolean } | null)?.is_admin === true;
+    }
+  }
+
+  let sorgu = supabase
     .from('v_providers_public')
-    .select('id, avatar_url, bio, role, city_id, primary_category_id')
-    .eq('id', providerId)
-    .eq('is_published', true)
-    .maybeSingle();
+    .select(
+      'id, avatar_url, bio, role, city_id, primary_category_id, is_published'
+    )
+    .eq('id', providerId);
+  if (!yayinsizDahil) sorgu = sorgu.eq('is_published', true);
+  const { data: satir, error } = await sorgu.maybeSingle();
   if (error) console.error('[hizli-bakis] profil', error);
 
   const profil = satir as unknown as {
     id: string;
+    is_published: boolean | null;
     avatar_url: string | null;
     bio: string | null;
     role: string;
@@ -124,6 +153,7 @@ export async function profilHizliBakis(providerId: string): Promise<Sonuc> {
     success: true,
     data: {
       id: profil.id,
+      yayinda: profil.is_published === true,
       avatarUrl: profil.avatar_url,
       bio: profil.bio,
       ajans: profil.role === 'agency',

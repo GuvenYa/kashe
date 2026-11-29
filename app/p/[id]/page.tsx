@@ -206,8 +206,15 @@ export default async function PublicProfilePage({
 
   // D2 — Admin, yayında OLMAYAN profili ÖNİZLEYEBİLİR (üstte uyarı bandı ile).
   // Non-admin davranışı + SIRA1 AYNEN: yayında değilse 404.
+  //
+  // Duzeltme 34-E (Fahri satir 51): profilin SAHIBI de yayinda olmayan
+  // profilini onizler. Revizyon notunu duzelten kullanici "Profilimi
+  // goruntule"ye basinca "sayfa bulunamadi" goruyordu; neyin onaya gittigini
+  // goremiyordu. Baskasi icin kural ayni: yayinda degilse 404.
   const isAdminPreview = !profile.is_published && viewerIsAdmin;
-  if (!profile.is_published && !viewerIsAdmin) {
+  const sahipOnizleme =
+    !profile.is_published && !viewerIsAdmin && user?.id === profile.id;
+  if (!profile.is_published && !viewerIsAdmin && !sahipOnizleme) {
     notFound();
   }
   // Kamu profili yalnız profesyonel/ajans (müşteri ve kurumsal profiller kapalı).
@@ -397,6 +404,14 @@ export default async function PublicProfilePage({
   const previewBand = isAdminPreview ? (
     <div className="bg-amber-500/15 border-b border-amber-500/40 px-6 md:px-12 py-2.5 text-center text-sm font-medium text-ink">
       Önizleme — profil yayında değil (yalnız admin görebilir)
+    </div>
+  ) : sahipOnizleme ? (
+    <div className="bg-amber-500/15 border-b border-amber-500/40 px-6 md:px-12 py-2.5 text-center text-sm font-medium text-ink">
+      Önizleme — profilin yayında değil; bu sayfayı yalnız sen ve Kashe ekibi
+      görebilir.{' '}
+      <Link href="/profil" className="underline hover:no-underline">
+        Panele dön
+      </Link>
     </div>
   ) : null;
   const isOwnProfile = user?.id === profile.id;

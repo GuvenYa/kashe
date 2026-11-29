@@ -22,41 +22,53 @@ export const metadata = {
  * D1a: yerlesim artik ortak `PanelKabugu` (eski `AdminNav` bu kabuga dondu).
  * Menu SABIT: admin yuzeyinde rol/izin dallanmasi yok, maddeler ve siralari
  * aynen korundu — degisen yalniz kabuk.
+ *
+ * Duzeltme 34-B (Fahri satir 53): "Itirazlar" ayri madde (Yonetim grubunda;
+ * eskiden yalniz Zeka sayfasinin icindeydi). Acik itiraz sayisi rozet olarak
+ * yazilir; 0 ise rozet cizilmez.
  */
-const ADMIN_MENU: PanelMenuGrubu[] = [
-  {
-    baslik: 'Yönetim',
-    maddeler: [
-      { href: '/admin', etiket: 'Dashboard', ikon: 'gosterge' },
-      { href: '/admin/profiller', etiket: 'Profiller', ikon: 'profil' },
-      { href: '/admin/ilanlar', etiket: 'İlanlar', ikon: 'ilan' },
-      { href: '/admin/kullanicilar', etiket: 'Kullanıcılar', ikon: 'havuz' },
-      {
-        href: '/admin/kategori-talepleri',
-        etiket: 'Kategori Talepleri',
-        ikon: 'kategori',
-      },
-    ],
-  },
-  {
-    baslik: 'Denetim',
-    maddeler: [
-      { href: '/admin/yorumlar', etiket: 'Yorumlar', ikon: 'mesaj' },
-      { href: '/admin/sikayetler', etiket: 'Şikayetler', ikon: 'sikayet' },
-      { href: '/admin/istatistikler', etiket: 'İstatistikler', ikon: 'istatistik' },
-      // FAZ 9a: olay zinciri gostergeleri (huni + adalet). Veri yalniz
-      // `analytics_summary` RPC'sinden gelir.
-      { href: '/admin/zeka', etiket: 'Zeka', ikon: 'zeka' },
-    ],
-  },
-  {
-    baslik: 'İçerik',
-    maddeler: [
-      { href: '/admin/blog', etiket: 'Blog', ikon: 'blog' },
-      { href: '/admin/gorusler', etiket: 'Görüşler', ikon: 'gorus' },
-    ],
-  },
-];
+function adminMenusu(acikItiraz: number): PanelMenuGrubu[] {
+  return [
+    {
+      baslik: 'Yönetim',
+      maddeler: [
+        { href: '/admin', etiket: 'Dashboard', ikon: 'gosterge' },
+        { href: '/admin/profiller', etiket: 'Profiller', ikon: 'profil' },
+        { href: '/admin/ilanlar', etiket: 'İlanlar', ikon: 'ilan' },
+        { href: '/admin/kullanicilar', etiket: 'Kullanıcılar', ikon: 'havuz' },
+        {
+          href: '/admin/kategori-talepleri',
+          etiket: 'Kategori Talepleri',
+          ikon: 'kategori',
+        },
+        {
+          href: '/admin/itirazlar',
+          etiket: 'İtirazlar',
+          ikon: 'itiraz',
+          rozet: acikItiraz,
+        },
+      ],
+    },
+    {
+      baslik: 'Denetim',
+      maddeler: [
+        { href: '/admin/yorumlar', etiket: 'Yorumlar', ikon: 'mesaj' },
+        { href: '/admin/sikayetler', etiket: 'Şikayetler', ikon: 'sikayet' },
+        { href: '/admin/istatistikler', etiket: 'İstatistikler', ikon: 'istatistik' },
+        // FAZ 9a: olay zinciri gostergeleri (huni + adalet). Veri yalniz
+        // `analytics_summary` RPC'sinden gelir.
+        { href: '/admin/zeka', etiket: 'Zeka', ikon: 'zeka' },
+      ],
+    },
+    {
+      baslik: 'İçerik',
+      maddeler: [
+        { href: '/admin/blog', etiket: 'Blog', ikon: 'blog' },
+        { href: '/admin/gorusler', etiket: 'Görüşler', ikon: 'gorus' },
+      ],
+    },
+  ];
+}
 
 export default async function AdminLayout({
   children,
@@ -85,9 +97,17 @@ export default async function AdminLayout({
 
   const adminName = profile.full_name || user.email || 'Admin';
 
+  // Acik itiraz sayisi (RLS: `trust_appeals` SELECT yoneticiye acik). Hata
+  // olursa rozet cizilmez; menu yine gelir.
+  const { count: acikItiraz, error: itirazHatasi } = await supabase
+    .from('trust_appeals')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'open');
+  if (itirazHatasi) console.error('[admin] acik itiraz sayisi', itirazHatasi);
+
   return (
     <PanelKabugu
-      menu={ADMIN_MENU}
+      menu={adminMenusu(acikItiraz ?? 0)}
       hesap={{
         ad: adminName,
         altSatir: 'Platform yöneticisi',

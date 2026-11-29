@@ -87,7 +87,8 @@ Her paket: dal -> onizleme turu -> uretim; goclu paketlerde once Sahne veritaban
 - 34-A (satir 52): Profiller'e "Onayli" ve "Askida" sekmeleri + kapsam notu; Kullanicilar'a kapsam notu.
 - 34-B (satir 53): "Itirazlar" menusu ve sayfasi (acik itiraz sayisi rozetiyle); Zeka'daki tablo oraya baglanir.
 - 34-C (satir 54): her Zeka gostergesinin altinda "ne olcer / nereden gelir / nasil hesaplanir" notu.
-- 34-D (satir 48): dashboard'a uc oran (talep -> teklif 24 saat, teklif -> anlasma, talep -> anlasma).
+- 34-D (satir 48): dashboard'a uc oran (talep -> teklif 24 saat, teklif -> anlasma, talep -> anlasma). 29 Kas: GOC
+  GEREKIYOR (yonetici bu satirlari dogrudan okuyamaz, mevcut RPC'ler vermiyor) -> Duzeltme 31'in goc turuyla birlikte.
 - 34-E (satir 51): profil sahibi yayinda olmayan profilini ONIZLEYEBILIR; panelde "Onaya gonder" belirgin.
 - 34-F (satir 50): yonetici profil listesinde hizli bakis penceresi.
 - 34-G (satir 49, soru 3): rehberde Hikaye 4 Perde 1 cumlesi; "Bu hafta rezervasyon" sayimi kontrol edilir; Bolum
@@ -153,7 +154,7 @@ Yanit gelmeden baslanabilenler: 28, 29, 30, 34 (soru 3'un ajan kismi haric). 31 
 |---|---|
 | 28 | URETIMDE (29 Kas; main = sahne = 0b0ea57). Fahri tablosunda K39 - K43 dolduruldu. Ayrinti: `duzeltme-28-plan.md` |
 | 29 | URETIMDE (29 Kas; main = sahne = 786beb0; 29-E bekci dahil). Bulgu 184 KAPANDI: Next.js 16.4.6 URETIMDE (29 Kas; main = sahne = 123334b). Ayrinti: `duzeltme-29-plan.md` |
-| 30 | ONIZLEMEDE DOGRULANDI (29 Kas), uretime gidiyor. Ayrinti: `duzeltme-30-plan.md` |
-| 34 | PLANLANDI |
+| 30 | URETIMDE (29 Kas; main = sahne = d29ea60). Fahri tablosunda K37 - K38 dolduruldu. Ayrinti: `duzeltme-30-plan.md` |
+| 34 | DALDA (`duzeltme-34`): 34-A, B, C, E, F. 34-D goc turune tasindi (yeni ozet fonksiyonu gerekiyor); 34-G (rehber 4.0) uretimden sonra. Ayrinti: `duzeltme-34-plan.md` |
 | 31, 33, 32 | PLANLANDI (goc) |
 | 35 | PLANLANDI (Fahri onayi) |

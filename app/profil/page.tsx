@@ -21,6 +21,7 @@ import {
   type PazarKiyasi,
 } from '@/app/lib/fiyat-kiyas';
 import { PublishToggle } from './publish-toggle';
+import { TekrarOnayaGonder } from './tekrar-onaya-gonder';
 import { PortfolioGallery } from '@/app/components/portfolio-gallery';
 import { getUserFavorites } from '@/app/favoriler/actions';
 import { SuspendedNotice } from '@/app/components/suspended-notice';
@@ -632,7 +633,11 @@ export default async function ProfilPage() {
                 href={`/p/${user.id}`}
                 className="kashe-tap font-display font-semibold text-sm text-brand-ink hover:text-brand-ink-deep transition-colors"
               >
-                Profilimi görüntüle →
+                {/* Duzeltme 34-E: yayinda olmayan profil sahibine onizleme
+                    olarak acilir (eskiden "sayfa bulunamadi"). */}
+                {profile.is_published
+                  ? 'Profilimi görüntüle →'
+                  : 'Profilimi önizle →'}
               </Link>
             )}
             <Link
@@ -889,6 +894,14 @@ export default async function ProfilPage() {
                       yayına alınacak. Bu sırada bilgilerini düzenlemeye devam
                       edebilirsin.
                     </p>
+                    {isPro && (
+                      <Link
+                        href={`/p/${user.id}`}
+                        className="kashe-tap inline-block mt-2 text-sm font-display font-semibold text-brand-ink hover:underline"
+                      >
+                        İncelenen profili önizle →
+                      </Link>
+                    )}
                   </div>
                 </div>
               )}
@@ -906,9 +919,25 @@ export default async function ProfilPage() {
                       {profile.approval_note}
                     </p>
                   )}
+                  {/* Duzeltme 34-E (Fahri satir 51): acik "onaya gonder"
+                      dugmesi + onizleme. Duzenle formunu kaydetmek de ayni
+                      isi yapar (eski davranis korunur). */}
                   <p className="text-sm text-ink-72 mt-3">
-                    Düzenlemeleri yaptıktan sonra profilin tekrar incelenecek.
+                    Düzenlemeleri bitirince “Tekrar onaya gönder”e bas; profilin
+                    yeniden incelenir. Profil bilgilerini (Düzenle) kaydettiğinde
+                    de kendiliğinden gönderilir.
                   </p>
+                  <div className="mt-4 flex items-start gap-x-5 gap-y-3 flex-wrap">
+                    <TekrarOnayaGonder />
+                    {isPro && (
+                      <Link
+                        href={`/p/${user.id}`}
+                        className="kashe-tap mt-2.5 text-sm font-display font-semibold text-brand-ink hover:underline"
+                      >
+                        Profilimi önizle →
+                      </Link>
+                    )}
+                  </div>
                 </div>
               )}
 

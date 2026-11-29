@@ -99,7 +99,48 @@ export default async function AdminUsersPage({
 
   query = query.limit(200); // İlk sürüm: ilk 200 kullanıcı. Sonra pagination.
 
-  const { data: usersData, error } = await query;
+  /**
+   * Duzeltme 34-A (Fahri satir 52): Profiller'deki "Tumu" sayisi bu sayfayla
+   * tutmuyordu, cunku iki sayfanin KAPSAMI farkli: burasi TUM hesaplar,
+   * Profiller yalniz hizmet veren ve kurum hesaplari. Rol sayilari (aramadan
+   * ve suzgecten bagimsiz) basliga yazilir ki iki sayfa yan yana okunabilsin.
+   */
+  const rolSayisi = (rol: string) =>
+    supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('role', rol);
+  const [
+    { data: usersData, error },
+    tumHesaplar,
+    musteriler,
+    profesyoneller,
+    ajanslar,
+    isletmeler,
+    yoneticiler,
+  ] = await Promise.all([
+    query,
+    supabase.from('profiles').select('id', { count: 'exact', head: true }),
+    rolSayisi('client'),
+    rolSayisi('professional'),
+    rolSayisi('agency'),
+    rolSayisi('business'),
+    supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_admin', true),
+  ]);
+  const sayilar = {
+    tum: tumHesaplar.count ?? 0,
+    musteri: musteriler.count ?? 0,
+    profesyonel: profesyoneller.count ?? 0,
+    ajans: ajanslar.count ?? 0,
+    isletme: isletmeler.count ?? 0,
+    yonetici: yoneticiler.count ?? 0,
+  };
+  const profillerKapsami =
+    sayilar.profesyonel + sayilar.ajans + sayilar.isletme;
+  const sayiMetni = (n: number) => n.toLocaleString('tr-TR');
   const userRows = (usersData || []) as Omit<UserRow, 'email' | 'suspension_reason'>[];
   // email ve suspension_reason authenticated rolüne kapalı (PII adım 2b) — admin RPC'siyle birleşir.
   const userContacts = await getAdminProfileContacts(
@@ -129,6 +170,25 @@ export default async function AdminUsersPage({
         </h1>
         <p className="text-sm text-ink-72 mt-2">
           Toplam {users.length} sonuç gösteriliyor (ilk 200 ile sınırlı).
+        </p>
+        <p className="text-sm text-ink-72 mt-2 max-w-3xl">
+          Bu sayfa tüm hesapları listeler: {sayiMetni(sayilar.tum)} hesap ·
+          müşteri {sayiMetni(sayilar.musteri)} · profesyonel{' '}
+          {sayiMetni(sayilar.profesyonel)} · ajans {sayiMetni(sayilar.ajans)} ·
+          işletme {sayiMetni(sayilar.isletme)}. Yönetici yetkisi olan{' '}
+          {sayiMetni(sayilar.yonetici)} hesap bu sayılara dahildir.
+        </p>
+        <p className="text-xs text-ink-72 mt-1.5 max-w-3xl">
+          <Link
+            href="/admin/profiller?durum=all"
+            className="text-brand-ink hover:underline"
+          >
+            Profiller
+          </Link>{' '}
+          sayfası bunlardan yalnız hizmet veren ve kurum hesaplarını gösterir
+          (profesyonel + ajans + işletme = {sayiMetni(profillerKapsami)}); onay
+          işlemleri oradadır. Müşteriler ve Kashe ekibi yalnız bu sayfada
+          görünür.
         </p>
       </div>
 

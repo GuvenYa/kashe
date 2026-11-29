@@ -4,6 +4,7 @@ import { findProfileIdsByEmail, getAdminProfileContacts } from '@/app/lib/admin-
 import Link from 'next/link';
 import { ProfilOnayAksiyonlari } from './profil-onay-aksiyonlari';
 import { ProfilArama } from './profil-arama';
+import { AdminProfilOnizle } from './admin-profil-onizle';
 
 const ROLE_LABELS: Record<string, string> = {
   professional: 'Profesyonel',
@@ -16,12 +17,34 @@ const ROLE_LABELS: Record<string, string> = {
 const APPROVABLE_ROLES = ['professional', 'business', 'agency'];
 const PAGE_SIZE = 25;
 
-type Durum = 'pending' | 'revision' | 'rejected' | 'all';
+/**
+ * Duzeltme 34-A (Fahri satir 52): "Onayli" ve "Askida" sekmeleri. "Askida" bir
+ * ONAY DURUMU degil, ayri bir bayraktir (`suspended_at`); askidaki hesap onay
+ * durumuna gore diger sekmelerde de sayilir.
+ */
+type Durum =
+  | 'pending'
+  | 'revision'
+  | 'rejected'
+  | 'approved'
+  | 'suspended'
+  | 'all';
+
+const DURUMLAR: readonly Durum[] = [
+  'pending',
+  'revision',
+  'rejected',
+  'approved',
+  'suspended',
+  'all',
+];
 
 const TABS: { key: Durum; label: string }[] = [
   { key: 'pending', label: 'Onay Bekleyen' },
   { key: 'revision', label: 'Revizyonda' },
   { key: 'rejected', label: 'Reddedilen' },
+  { key: 'approved', label: 'Onaylı' },
+  { key: 'suspended', label: 'Askıda' },
   { key: 'all', label: 'Tümü' },
 ];
 
@@ -52,12 +75,9 @@ export default async function AdminProfillerPage({
   searchParams: Promise<{ durum?: string; q?: string; sayfa?: string }>;
 }) {
   const params = await searchParams;
-  const durum: Durum =
-    params.durum === 'revision' ||
-    params.durum === 'rejected' ||
-    params.durum === 'all'
-      ? params.durum
-      : 'pending';
+  const durum: Durum = DURUMLAR.includes(params.durum as Durum)
+    ? (params.durum as Durum)
+    : 'pending';
 
   const rawQ = (params.q ?? '').trim();
   // PostgREST or-filtresini bozan karakterleri ayıkla (virgül/parantez/wildcard).
@@ -70,10 +90,19 @@ export default async function AdminProfillerPage({
   const supabase = await createClient();
 
   // Sekme sayaçları — hepsi onay-akışı rollerine filtreli (global, aramadan bağımsız).
-  const [pendingCount, revisionCount, rejectedCount, allCount] = await Promise.all([
+  const [
+    pendingCount,
+    revisionCount,
+    rejectedCount,
+    approvedCount,
+    suspendedCount,
+    allCount,
+  ] = await Promise.all([
     supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', APPROVABLE_ROLES).eq('approval_status', 'pending'),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', APPROVABLE_ROLES).eq('approval_status', 'revision'),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', APPROVABLE_ROLES).eq('approval_status', 'rejected'),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', APPROVABLE_ROLES).eq('approval_status', 'approved'),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', APPROVABLE_ROLES).not('suspended_at', 'is', null),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).in('role', APPROVABLE_ROLES),
   ]);
 
@@ -81,8 +110,20 @@ export default async function AdminProfillerPage({
     pending: pendingCount.count ?? 0,
     revision: revisionCount.count ?? 0,
     rejected: rejectedCount.count ?? 0,
+    approved: approvedCount.count ?? 0,
+    suspended: suspendedCount.count ?? 0,
     all: allCount.count ?? 0,
   };
+  // Dort onay durumunun disinda kalan (henuz onaya gonderilmemis) hesaplar:
+  // yalniz "Tumu"nde gorunur. Sayi sekme sayaclarindan turer, uydurulmaz.
+  const taslakSayisi = Math.max(
+    0,
+    counts.all -
+      counts.pending -
+      counts.revision -
+      counts.rejected -
+      counts.approved
+  );
 
   // Aktif sekme + arama + sayfalama
   let listQuery = supabase
@@ -90,14 +131,18 @@ export default async function AdminProfillerPage({
     .select(
       `
       id, full_name, company_name, role, avatar_url,
-      approval_status, is_published, created_at,
+      approval_status, is_published, created_at, suspended_at,
       service_categories!profiles_primary_category_id_fkey(name_tr)
     `,
       { count: 'exact' }
     )
     .in('role', APPROVABLE_ROLES);
 
-  if (durum !== 'all') listQuery = listQuery.eq('approval_status', durum);
+  if (durum === 'suspended') {
+    listQuery = listQuery.not('suspended_at', 'is', null);
+  } else if (durum !== 'all') {
+    listQuery = listQuery.eq('approval_status', durum);
+  }
   if (q) {
     // email authenticated rolüne kapalı (PII adım 2b): e-posta eşleşmesi admin RPC'siyle
     // id'ye çevrilir; sayfalama ve sayım aynı sorguda kalır.
@@ -143,8 +188,22 @@ export default async function AdminProfillerPage({
         <h1 className="font-display text-4xl text-ink tracking-tight">
           Profiller
         </h1>
-        <p className="text-sm text-ink-72 mt-2">
-          Bu panel onaya tabi profilleri listeler: profesyonel, işletme, ajans.
+        <p className="text-sm text-ink-72 mt-2 max-w-3xl">
+          Bu sayfa hizmet veren ve kurum hesaplarını listeler: profesyonel,
+          ajans ve işletme. Müşteriler ve Kashe ekibi burada görünmez; tüm
+          hesaplar{' '}
+          <Link
+            href="/admin/kullanicilar"
+            className="text-brand-ink hover:underline"
+          >
+            Kullanıcılar
+          </Link>{' '}
+          sayfasındadır.
+        </p>
+        <p className="text-xs text-ink-72 mt-1.5 max-w-3xl">
+          Askıdaki hesaplar onay durumlarına göre diğer sekmelerde de sayılır.
+          {taslakSayisi > 0 &&
+            ` “Tümü”nde ayrıca henüz onaya gönderilmemiş ${taslakSayisi.toLocaleString('tr-TR')} hesap var.`}
         </p>
       </div>
 
@@ -191,6 +250,8 @@ export default async function AdminProfillerPage({
               ? `"${rawQ}" için isim veya e-posta eşleşmesi bulunamadı.`
               : durum === 'pending'
               ? 'Yeni profesyonel veya kurumsal kayıtlar burada görünecek.'
+              : durum === 'suspended'
+              ? 'Askıda hizmet veren ya da kurum hesabı yok.'
               : 'Bu sekmede profil bulunmuyor.'}
           </p>
         </div>
@@ -259,6 +320,11 @@ export default async function AdminProfillerPage({
                           >
                             {p.is_published ? 'Yayında' : 'Yayında değil'}
                           </span>
+                          {p.suspended_at && (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] px-2 py-0.5 rounded-full border bg-danger/10 text-danger border-danger/30">
+                              Askıda
+                            </span>
+                          )}
                           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-72">
                             Kayıt: {formatDate(p.created_at)}
                           </span>
@@ -275,12 +341,15 @@ export default async function AdminProfillerPage({
                         )}
 
                         <div className="flex items-center gap-4 mt-2.5">
-                          <a
-                            href={`/p/${p.id}`}
-                            className="font-mono text-[10px] uppercase tracking-[0.14em] text-brand-ink hover:text-ink transition-colors"
-                          >
-                            Önizle →
-                          </a>
+                          {/* Duzeltme 34-F (Fahri satir 50): profil ayni
+                              sekmede aciliyordu; hizli bakis penceresi +
+                              yeni sekme. Isletme hesabinin acik profili yok. */}
+                          {p.role !== 'business' && (
+                            <AdminProfilOnizle
+                              providerId={p.id}
+                              ad={displayName}
+                            />
+                          )}
                           <Link
                             href={`/admin/kullanicilar?q=${encodeURIComponent(p.email ?? '')}`}
                             className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72 hover:text-danger transition-colors"

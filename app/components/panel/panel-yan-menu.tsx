@@ -36,6 +36,7 @@ import {
   Pencil,
   Quote,
   Receipt,
+  Scale,
   Settings,
   Shield,
   Sparkles,
@@ -103,6 +104,7 @@ const IKONLAR: Record<string, LucideIcon> = {
   istatistik: ChartColumn,
   zeka: Sparkles,
   sikayet: Flag,
+  itiraz: Scale,
   blog: Newspaper,
   gorus: Quote,
 };

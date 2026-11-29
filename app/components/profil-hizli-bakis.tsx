@@ -15,22 +15,28 @@ import { formatTLAralik } from '@/app/lib/para';
  * isteyen "Profili yeni sekmede ac" ile acar (liste yerinde kalir).
  *
  * Veri pencere ACILINCA okunur (tek sunucu eylemi); ad cagirandan gelir.
+ *
+ * `yonetici` (Duzeltme 34-F): yonetici onay listesinden acildiginda yayinda
+ * olmayan profil de okunur (yetki sunucu eyleminde dogrulanir) ve baslikta
+ * "Yayında değil" isareti cikar.
  */
 export function ProfilHizliBakisPenceresi({
   providerId,
   ad,
   onKapat,
+  yonetici = false,
 }: {
   providerId: string;
   ad: string;
   onKapat: () => void;
+  yonetici?: boolean;
 }) {
   const [veri, setVeri] = useState<ProfilHizliBakis | null>(null);
   const [hata, setHata] = useState<string | null>(null);
 
   useEffect(() => {
     let iptal = false;
-    profilHizliBakis(providerId)
+    profilHizliBakis(providerId, yonetici ? { yayinsizDahil: true } : undefined)
       .then((sonuc) => {
         if (iptal) return;
         if (sonuc.success) setVeri(sonuc.data);
@@ -42,7 +48,7 @@ export function ProfilHizliBakisPenceresi({
     return () => {
       iptal = true;
     };
-  }, [providerId]);
+  }, [providerId, yonetici]);
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -109,6 +115,13 @@ export function ProfilHizliBakisPenceresi({
               </h2>
               {altSatir && (
                 <p className="text-xs text-ink-72 mt-0.5">{altSatir}</p>
+              )}
+              {veri && !veri.yayinda && (
+                <p className="mt-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] px-2 py-0.5 rounded-full border bg-amber-500/12 text-amber-700 border-amber-500/30">
+                    Yayında değil
+                  </span>
+                </p>
               )}
             </div>
           </div>

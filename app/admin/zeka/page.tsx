@@ -48,12 +48,11 @@ import {
 import {
   BILESENLER,
   GUVEN_ESIGI,
-  ITIRAZ_DURUMU,
-  SAGLAYICI_TURU,
   skorMetni,
-  type ItirazDurumu,
 } from '@/app/lib/guven';
 import { istanbulGunu, tarihMetni } from '@/app/lib/tarih';
+import Link from 'next/link';
+import { GostergeNotu } from './gosterge-notu';
 
 /**
  * FAZ 9a / P1 — admin zeka gostergeleri (`/admin/zeka`).
@@ -218,10 +217,6 @@ export default function ZekaPage() {
   const [kiyasHatasi, setKiyasHatasi] = useState<string | null>(null);
   const [guven, setGuven] = useState<GuvenOzeti | null>(null);
   const [guvenHatasi, setGuvenHatasi] = useState<string | null>(null);
-  /** Itiraz karari: islenen satir ve o satirin not kutusu. */
-  const [islemde, setIslemde] = useState<string | null>(null);
-  const [notlar, setNotlar] = useState<Record<string, string>>({});
-  const [kararHatasi, setKararHatasi] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState<string | null>(null);
 
@@ -335,42 +330,6 @@ export default function ZekaPage() {
       iptal = true;
     };
   }, [pDays, hataMetni]);
-
-  /**
-   * FAZ 9c — itiraz karari (admin): `trust_appeal_review(p_appeal, p_status,
-   * p_note)`. Kararin kurallari DB'de (durum yalniz `reviewed`/`closed`, not
-   * en fazla 2000 karakter, `reviewed_by`/`reviewed_at` RPC'de dolar); burada
-   * TEKRAR EDILMEZ. Karardan sonra YALNIZ guven ozeti yeniden cekilir —
-   * olay/huni/kiyas verisi degismedi.
-   */
-  const itirazKarari = useCallback(
-    async (appealId: string, durum: 'reviewed' | 'closed') => {
-      setIslemde(appealId);
-      setKararHatasi(null);
-      const supabase = createClient();
-      const not = (notlar[appealId] ?? '').trim();
-      const { error } = await supabase.rpc('trust_appeal_review', {
-        p_appeal: appealId,
-        p_status: durum,
-        p_note: not === '' ? null : not,
-      });
-      if (error) {
-        setKararHatasi(hataMetni(error));
-        setIslemde(null);
-        return;
-      }
-      const { data, error: ozetHatasi } =
-        await supabase.rpc('trust_score_summary');
-      if (!ozetHatasi) setGuven(data as unknown as GuvenOzeti);
-      setNotlar((o) => {
-        const y = { ...o };
-        delete y[appealId];
-        return y;
-      });
-      setIslemde(null);
-    },
-    [notlar, hataMetni]
-  );
 
   // ---------------------------------------------------------------------------
   // Turetimler
@@ -736,106 +695,6 @@ export default function ZekaPage() {
     [guven]
   );
 
-  const kuyrukSutunlari: VeriSutunu[] = [
-    { anahtar: 'saglayici', baslik: 'Sağlayıcı', kartEtiketiGizle: true },
-    // `sayisal` DEGIL: saga yasli puan, solunda bosluk olmayan "Itiraz" metnine yapisir.
-    { anahtar: 'puan', baslik: 'Puan', dar: true },
-    { anahtar: 'itiraz', baslik: 'İtiraz' },
-    { anahtar: 'islem', baslik: 'Karar' },
-  ];
-
-  const kuyrukSatirlari: VeriSatiri[] = useMemo(
-    () =>
-      (guven?.appeal_queue ?? []).map((a) => {
-        const durum = ITIRAZ_DURUMU[a.status as ItirazDurumu] ?? null;
-        const dokumPuani =
-          a.snapshot_score === null || a.snapshot_score === undefined
-            ? null
-            : Number(a.snapshot_score);
-        const guncelPuan =
-          a.current_score === null || a.current_score === undefined
-            ? null
-            : Number(a.current_score);
-        return {
-          anahtar: a.id,
-          hucreler: {
-            saglayici: (
-              <span className="block min-w-0">
-                <span className="block text-ink truncate">
-                  {a.provider_name ?? 'Adsız sağlayıcı'}
-                </span>
-                <span className="block text-[11px] text-ink-50">
-                  {SAGLAYICI_TURU[a.provider_type ?? ''] ??
-                    (a.provider_type ?? '')}
-                  {durum ? ` · ${durum.etiket}` : ''} ·{' '}
-                  {tarihMetni(a.created_at) ?? ''}
-                </span>
-              </span>
-            ),
-            puan: (
-              <span className="tabular-nums">
-                {dokumPuani === null ? '—' : skorMetni(dokumPuani)}
-                <span className="block text-[11px] text-ink-50">
-                  güncel {guncelPuan === null ? '—' : skorMetni(guncelPuan)}
-                </span>
-              </span>
-            ),
-            itiraz: (
-              <span className="block min-w-0">
-                <span className="block text-sm text-ink whitespace-pre-wrap break-words">
-                  {a.message}
-                </span>
-                {a.admin_note && (
-                  <span className="block text-[11px] text-ink-50 mt-1 whitespace-pre-wrap break-words">
-                    Kashe notu: {a.admin_note}
-                  </span>
-                )}
-              </span>
-            ),
-            islem:
-              a.status === 'closed' ? (
-                <span className="text-[11px] text-ink-50">
-                  {tarihMetni(a.reviewed_at) ?? 'Kapatıldı'}
-                </span>
-              ) : (
-                <span className="block min-w-0">
-                  <textarea
-                    value={notlar[a.id] ?? ''}
-                    onChange={(e) =>
-                      setNotlar((o) => ({ ...o, [a.id]: e.target.value }))
-                    }
-                    rows={2}
-                    maxLength={2000}
-                    placeholder="Kashe notu (isteğe bağlı)"
-                    aria-label="İtiraz notu"
-                    className="w-full bg-card border border-line rounded-lg px-2 py-1.5 text-xs text-ink placeholder:text-ink-50 focus:outline-none focus:border-brand-ink"
-                  />
-                  <span className="flex items-center gap-2 mt-1.5">
-                    <button
-                      type="button"
-                      onClick={() => itirazKarari(a.id, 'reviewed')}
-                      disabled={islemde === a.id}
-                      className="kashe-tap px-2.5 py-1 bg-brand-ink text-paper rounded-lg font-display font-semibold text-[11px] hover:bg-brand-ink-deep transition-colors disabled:opacity-50"
-                    >
-                      İncelendi
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => itirazKarari(a.id, 'closed')}
-                      disabled={islemde === a.id}
-                      className="kashe-tap px-2.5 py-1 border border-line text-ink rounded-lg font-display font-semibold text-[11px] hover:border-brand-ink transition-colors disabled:opacity-50"
-                    >
-                      Kapat
-                    </button>
-                  </span>
-                </span>
-              ),
-          },
-        };
-      }),
-    [guven, notlar, islemde, itirazKarari]
-  );
-
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
@@ -901,6 +760,11 @@ export default function ZekaPage() {
         <div className="space-y-6">
           {/* ── BLOK 1 — Gunluk olaylar ── */}
           <PanelKart baslik="Günlük olaylar">
+            <GostergeNotu
+              olcer="Platformdaki adımların gün gün sayısı: brief, etkinlik onayı, eşleştirme, aday gösterimi, tıklama, seçim ya da teklif, onay, rezervasyon."
+              kaynak="Uygulamanın her adımda yazdığı olay kayıtları. Aşağıdaki Huni ve Adalet blokları da aynı kayıtları okur."
+              hesap="Sağ üstte seçilen pencere (7, 30, 90 ya da 365 gün) içinde, İstanbul gününe göre sayılır. Grafik günlük toplamı, tablo aynı pencerede olay türüne göre toplamı gösterir."
+            />
             {olayToplami === 0 ? (
               <p className="text-sm text-ink-72">Bu pencerede olay yok.</p>
             ) : (
@@ -966,6 +830,11 @@ export default function ZekaPage() {
 
           {/* ── BLOK 4 — Fiyat kiyaslari (FAZ 9b) ── */}
           <PanelKart baslik="Fiyat kıyasları · yayınlanan hücreler">
+            <GostergeNotu
+              olcer="Bir rol için pazarda gerçekleşen fiyat aralığı: alt çeyrek, ortanca ve üst çeyrek. Üç düzeyde tutulur: rol + şehir + etkinlik türü, rol + şehir, yalnız rol. Her biri bir “hücre”dir."
+              kaynak="Müşteriye gönderilen ajans teklif kalemleri (teklifin son gönderilen sürümü) ve kabul edilen pazaryeri teklifleri. Profildeki liste fiyatları sayılmaz."
+              hesap="Her gece son 90 günün işlemleri üzerinden hesaplanır; pencere seçiciden bağımsızdır. Bir hücre en az eşik kadar işlem içerince yayınlanır; etkinlik sihirbazındaki “Pazar kıyası” kutusu yalnız yayınlanan hücreleri gösterir."
+            />
             {kiyasHatasi ? (
               <p className="text-sm text-ink-72">{kiyasHatasi}</p>
             ) : (
@@ -1084,9 +953,14 @@ export default function ZekaPage() {
 
           {/* ── BLOK 5 — Guven puani (FAZ 9c) ──
               Dagilim ve bilesen ortalamalari `trust_score_summary`'den gelir;
-              `trust_score_snapshots` tablosu buradan DA okunmaz. Itiraz karari
-              tek RPC ile yazilir, sonra yalniz bu ozet yenilenir. */}
+              `trust_score_snapshots` tablosu buradan DA okunmaz. Itiraz kuyrugu
+              ve karari `/admin/itirazlar` sayfasinda (Duzeltme 34-B). */}
           <PanelKart baslik="Güven puanı · Trust Score V0">
+            <GostergeNotu
+              olcer="Her sağlayıcının 0–100 arası güven puanı. Müşteriye gösterilmez ve Keşfet sıralamasını değiştirmez; 70 ve üzeri sağlayıcı eşleştirmede “yüksek güven” işareti alır."
+              kaynak="Sağlayıcının kendi kayıtları: doğrulama, profil doluluğu, tamamlanan işler, iptaller, değerlendirmeler ve mesajlara yanıt süresi."
+              hesap="Altı bileşenin toplamı: doğrulama 0–25, profil 0–15, tamamlanan iş 0–25, iptal −15…0, değerlendirme 0–20, yanıt süresi 0–15. Her gece yayındaki sağlayıcılar için yeniden hesaplanır; alttaki tablo bileşenlerin ortalamasıdır."
+            />
             {guvenHatasi ? (
               <p className="text-sm text-ink-72">{guvenHatasi}</p>
             ) : (
@@ -1137,6 +1011,7 @@ export default function ZekaPage() {
                         : '—'
                     }
                     vurgu={(guven?.appeals.open ?? 0) > 0 ? 'accent' : 'none'}
+                    href="/admin/itirazlar"
                   />
                 </KpiSatir>
 
@@ -1204,17 +1079,17 @@ export default function ZekaPage() {
                   />
                 </div>
 
-                <p className="font-display text-sm text-ink mt-6 mb-3">
-                  İtiraz kuyruğu
+                {/* Duzeltme 34-B (Fahri satir 53): itiraz kuyrugu ve karar
+                    ayri sayfaya tasindi; burada yalniz sayi ve baglanti. */}
+                <p className="mt-6 text-sm text-ink-72">
+                  İtirazları incelemek ve yanıtlamak için{' '}
+                  <Link
+                    href="/admin/itirazlar"
+                    className="text-brand-ink font-medium hover:underline"
+                  >
+                    İtirazlar sayfasına git →
+                  </Link>
                 </p>
-                {kararHatasi && (
-                  <p className="text-sm text-danger mb-3">{kararHatasi}</p>
-                )}
-                <VeriTablosu
-                  sutunlar={kuyrukSutunlari}
-                  satirlar={kuyrukSatirlari}
-                  bosMetin="İtiraz yok."
-                />
               </>
             )}
           </PanelKart>
@@ -1222,6 +1097,11 @@ export default function ZekaPage() {
           <div className="grid lg:grid-cols-2 gap-6">
             {/* ── BLOK 2 — Huni ── */}
             <PanelKart baslik="Huni · talepten rezervasyona">
+              <GostergeNotu
+                olcer="Seçili pencerede onaylanan etkinliklerin kaçının eşleştirme kullandığı, aday seçtiği ve rezervasyona ulaştığı."
+                kaynak="Olay kayıtları (Günlük olaylar ile aynı kaynak)."
+                hesap="Üstteki oranlarda pay ve payda aynı etkinliklerdir; kutunun altında sayılar yazar. “Gösterim → tıklama”, gösterilen aday kartlarından tıklananların payıdır. Alttaki tablo adımların ham sayısıdır."
+              />
               {/* Baslik KPI'lari ZINCIRLI sayimdan (Duzeltme 01 #7): her oranin
                   payi ve paydasi AYNI etkinlik kumesine bakar, boylece %100'u
                   asamaz. `linked` yoksa (eski RPC) "—" gorunur; sayi uydurulmaz. */}
@@ -1352,6 +1232,11 @@ export default function ZekaPage() {
 
             {/* ── BLOK 3 — Adalet ── */}
             <PanelKart baslik="Adalet · görünürlük dağılımı">
+              <GostergeNotu
+                olcer="Eşleştirmede görünürlüğün sağlayıcılar arasında nasıl dağıldığı ve yeni yeteneklerin ne kadar yer bulduğu."
+                kaynak="Eşleştirme koşularında müşteriye gösterilen aday kayıtları."
+                hesap="Yeni yetenek payı: gösterimlerin yeni yeteneklere giden bölümü. İlk 3’te yeni yetenek: aynı oran, yalnız ilk üç sıra için. Gini: sağlayıcı başına gösterim sayısının eşitsizliği (0 herkese eşit, 1 hepsi tek sağlayıcıya). Alttaki karşılaştırma sabit 7, 30 ve 90 günlük pencerelerdir."
+              />
               {adalet && adalet.shown_total === 0 && (
                 <p className="text-sm text-ink-72 mb-4">
                   Bu pencerede eşleştirme gösterimi yok; Match koşusu

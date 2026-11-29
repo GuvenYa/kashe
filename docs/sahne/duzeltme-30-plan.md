@@ -2,8 +2,8 @@
 
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ucuncu paket). Goc (migration) YOK.
 
-Durum: ONIZLEMEDE DOGRULANDI (29 Kas, `duzeltme-30` @ eabe31d); ikinci commit (kisi adi metne girmez) ile uretime
-gidiyor.
+Durum: URETIMDE (29 Kas; main = sahne = d29ea60). Onizleme turu `duzeltme-30` @ eabe31d; ikinci commit (kisi adi
+metne girmez) uretim sonrasi Sahne adresinde goruldu.
 
 ## 30-A Sohbetten "Bu talebi Kashe AI'da planla" (bulgu 160; Fahri satir 37)
 
@@ -77,3 +77,9 @@ YAPILDI:
 - GORULMEDI: isi tamamlanmis sohbette dugmenin gizlenmesi (Lumen'de tamamlanmis is yok); ayni sohbette ikinci talep
   ("Yeni talep #n") sonrasi notun yeni talepten alinmasi; "hareketi azalt" acikken sabit halka.
 - Sahne'de biraktigim veri: analiz Lumen adina bir brief kaydi olusturdu (`addfc4bb`); etkinlik OLUSTURULMADI.
+- Uretim sonrasi (29 Kas, d29ea60):
+  - Sahne adresi (Lumen): sohbetteki dugmenin metni "Lansman, 10 Nisan 2027, Istanbul. Musterinin notu: ..." - "Tercih
+    edilen ekip uyesi" metinde YOK, sohbet seridinde duruyor. Sihirbaz: "Butce" (ayni adim) ve "Sehir" (adim 2)
+    kutulari alani odakladi ve vurguladi.
+  - kashe.net (girissiz, yalniz okuma): Next 16.4.6; sihirbaz ozetinde yeni cumle ve `kasheOzetVurgu` kurali yuklu;
+    ana sayfa aciliyor, konsolda hata yok. Uretimde kutuya basilmadi, sohbet acilmadi.

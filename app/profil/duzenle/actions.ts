@@ -222,6 +222,62 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
 }
 
 /**
+ * TEKRAR ONAYA GONDER (Duzeltme 34-E, Fahri satir 51).
+ *
+ * Revizyon istenen profil yalniz `updateProfile` (Duzenle formu) kaydedilince
+ * `pending`e donuyordu; hizmet, portfoy ya da gorsel duzelten kullanicinin
+ * profili yeniden incelemeye sokacak bir yolu yoktu. Bu eylem AYNI yazimi
+ * tek basina yapar: `revision` -> `pending`. Baska durumda calismaz; yeni bir
+ * yetki ACMAZ (saglayicida `saglayiciGuncelle`, digerinde `profiles`; ikisi de
+ * `updateProfile`in zaten kullandigi yol, revizyon notunu DB temizler).
+ */
+export async function tekrarOnayaGonder(): Promise<UpdateProfileResult> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { success: false, error: 'Oturum bulunamadı.' };
+  }
+
+  const { data: mevcut } = await supabase
+    .from('profiles')
+    .select('approval_status')
+    .eq('id', user.id)
+    .single();
+  if (
+    (mevcut as { approval_status?: string } | null)?.approval_status !==
+    'revision'
+  ) {
+    return {
+      success: false,
+      error: 'Profilin şu an revizyon beklemiyor; sayfayı yenileyip durumuna bak.',
+    };
+  }
+
+  if (await saglayiciMi(supabase, user.id)) {
+    const hata = await saglayiciGuncelle(supabase, user.id, {
+      approval_status: 'pending',
+    });
+    if (hata) return { success: false, error: hata };
+  } else {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ approval_status: 'pending', approval_note: null })
+      .eq('id', user.id);
+    if (error) {
+      return { success: false, error: 'Gönderilemedi: ' + error.message };
+    }
+  }
+
+  revalidatePath('/profil');
+  revalidatePath('/admin/profiller');
+  revalidatePath('/admin');
+  return { success: true };
+}
+
+/**
  * Profili yayınla / yayından kaldır
  */
 export async function togglePublish(publish: boolean): Promise<UpdateProfileResult> {
