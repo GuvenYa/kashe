@@ -163,6 +163,7 @@ type EtkinlikSatiri = {
   status: string;
   created_at: string;
   organization_id: string | null;
+  owner_user_id: string | null;
   event_types: { name_tr: string } | null;
   turkish_cities: { name: string } | null;
   event_requirements: { id: string }[] | null;
@@ -336,6 +337,10 @@ export async function musteriIsleri(
   // Duzeltme 19-A: ajans hatti - kullanicinin uyesi oldugu AJANS kuruluslari.
   // Giden teklifler `proposals.view`, ekipler `crew.view` yetkisiyle okunur
   // (RLS ayni kapsami verir; suzgec acik yazilir).
+  // Duzeltme 29-C: etkinligi iptal edebilecegi kuruluslar (`events.manage`).
+  const etkinlikYonetilenOrglar = new Set(
+    orgs.filter((o) => o.canManageEvents).map((o) => o.id)
+  );
   const ajansOrglari = orgs.filter((o) => o.accountType === 'agency');
   const ajansOrgKumesi = new Set(ajansOrglari.map((o) => o.id));
   const ajansTeklifOrglari = ajansOrglari
@@ -359,7 +364,7 @@ export async function musteriIsleri(
         .select(
           `
           id, title, event_type, start_date, end_date, is_date_flexible,
-          participant_count, status, created_at, organization_id,
+          participant_count, status, created_at, organization_id, owner_user_id,
           event_types (name_tr),
           turkish_cities (name),
           event_requirements (id)
@@ -1210,6 +1215,17 @@ export async function musteriIsleri(
         kalanTeklif:
           kalan + Math.max(0, kartSatirlari.length - KART_TEKLIF_SINIRI),
         kurulus: e.organization_id ? (orgAdlari[e.organization_id] ?? null) : null,
+        // Duzeltme 29-C (Fahri satir 42): iptal kisa yolu. Yazma kurali
+        // etkinlik sayfasindakiyle ayni (sahip ya da kurulusta events.manage);
+        // onayli rezervasyonu / onayli teklifi olan etkinligi eylem reddeder.
+        iptalEtkinlikId:
+          e.status !== 'cancelled' &&
+          e.status !== 'completed' &&
+          (e.owner_user_id === userId ||
+            (e.organization_id !== null &&
+              etkinlikYonetilenOrglar.has(e.organization_id)))
+            ? e.id
+            : null,
       },
       oncelik: ton === 'vurgu' ? 0 : 1,
       zaman: Math.max(

@@ -146,6 +146,22 @@ export async function rolIhtiyaciGuncelle(input: {
   } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Giriş yapmalısın.' };
 
+  // Duzeltme 29-C (bulgu 182): kapali etkinlikte ihtiyac degismez.
+  const { data: etkinlik } = await supabase
+    .from('events')
+    .select('status')
+    .eq('id', input.eventId)
+    .maybeSingle();
+  const etkinlikDurumu =
+    (etkinlik as unknown as { status: string } | null)?.status ?? null;
+  if (etkinlikDurumu === 'cancelled' || etkinlikDurumu === 'completed') {
+    return {
+      success: false,
+      error:
+        'Etkinlik kapalı (iptal edildi ya da tamamlandı); kişi sayısı değiştirilemez.',
+    };
+  }
+
   const { data, error } = await supabase
     .from('event_requirements')
     .update({ quantity: input.adet })

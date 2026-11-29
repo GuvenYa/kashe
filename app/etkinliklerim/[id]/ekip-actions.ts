@@ -97,6 +97,26 @@ type Istemci = Awaited<ReturnType<typeof createClient>>;
  *  - Ayni kaynak (saglayici ya da havuz kaydi) AYNI ROLDE zaten varsa eklenmez.
  * Ayni kisi FARKLI rolde eklenebilir (bir kisi iki is ustlenebilir).
  */
+/**
+ * Duzeltme 29-C (bulgu 182): iptal edilmis / tamamlanmis etkinlikte ekip
+ * kurulmaz, uye eklenmez. Arayuz dugmeleri zaten cizmez; bu sunucu sigortasi.
+ */
+const KAPALI_ETKINLIK_MESAJI =
+  'Etkinlik kapalı (iptal edildi ya da tamamlandı); ekip değiştirilemez.';
+
+async function etkinlikKapaliMi(
+  supabase: Istemci,
+  eventId: string
+): Promise<boolean> {
+  const { data } = await supabase
+    .from('events')
+    .select('status')
+    .eq('id', eventId)
+    .maybeSingle();
+  const durum = (data as unknown as { status: string } | null)?.status ?? null;
+  return durum === 'cancelled' || durum === 'completed';
+}
+
 async function eklemeOnKontrol(
   supabase: Istemci,
   crewId: string,
@@ -104,7 +124,11 @@ async function eklemeOnKontrol(
   kaynak: { kolon: 'provider_id' | 'talent_record_id'; deger: string }
 ): Promise<{ tamam: true } | { tamam: false; tekrar: boolean; error: string }> {
   const [ekipRes, uyeRes] = await Promise.all([
-    supabase.from('crews').select('status').eq('id', crewId).maybeSingle(),
+    supabase
+      .from('crews')
+      .select('status, event_id')
+      .eq('id', crewId)
+      .maybeSingle(),
     supabase
       .from('crew_members')
       .select('id')
@@ -113,9 +137,12 @@ async function eklemeOnKontrol(
       .eq(kaynak.kolon, kaynak.deger)
       .limit(1),
   ]);
-  const durum =
-    (ekipRes.data as unknown as { status: string } | null)?.status ?? null;
-  if (!durum) {
+  const ekipSatiri = ekipRes.data as unknown as {
+    status: string;
+    event_id: string;
+  } | null;
+  const durum = ekipSatiri?.status ?? null;
+  if (!ekipSatiri || !durum) {
     return { tamam: false, tekrar: false, error: 'Ekip bulunamadı.' };
   }
   if (durum === 'confirmed') {
@@ -140,6 +167,9 @@ async function eklemeOnKontrol(
       error: 'Bu kişi bu rolde ekipte zaten var.',
     };
   }
+  if (await etkinlikKapaliMi(supabase, ekipSatiri.event_id)) {
+    return { tamam: false, tekrar: false, error: KAPALI_ETKINLIK_MESAJI };
+  }
   return { tamam: true };
 }
 
@@ -160,6 +190,10 @@ export async function createCrew(input: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Giriş yapmalısın.' };
+
+  if (await etkinlikKapaliMi(supabase, input.eventId)) {
+    return { success: false, error: KAPALI_ETKINLIK_MESAJI };
+  }
 
   // `source_policy`/`objective` varsayilan birakilir; kurulus ekibinde tetikleyici
   // `private_first` yapar. `created_by` tetikleyici yazar.

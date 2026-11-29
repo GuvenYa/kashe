@@ -556,6 +556,8 @@ export default async function EtkinlikDetayPage({
     id: string;
     name: string;
     status: string;
+    /** Dolu = kayit bir Kashe uyesine bagli (Duzeltme 29-A). */
+    talent_id: string | null;
     organization_talent_record_roles: { role_id: number }[] | null;
   };
 
@@ -571,9 +573,17 @@ export default async function EtkinlikDetayPage({
     ekipUyeleri: UyeKarti[];
     kapsam: KapsamSatiri[];
     havuzKayitlari: HavuzKayitSatiri[];
+    /** Kayitlardaki rollerin Turkce adlari (etkinlikte olmayan roller dahil). */
+    havuzRolAdlari: Map<number, string>;
   }> => {
     if (!ekip) {
-      return { uyeSatirlari: [], ekipUyeleri: [], kapsam: [], havuzKayitlari: [] };
+      return {
+        uyeSatirlari: [],
+        ekipUyeleri: [],
+        kapsam: [],
+        havuzKayitlari: [],
+        havuzRolAdlari: new Map(),
+      };
     }
 
     const [uyeRes, havuzRes] = await Promise.all([
@@ -589,7 +599,9 @@ export default async function EtkinlikDetayPage({
       havuzAcik
         ? supabase
             .from('organization_talent_records')
-            .select('id, name, status, organization_talent_record_roles(role_id)')
+            .select(
+              'id, name, status, talent_id, organization_talent_record_roles(role_id)'
+            )
             .eq('organization_id', ekip.organization_id!)
             .neq('status', 'blocked')
             .order('name')
@@ -618,7 +630,17 @@ export default async function EtkinlikDetayPage({
       ),
     ];
 
-    const [uyeSagRes, uyeKayitRes] = await Promise.all([
+    // Duzeltme 29-A (Fahri satir 44): kayitli kisinin "isi" (rolleri) listede
+    // yazilir; etkinlikte olmayan rollerin adi da gerekir.
+    const havuzRolIdleri = [
+      ...new Set(
+        havuzKayitlari.flatMap((k) =>
+          (k.organization_talent_record_roles ?? []).map((r) => r.role_id)
+        )
+      ),
+    ];
+
+    const [uyeSagRes, uyeKayitRes, havuzRolRes] = await Promise.all([
       uyeSaglayiciIdleri.length > 0
         ? supabase
             .from('v_providers_public')
@@ -631,7 +653,22 @@ export default async function EtkinlikDetayPage({
             .select('id, name')
             .in('id', uyeKayitIdleri)
         : null,
+      havuzRolIdleri.length > 0
+        ? supabase
+            .from('service_roles')
+            .select('id, name_tr')
+            .in('id', havuzRolIdleri)
+        : null,
     ]);
+    if (havuzRolRes?.error) console.error('[ekip] rol adlari', havuzRolRes.error);
+
+    const havuzRolAdlari = new Map<number, string>();
+    for (const r of (havuzRolRes?.data ?? []) as {
+      id: number;
+      name_tr: string;
+    }[]) {
+      havuzRolAdlari.set(r.id, r.name_tr);
+    }
 
     const uyeSaglayiciMap = new Map<
       string,
@@ -719,7 +756,7 @@ export default async function EtkinlikDetayPage({
         zorunlu: g.is_required,
       }));
 
-    return { uyeSatirlari, ekipUyeleri, kapsam, havuzKayitlari };
+    return { uyeSatirlari, ekipUyeleri, kapsam, havuzKayitlari, havuzRolAdlari };
   };
 
   // FAZ 7a/P1 — ekipten acilmis ilk teklif (varsa dugme yerine baglanti).
@@ -747,6 +784,60 @@ export default async function EtkinlikDetayPage({
       title: satir.title,
       durum: TEKLIF_DURUM_ETIKETLERI[satir.status] ?? satir.status,
     };
+  };
+
+  // Duzeltme 29-B (Fahri satir 47): bu etkinlik icin verilen teklif(ler) etkinlik
+  // sayfasinin ustunde gorunur (onceden yalniz Ekip sekmesinin icinde bir
+  // baglantiydi). RLS: yalniz satici kurulusta `proposals.view` olana satir gelir.
+  type EtkinlikTeklifi = {
+    id: string;
+    baslik: string;
+    durum: string;
+    alici: string | null;
+    tutar: string | null;
+  };
+  const etkinlikTeklifleriBlogu = async (): Promise<EtkinlikTeklifi[]> => {
+    const { data, error } = await supabase
+      .from('proposals')
+      .select(
+        `id, title, status, client_name, created_at,
+         buyer:organizations_public!proposals_buyer_organization_id_fkey (display_name),
+         current_version:proposal_versions!proposals_current_version_fkey (id, total_amount, currency)`
+      )
+      .eq('event_id', id)
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error) {
+      console.error('[etkinlik] teklifler', error);
+      return [];
+    }
+    return (
+      (data ?? []) as unknown as {
+        id: string;
+        title: string;
+        status: string;
+        client_name: string | null;
+        buyer: { display_name: string | null } | null;
+        current_version: {
+          id: string;
+          total_amount: number | string | null;
+          currency: string | null;
+        } | null;
+      }[]
+    ).map((t) => {
+      const toplam = Number(t.current_version?.total_amount ?? 0);
+      return {
+        id: t.id,
+        baslik: t.title,
+        durum: TEKLIF_DURUM_ETIKETLERI[t.status] ?? t.status,
+        alici:
+          t.buyer?.display_name?.trim() || t.client_name?.trim() || null,
+        tutar:
+          Number.isFinite(toplam) && toplam > 0
+            ? paraMetni(toplam, t.current_version?.currency ?? 'TRY')
+            : null,
+      };
+    });
   };
 
   // FAZ 7b/P1 — etkinlik bir kurulusa aitse ve kullanici `events.manage` ise
@@ -783,6 +874,77 @@ export default async function EtkinlikDetayPage({
   const etkinlikKapali =
     etkinlik.status === 'cancelled' || etkinlik.status === 'completed';
   const iptalEdilebilir = ihtiyacDuzenlenir && !etkinlikKapali;
+
+  // Duzeltme 29-A (Fahri satir 43, 44): ajansin KENDI kisileri. Kurulus kaydi
+  // bir Kashe uyesine bagliysa (`talent_id`) saglayici kimligi buradan bulunur;
+  // adaydaki "Ekibinden" isareti ve Ekip sekmesindeki kaynak ayrimi (Kashe'de
+  // acik profili olan / yalniz kurulusta kayitli) bu eslemeye dayanir. Ekip
+  // henuz yokken de (Adaylar) calisir: ekip kurulacak kurulusa bakilir.
+  const kendiEkipKurulusId = ekip ? ekip.organization_id : ekipKurmaKurulusu;
+  const kendiEkipKurulusu = kendiEkipKurulusId
+    ? (ekipKuruluslari.find((o) => o.id === kendiEkipKurulusId) ?? null)
+    : null;
+  const kendiEkipAcik =
+    !!kendiEkipKurulusu &&
+    kendiEkipKurulusu.accountType === 'agency' &&
+    !!kendiEkipKurulusu.canViewTalent &&
+    !!kendiEkipKurulusu.talentPoolEnabled;
+
+  const kendiEkipBlogu = async (): Promise<{
+    /** talent_id -> profesyonel saglayici kimligi. */
+    talentSaglayici: Map<string, string>;
+    /** Kashe'de YAYINDA profili olan saglayicilar. */
+    acikProfiller: Set<string>;
+  }> => {
+    const talentSaglayici = new Map<string, string>();
+    const acikProfiller = new Set<string>();
+    if (!kendiEkipAcik || !kendiEkipKurulusu) {
+      return { talentSaglayici, acikProfiller };
+    }
+
+    const { data: kayitlar, error: kayitHatasi } = await supabase
+      .from('organization_talent_records')
+      .select('talent_id')
+      .eq('organization_id', kendiEkipKurulusu.id)
+      .neq('status', 'blocked')
+      .not('talent_id', 'is', null);
+    if (kayitHatasi) console.error('[ekip] kendi kisiler', kayitHatasi);
+    const talentIdleri = [
+      ...new Set(
+        ((kayitlar ?? []) as { talent_id: string | null }[])
+          .map((k) => k.talent_id)
+          .filter((v): v is string => !!v)
+      ),
+    ];
+    if (talentIdleri.length === 0) return { talentSaglayici, acikProfiller };
+
+    const { data: saglayicilar, error: saglayiciHatasi } = await supabase
+      .from('providers')
+      .select('id, talent_id')
+      .eq('provider_type', 'professional')
+      .in('talent_id', talentIdleri);
+    if (saglayiciHatasi) {
+      console.error('[ekip] kendi kisiler saglayici', saglayiciHatasi);
+    }
+    for (const s of (saglayicilar ?? []) as {
+      id: string;
+      talent_id: string | null;
+    }[]) {
+      if (s.talent_id) talentSaglayici.set(s.talent_id, s.id);
+    }
+    if (talentSaglayici.size === 0) return { talentSaglayici, acikProfiller };
+
+    const { data: yayindakiler, error: yayinHatasi } = await supabase
+      .from('v_providers_public')
+      .select('id')
+      .in('id', [...talentSaglayici.values()])
+      .eq('is_published', true);
+    if (yayinHatasi) console.error('[ekip] kendi kisiler yayin', yayinHatasi);
+    for (const y of (yayindakiler ?? []) as { id: string }[]) {
+      acikProfiller.add(y.id);
+    }
+    return { talentSaglayici, acikProfiller };
+  };
 
   // Duzeltme 13-C: "Havuzdan ekle" — havuz yalniz ajans kurulusu ekibinde
   // (Ekip sekmesindeki ile ayni kosul); kisisel etkinlikte baglanti yok.
@@ -924,7 +1086,7 @@ export default async function EtkinlikDetayPage({
   const [
     { ajansAdaylari, rolGruplari },
     yazilabilirIsletmeler,
-    { uyeSatirlari, ekipUyeleri, kapsam, havuzKayitlari },
+    { uyeSatirlari, ekipUyeleri, kapsam, havuzKayitlari, havuzRolAdlari },
     mevcutTeklif,
     etkinlikRfpleri,
     gorevler,
@@ -933,6 +1095,8 @@ export default async function EtkinlikDetayPage({
     tedarikciMaliyetleri,
     menu,
     kurulusHesabi,
+    kendiEkip,
+    etkinlikTeklifleri,
   ] = await Promise.all([
     adaySozu,
     adaySozu.then((a) =>
@@ -967,7 +1131,12 @@ export default async function EtkinlikDetayPage({
     kurulusEtkinligi
       ? panelKabukProps(etkinlikKurulusu!.id).then((k) => k.hesap)
       : { ad: '', altSatir: '' },
+    kendiEkipBlogu(),
+    ajansEtkinligi ? etkinlikTeklifleriBlogu() : Promise.resolve([]),
   ]);
+
+  /** Ajansin kendi kisilerinden olan saglayicilar ("Ekibinden" isareti). */
+  const ekibindenSaglayicilar = new Set(kendiEkip.talentSaglayici.values());
 
   // Rol bloklari iki kaynagi birlestirir: aday gruplari + ekip uyeleri / havuz.
   let rolBloklari: EkipRolBloku[] = [];
@@ -990,16 +1159,35 @@ export default async function EtkinlikDetayPage({
             ekipte: uyeSatirlari.some(
               (u) => u.role_id === roleId && u.provider_id === a.providerId
             ),
+            ekibinden: ekibindenSaglayicilar.has(a.providerId),
           })),
-          // Rolu atanmis kayitlar once, digerleri altta ("rolu yok" notuyla).
+          // Rolu atanmis kayitlar once, digerleri altta (kapali grupta).
           havuz: [...havuzKayitlari]
-            .map((k) => ({
-              recordId: k.id,
-              ad: k.name,
-              roldeVar: (k.organization_talent_record_roles ?? []).some(
-                (r) => r.role_id === roleId
-              ),
-            }))
+            .map((k) => {
+              const saglayiciId = k.talent_id
+                ? (kendiEkip.talentSaglayici.get(k.talent_id) ?? null)
+                : null;
+              const kayitRolleri = k.organization_talent_record_roles ?? [];
+              return {
+                recordId: k.id,
+                ad: k.name,
+                roldeVar: kayitRolleri.some((r) => r.role_id === roleId),
+                roller: kayitRolleri
+                  .map((r) => havuzRolAdlari.get(r.role_id))
+                  .filter((v): v is string => !!v),
+                providerId:
+                  saglayiciId !== null &&
+                  kendiEkip.acikProfiller.has(saglayiciId)
+                    ? saglayiciId
+                    : null,
+                ekipte: uyeSatirlari.some(
+                  (u) =>
+                    u.role_id === roleId &&
+                    (u.talent_record_id === k.id ||
+                      (saglayiciId !== null && u.provider_id === saglayiciId))
+                ),
+              };
+            })
             .sort((a, b) => Number(b.roldeVar) - Number(a.roldeVar)),
         };
       });
@@ -1314,10 +1502,12 @@ export default async function EtkinlikDetayPage({
                 ekiptekiler={uyeSatirlari
                   .filter((u) => !!u.provider_id)
                   .map((u) => `${u.role_id}:${u.provider_id}`)}
+                ekibindenler={[...ekibindenSaglayicilar]}
                 ekipKurulusId={ekipKurmaKurulusu}
-                ekipYazilir={adayEkipYazilir}
-                ihtiyacDuzenlenir={ihtiyacDuzenlenir}
-                havuzYolu={havuzYolu}
+                ekipYazilir={adayEkipYazilir && !etkinlikKapali}
+                ihtiyacDuzenlenir={ihtiyacDuzenlenir && !etkinlikKapali}
+                kapali={etkinlikKapali}
+                havuzYolu={etkinlikKapali ? null : havuzYolu}
                 rfpYolu={
                   rfpAcilabilir
                     ? `/kurumsal/rfp?etkinlik=${etkinlik.id}`
@@ -1348,6 +1538,10 @@ export default async function EtkinlikDetayPage({
               <EkipPaneli
                 eventId={etkinlik.id}
                 sahip={sahip}
+                kapali={etkinlikKapali}
+                ajansAdi={
+                  ekipKurulusAjans ? (ekipKurulusu?.name ?? null) : null
+                }
                 ekip={ekip}
                 uyeler={ekipUyeleri}
                 kapsam={kapsam}
@@ -1356,7 +1550,9 @@ export default async function EtkinlikDetayPage({
                 kurulusSecenekleri={ekipKuruluslari
                   .filter((o) => o.canManageCrew)
                   .map((o) => ({ id: o.id, name: o.name }))}
-                yazabilir={sahip || !!ekipKurulusu?.canManageCrew}
+                yazabilir={
+                  !etkinlikKapali && (sahip || !!ekipKurulusu?.canManageCrew)
+                }
                 havuzdanEklenebilir={
                   ekipKurulusAjans &&
                   !!ekipKurulusu?.canViewTalent &&
@@ -1364,13 +1560,17 @@ export default async function EtkinlikDetayPage({
                 }
                 maliyetGorulur={ekipKurulusAjans && !!ekipKurulusu?.canSeeRates}
                 teklifYazilir={
-                  ekipKurulusAjans && !!ekipKurulusu?.canManageProposals
+                  !etkinlikKapali &&
+                  ekipKurulusAjans &&
+                  !!ekipKurulusu?.canManageProposals
                 }
                 mevcutTeklif={mevcutTeklif}
                 rfpAcilabilir={rfpAcilabilir}
                 etkinlikBasligi={baslik}
                 maliyetYazilir={
-                  ekipKurulusAjans && !!ekipKurulusu?.canManageRates
+                  !etkinlikKapali &&
+                  ekipKurulusAjans &&
+                  !!ekipKurulusu?.canManageRates
                 }
               />
             </div>
@@ -1462,6 +1662,52 @@ export default async function EtkinlikDetayPage({
         >
           ← Etkinliklerim
         </Link>
+
+        {/* Duzeltme 29-C: kapali etkinlik salt okunur. */}
+        {etkinlikKapali && (
+          <p className="mt-4 text-sm text-ink-72 bg-paper-2 border border-line rounded-lg px-4 py-3">
+            {etkinlik.status === 'cancelled'
+              ? 'Bu etkinlik iptal edildi. Kayıtlar görüntülenir; aday seçimi, ekip ve ihtiyaçlar değiştirilemez.'
+              : 'Bu etkinlik tamamlandı. Kayıtlar görüntülenir; aday seçimi, ekip ve ihtiyaçlar değiştirilemez.'}
+          </p>
+        )}
+
+        {/* Duzeltme 29-B (Fahri satir 47): bu etkinlik icin verilen teklif. */}
+        {etkinlikTeklifleri.length > 0 && (
+          <section
+            aria-label="Teklif"
+            className="mt-4 bg-card border border-line rounded-lg px-5 py-4"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72 mb-2">
+              {etkinlikTeklifleri.length > 1 ? 'Teklifler' : 'Teklif'}
+            </p>
+            <ul className="divide-y divide-line">
+              {etkinlikTeklifleri.map((t) => (
+                <li
+                  key={t.id}
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 flex-wrap"
+                >
+                  <div className="min-w-0 flex-1 basis-64">
+                    <p className="font-display font-semibold text-ink break-words">
+                      {t.baslik}
+                    </p>
+                    <p className="text-sm text-ink-72 mt-0.5">
+                      {t.durum} · {t.tutar ?? 'Tutar girilmedi'} · Alıcı:{' '}
+                      {t.alici ?? 'belirtilmedi'}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/ajans/teklifler/${t.id}`}
+                    className="kashe-tap shrink-0 px-3 py-1.5 border border-line-strong text-ink rounded-lg font-display font-semibold text-xs hover:border-brand-ink hover:text-brand-ink transition-colors"
+                  >
+                    Teklifi aç →
+                    <BaglantiBekleme />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Sekme seridi — telefonda yatay kaydirilir */}
         <div

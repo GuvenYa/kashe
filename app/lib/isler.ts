@@ -65,6 +65,12 @@ export type Is = {
   kalanTeklif: number;
   /** Kurum adina acilan is (ekip uyesi goruyor). */
   kurulus: string | null;
+  /**
+   * Duzeltme 29-C (Fahri satir 42): kullanicinin iptal EDEBILECEGI acik
+   * etkinligin kimligi; kartta "Etkinligi iptal et" kisa yolu cizilir. Diger
+   * is turlerinde ve kapali etkinlikte yoktur.
+   */
+  iptalEtkinlikId?: string | null;
 };
 
 export const IS_TURU_ETIKETI: Record<IsTuru, string> = {

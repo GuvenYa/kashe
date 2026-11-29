@@ -16,6 +16,7 @@ import {
   tutarMetni,
   type EkipRolBloku,
   type EkipSatiri,
+  type HavuzSecenegi,
   type KapsamSatiri,
   type MaliyetBirimi,
   type MaliyetSatiri,
@@ -78,6 +79,8 @@ export function EkipPaneli({
   mevcutTeklif,
   etkinlikBasligi,
   rfpAcilabilir = false,
+  ajansAdi = null,
+  kapali = false,
 }: {
   eventId: string;
   /** `events.owner_user_id === user.id` — ekip kurma yalniz sahipte. */
@@ -103,6 +106,10 @@ export function EkipPaneli({
   etkinlikBasligi: string;
   /** Alici/kurulus etkinligi + events.manage — "Teklif talebi ac" baglantisi. */
   rfpAcilabilir?: boolean;
+  /** Duzeltme 29-A: ajans ekibinde kurulusun adi (kaynak basliklari icin). */
+  ajansAdi?: string | null;
+  /** Duzeltme 29-C: etkinlik iptal edildi / tamamlandi; ekip salt okunur. */
+  kapali?: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -112,16 +119,15 @@ export function EkipPaneli({
   const [kurulusSecimi, setKurulusSecimi] = useState<string>(
     kurulusSecenekleri[0]?.id ?? ''
   );
-  const [havuzSecimi, setHavuzSecimi] = useState<Record<number, string>>({});
   /**
-   * Rol basina "rolu olmayan kayitlar" acik mi (Duzeltme 01 / #20).
+   * "Baska rollerdeki kisiler" acik mi; anahtar `<rolId>:<kaynak>`
+   * (Duzeltme 01 / #20, Duzeltme 29-A).
    *
-   * Havuz listesi bu rolu TASIYAN kayitlarla baslar; rolu olmayanlar
-   * listenin sonunda, ad yaninda tekrar eden "rolu yok" etiketi olmadan,
-   * kapali bir grupta durur. Rolde hic kayit yoksa grup acik baslar
-   * (secilecek baska bir sey yok).
+   * Kendi kisiler listesi bu rolu TASIYAN kayitlarla baslar; digerleri kapali
+   * bir grupta durur. Rolde hic kayit yoksa grup acik baslar (secilecek baska
+   * bir sey yok).
    */
-  const [rolsuzAcik, setRolsuzAcik] = useState<Record<number, boolean>>({});
+  const [rolsuzAcik, setRolsuzAcik] = useState<Record<string, boolean>>({});
   const [notDuzenlenen, setNotDuzenlenen] = useState<string | null>(null);
   // Duzeltme 28-D: uye kartindaki "Profili gor" sayfadan cikarmaz.
   const [hizliBakis, setHizliBakis] = useState<{
@@ -171,14 +177,6 @@ export function EkipPaneli({
   const hicIlerlemeyenZorunlu = kapsam.filter(
     (k) => k.zorunlu && k.onaylanan < k.gereken && k.onerilen === 0
   );
-
-  /** Rolu olmayan kayitlar grubu gorunur mu (rolde kayit yoksa zorunlu acik). */
-  function rolsuzGorunur(blok: EkipRolBloku): boolean {
-    const rolsuz = blok.havuz.filter((h) => !h.roldeVar).length;
-    if (rolsuz === 0) return false;
-    const rolde = blok.havuz.length - rolsuz;
-    return rolde === 0 || rolsuzAcik[blok.roleId] === true;
-  }
 
   /** Rol basina kisa ilerleme ozeti (ust satir). */
   function kapsamOzeti(k: KapsamSatiri): string {
@@ -255,20 +253,15 @@ export function EkipPaneli({
     });
   }
 
-  function havuzdanEkle(blok: EkipRolBloku) {
+  /** Ajansin kendi kisisini (kurulus kaydi) role ekler (Duzeltme 29-A). */
+  function havuzdanEkle(blok: EkipRolBloku, secilen: HavuzSecenegi) {
     if (!ekip) return;
-    const recordId = havuzSecimi[blok.roleId] ?? '';
-    if (!recordId) {
-      setHata('Havuzdan bir kişi seç.');
-      return;
-    }
     // Duzeltme 28-A (Fahri satir 43): ayni adla biri bu rolde ekipteyse
-    // eklenmez (havuz kaydi Kashe uyesine bagli degilse kimlik karsilastirmasi
+    // eklenmez (kayit Kashe uyesine bagli degilse kimlik karsilastirmasi
     // yapilamaz; ad yeterli isaret).
-    const secilen = blok.havuz.find((h) => h.recordId === recordId);
     const adAnahtari = (s: string) => s.trim().toLocaleLowerCase('tr');
     if (
-      secilen &&
+      secilen.ekipte ||
       uyeler.some(
         (u) =>
           u.roleId === blok.roleId && adAnahtari(u.ad) === adAnahtari(secilen.ad)
@@ -283,14 +276,11 @@ export function EkipPaneli({
         crewId: ekip.id,
         eventId,
         roleId: blok.roleId,
-        talentRecordId: recordId,
+        talentRecordId: secilen.recordId,
         sortOrder: uyeler.length,
       });
       if (!res.success) setHata(res.error);
-      else {
-        setHavuzSecimi((o) => ({ ...o, [blok.roleId]: '' }));
-        setBilgi('Üye ekibe eklendi.');
-      }
+      else setBilgi('Üye ekibe eklendi.');
     });
   }
 
@@ -445,8 +435,13 @@ export function EkipPaneli({
         <p className="text-sm text-ink-72">
           Bu etkinlik için henüz ekip kurulmadı.
         </p>
+        {kapali && (
+          <p className="text-sm text-ink-72 mt-1">
+            Etkinlik kapalı olduğu için ekip kurulamaz.
+          </p>
+        )}
         {hata && <p className="text-sm text-danger mt-2">{hata}</p>}
-        {sahip && (
+        {sahip && !kapali && (
           <div className="mt-3 flex items-center gap-2 flex-wrap">
             {kurulusSecenekleri.length > 1 && (
               <select
@@ -483,6 +478,461 @@ export function EkipPaneli({
   const maliyetMap = new Map(
     (maliyetler ?? []).map((m) => [m.crew_member_id, m])
   );
+
+  // ---- Duzeltme 29-A: rol seritleri ----
+  const blokMap = new Map(rolBloklari.map((b) => [b.roleId, b]));
+  const kapsamSirali = [...kapsam].sort(
+    (a, b) => Number(b.zorunlu) - Number(a.zorunlu)
+  );
+  const kapsamRolleri = new Set(kapsam.map((k) => k.roleId));
+  const kapsamDisiUyeler = uyeler.filter((u) => !kapsamRolleri.has(u.roleId));
+  const kendiKisilerAdi = ajansAdi?.trim() || 'Kendi ekibin';
+
+  const ETIKET =
+    'font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72';
+  const BTN_KUCUK =
+    'kashe-tap px-2.5 py-1 border border-line-strong text-ink rounded-md font-display font-semibold text-xs hover:border-brand-ink hover:text-brand-ink transition-colors disabled:opacity-50';
+  const BTN_EKLE =
+    'kashe-tap px-2.5 py-1 bg-brand-ink text-paper rounded-md font-display font-semibold text-xs hover:bg-brand-ink-deep transition-colors disabled:opacity-50';
+  const ROZET_EKIPTE =
+    'font-mono text-[9px] uppercase tracking-[0.12em] text-moss bg-moss/10 border border-moss/30 px-1.5 py-0.5 rounded';
+
+  /** Ekipteki uyenin karti; rol seridinde yan yana dizilir. */
+  function uyeKarti(u: UyeKarti, rolGoster = false) {
+    return (
+      <div
+        key={u.id}
+        className="flex-1 basis-64 min-w-0 max-w-md bg-paper border border-line rounded-lg p-4"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-display font-semibold text-ink break-words">
+              {u.ad}
+            </p>
+            <p className="text-xs text-ink-72 mt-0.5">
+              {rolGoster ? `${u.rolAdi} · ` : ''}
+              {KAYNAK_ETIKETLERI[u.kaynak] ?? u.kaynak}
+              {u.sehir ? ` · ${u.sehir}` : ''}
+            </p>
+          </div>
+          {u.kilitli && (
+            <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-72 bg-paper-2 border border-line px-1.5 py-0.5 rounded">
+              Kilitli
+            </span>
+          )}
+        </div>
+        {u.not && <p className="text-sm text-ink-72 mt-2">Not: {u.not}</p>}
+
+        <div className="mt-3">
+          {yazabilir ? (
+            <select
+              value={u.durum}
+              onChange={(e) => uyeDurumu(u.id, e.target.value as UyeDurum)}
+              disabled={isPending}
+              aria-label={`${u.ad}: durum`}
+              className={`${ALAN} w-full`}
+            >
+              {UYE_DURUM_SECENEKLERI.map((d) => (
+                <option key={d} value={d}>
+                  {UYE_DURUM_ETIKETLERI[d]}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className={ETIKET}>
+              {UYE_DURUM_ETIKETLERI[u.durum] ?? u.durum}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+          {u.providerId && (
+            <button
+              type="button"
+              onClick={() =>
+                setHizliBakis({ providerId: u.providerId!, ad: u.ad })
+              }
+              className={BTN_KUCUK}
+            >
+              Profili gör
+            </button>
+          )}
+          {yazabilir && (
+            <>
+              <button
+                type="button"
+                onClick={() => kilitDegistir(u.id, u.kilitli)}
+                disabled={isPending}
+                className={BTN_KUCUK}
+              >
+                {u.kilitli ? 'Kilidi aç' : 'Kilitle'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotDuzenlenen(u.id);
+                  setNotMetni(u.not ?? '');
+                }}
+                className={BTN_KUCUK}
+              >
+                Not
+              </button>
+            </>
+          )}
+          {duzenlenebilir && (
+            <button
+              type="button"
+              onClick={() => setOnay({ tur: 'uyeCikar', id: u.id, ad: u.ad })}
+              disabled={isPending}
+              className={BTN_KUCUK}
+            >
+              Çıkar
+            </button>
+          )}
+        </div>
+
+        {notDuzenlenen === u.id && (
+          <div className="mt-3 space-y-2">
+            <textarea
+              value={notMetni}
+              onChange={(e) => setNotMetni(e.target.value.slice(0, 2000))}
+              rows={2}
+              placeholder="Üye notu (isteğe bağlı)"
+              className={`${ALAN} w-full`}
+            />
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => notKaydet(u.id)}
+                disabled={isPending}
+                className={BTN_BIRINCIL}
+              >
+                Notu kaydet
+              </button>
+              <button
+                type="button"
+                onClick={() => setNotDuzenlenen(null)}
+                className={BTN_IKINCIL}
+              >
+                Vazgeç
+              </button>
+            </div>
+          </div>
+        )}
+
+        {onay?.tur === 'uyeCikar' && onay.id === u.id && (
+          <div className="mt-3 px-3 py-3 bg-paper-2 border border-line-strong rounded-lg">
+            <p className="text-sm text-ink">
+              {onay.ad} ekipten çıkarılacak. Emin misin?
+            </p>
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => {
+                  setOnay(null);
+                  uyeCikar(u.id);
+                }}
+                className={BTN_BIRINCIL}
+              >
+                Çıkar
+              </button>
+              <button
+                type="button"
+                onClick={() => setOnay(null)}
+                className={BTN_IKINCIL}
+              >
+                Vazgeç
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /** Ajansin kendi kisisi: ad, isi (rolleri), profil ve ekle. */
+  function kendiKisiSatiri(blok: EkipRolBloku, h: HavuzSecenegi) {
+    return (
+      <li
+        key={h.recordId}
+        className="flex items-center justify-between gap-2"
+      >
+        <div className="min-w-0">
+          <p className="text-sm text-ink break-words">{h.ad}</p>
+          <p className="text-xs text-ink-72 break-words">
+            {h.roller.length > 0 ? h.roller.join(', ') : 'Rol girilmemiş'}
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {h.providerId && (
+            <button
+              type="button"
+              onClick={() =>
+                setHizliBakis({ providerId: h.providerId!, ad: h.ad })
+              }
+              className={BTN_KUCUK}
+            >
+              Profil
+            </button>
+          )}
+          {h.ekipte ? (
+            <span className={ROZET_EKIPTE}>Ekipte</span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => havuzdanEkle(blok, h)}
+              disabled={isPending}
+              aria-label={`${h.ad}: ${blok.rolAdi} rolüne ekle`}
+              className={BTN_EKLE}
+            >
+              Ekle
+            </button>
+          )}
+        </div>
+      </li>
+    );
+  }
+
+  /** Kendi kisiler listesi: bu roldekiler once, digerleri kapali grupta. */
+  function kendiKisiListesi(
+    blok: EkipRolBloku,
+    kisiler: HavuzSecenegi[],
+    kaynak: 'acik' | 'kayitli',
+    bosMetin: string
+  ) {
+    if (kisiler.length === 0) {
+      return <p className="text-sm text-ink-72 mt-3">{bosMetin}</p>;
+    }
+    const rolde = kisiler.filter((h) => h.roldeVar);
+    const diger = kisiler.filter((h) => !h.roldeVar);
+    const anahtar = `${blok.roleId}:${kaynak}`;
+    const digerAcik = rolde.length === 0 || rolsuzAcik[anahtar] === true;
+    const gorunen = digerAcik ? [...rolde, ...diger] : rolde;
+    return (
+      <>
+        {rolde.length === 0 && (
+          <p className="text-xs text-ink-72 mt-3">
+            Bu rolde kayıtlı kimse yok; başka rollerdeki kişiler:
+          </p>
+        )}
+        <ul className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          {gorunen.map((h) => kendiKisiSatiri(blok, h))}
+        </ul>
+        {rolde.length > 0 && diger.length > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              setRolsuzAcik((o) => ({ ...o, [anahtar]: !digerAcik }))
+            }
+            aria-expanded={digerAcik}
+            className="kashe-tap text-xs text-brand-ink hover:underline mt-3"
+          >
+            {digerAcik
+              ? 'Yalnız bu roldekileri göster'
+              : `Başka rollerdeki ${diger.length} kişiyi göster`}
+          </button>
+        )}
+      </>
+    );
+  }
+
+  /** Bir rolun seridi: baslik + ekipteki kisiler + uc kaynaktan ekleme. */
+  function rolSeridi(k: KapsamSatiri) {
+    const blok = blokMap.get(k.roleId);
+    const rolUyeleri = uyeler.filter((u) => u.roleId === k.roleId);
+    const kendiAcik = (blok?.havuz ?? []).filter((h) => h.providerId !== null);
+    const kendiKayitli = (blok?.havuz ?? []).filter(
+      (h) => h.providerId === null
+    );
+    return (
+      <section
+        key={k.roleId}
+        aria-label={k.rolAdi}
+        className="bg-card border border-line rounded-lg overflow-hidden"
+      >
+        <header className="px-5 py-4 border-b border-line flex items-center justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <h3 className="font-display font-semibold text-lg text-ink">
+              {k.rolAdi}
+              {k.onaylanan >= k.gereken && (
+                <span className="ml-2 text-moss" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+            </h3>
+            <p className="text-sm text-ink-72 mt-0.5">
+              {k.onaylanan}/{k.gereken} onaylı
+              {k.onerilen > 0 ? ` · ${k.onerilen} önerildi` : ''}
+              {k.zorunlu ? '' : ' · isteğe bağlı'}
+            </p>
+          </div>
+          {duzenlenebilir && (
+            <span
+              className="inline-flex items-center gap-1.5 shrink-0 ml-auto"
+              aria-label={`${k.rolAdi}: bu rolden kaç kişi`}
+            >
+              <span className="text-xs text-ink-72">Kaç kişi?</span>
+              <button
+                type="button"
+                onClick={() => ihtiyacDegistir(k.roleId, k.gereken - 1)}
+                disabled={isPending || k.gereken <= 1}
+                aria-label="Bir azalt"
+                className="kashe-tap w-7 h-7 rounded-md border border-line-strong text-ink hover:border-brand-ink hover:text-brand-ink disabled:opacity-40 transition-colors"
+              >
+                −
+              </button>
+              <span className="font-mono text-sm text-ink tabular-nums w-6 text-center">
+                {k.gereken}
+              </span>
+              <button
+                type="button"
+                onClick={() => ihtiyacDegistir(k.roleId, k.gereken + 1)}
+                disabled={isPending || k.gereken >= 100}
+                aria-label="Bir artır"
+                className="kashe-tap w-7 h-7 rounded-md border border-line-strong text-ink hover:border-brand-ink hover:text-brand-ink disabled:opacity-40 transition-colors"
+              >
+                +
+              </button>
+            </span>
+          )}
+        </header>
+
+        <div className="px-5 py-4">
+          <p className={`${ETIKET} mb-3`}>Ekipte · {rolUyeleri.length}</p>
+          {rolUyeleri.length === 0 ? (
+            <p className="text-sm text-ink-72">
+              Bu rolde henüz kimse yok.
+              {duzenlenebilir ? ' Aşağıdaki listelerden ekle.' : ''}
+            </p>
+          ) : (
+            <div className="flex gap-3 flex-wrap">
+              {rolUyeleri.map((u) => uyeKarti(u))}
+            </div>
+          )}
+        </div>
+
+        {duzenlenebilir && blok && (
+          <div className="px-5 py-4 border-t border-line bg-paper-2">
+            <p className={`${ETIKET} mb-3`}>Bu role ekle</p>
+            <div
+              className={
+                havuzdanEklenebilir
+                  ? 'grid grid-cols-1 lg:grid-cols-3 gap-3'
+                  : 'grid grid-cols-1 gap-3'
+              }
+            >
+              <div className="bg-card border border-line rounded-lg p-4 min-w-0">
+                <p className="font-display font-semibold text-sm text-ink">
+                  Kashe önerileri
+                </p>
+                <p className="text-xs text-ink-72 mt-0.5">
+                  Eşleştirmenin bu rol için önerdiği profesyoneller.
+                </p>
+                {blok.adaylar.length === 0 ? (
+                  <p className="text-sm text-ink-72 mt-3">
+                    Bu rol için öneri yok; Adaylar sekmesinde eşleştirme
+                    çalıştır.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    {blok.adaylar.map((a) => (
+                      <li
+                        key={a.candidateId}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm text-ink break-words">{a.ad}</p>
+                          <p className="text-xs text-ink-72 flex items-center gap-1.5 flex-wrap">
+                            <span>%{a.uyum} uyum</span>
+                            {a.ekibinden && (
+                              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-brand-ink bg-brand-ink/8 px-1.5 py-0.5 rounded">
+                                Ekibinden
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setHizliBakis({
+                                providerId: a.providerId,
+                                ad: a.ad,
+                              })
+                            }
+                            className={BTN_KUCUK}
+                          >
+                            Profil
+                          </button>
+                          {a.ekipte ? (
+                            <span className={ROZET_EKIPTE}>Ekipte</span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                adaydanEkle(blok, a.candidateId, a.providerId)
+                              }
+                              disabled={isPending}
+                              aria-label={`${a.ad}: ${blok.rolAdi} rolüne ekle`}
+                              className={BTN_EKLE}
+                            >
+                              Ekle
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {havuzdanEklenebilir && (
+                <div className="bg-card border border-line rounded-lg p-4 min-w-0">
+                  <p className="font-display font-semibold text-sm text-ink break-words">
+                    {kendiKisilerAdi} profesyonelleri
+                  </p>
+                  <p className="text-xs text-ink-72 mt-0.5">
+                    Ekibinden, Kashe&apos;de açık profili olanlar.
+                  </p>
+                  {kendiKisiListesi(
+                    blok,
+                    kendiAcik,
+                    'acik',
+                    'Ekibinde Kashe profili yayında olan kimse yok.'
+                  )}
+                </div>
+              )}
+
+              {havuzdanEklenebilir && (
+                <div className="bg-card border border-line rounded-lg p-4 min-w-0">
+                  <p className="font-display font-semibold text-sm text-ink break-words">
+                    {kendiKisilerAdi} kayıtlı kişileri
+                  </p>
+                  <p className="text-xs text-ink-72 mt-0.5">
+                    Yalnız senin kuruluşunun gördüğü kayıtlar; Kashe&apos;de
+                    açık profilleri yok.
+                  </p>
+                  {kendiKisiListesi(
+                    blok,
+                    kendiKayitli,
+                    'kayitli',
+                    'Kuruluşunda kayıtlı başka kimse yok.'
+                  )}
+                  <Link
+                    href="/ajans/havuz"
+                    className="kashe-tap inline-block text-xs text-brand-ink hover:underline mt-3"
+                  >
+                    Kişileri düzenle →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -607,402 +1057,81 @@ export function EkipPaneli({
         )}
       </div>
 
-      {/* Kapsam ozeti */}
-      {kapsam.length > 0 && (
-        <div className="bg-card border border-line rounded-lg p-5">
-          <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
-              Kapsam
-            </p>
-            {tamHizmet ? (
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-paper bg-brand-ink px-2 py-0.5 rounded">
-                Tam hizmet
+      {/* Duzeltme 29-A (Fahri satir 43, 44): rol basina SERIT. Baslikta rol,
+          ilerleme ve kisi sayisi; altinda ekipteki kisiler (yan yana); en altta
+          UC ayri kaynak: Kashe onerileri, ajansin Kashe'de acik profili olan
+          kisileri, ajansin yalniz kendi kaydinda duran kisileri. Secim kutusu
+          kalkti: her kisi satirinda isi (rolleri) ve "Ekle" dugmesi gorunur. */}
+      {(kapsam.length > 0 || uyeler.length > 0) && (
+        <div className="flex items-center justify-between gap-3 flex-wrap pt-2">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
+            Roller ve ekip
+          </p>
+          {tamHizmet ? (
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-paper bg-brand-ink px-2 py-0.5 rounded">
+              Tam hizmet
+            </span>
+          ) : (
+            hicIlerlemeyenZorunlu.length > 0 && (
+              <span className="text-xs text-ink-72">
+                Eksik: {hicIlerlemeyenZorunlu.map((k) => k.rolAdi).join(', ')}
               </span>
-            ) : (
-              hicIlerlemeyenZorunlu.length > 0 && (
-                <span className="text-xs text-ink-72">
-                  Eksik:{' '}
-                  {hicIlerlemeyenZorunlu.map((k) => k.rolAdi).join(', ')}
-                </span>
-              )
-            )}
-          </div>
-          {/* Duzeltme 28-B (Fahri satir 41): her rol kendi satirinda; kisi
-              sayisi buradan da degisir (onceden yalniz Adaylar'da). */}
-          <ul className="space-y-1.5 text-sm">
-            {[...kapsam]
-              .sort((a, b) => Number(b.zorunlu) - Number(a.zorunlu))
-              .map((k) => (
-                <li
-                  key={k.roleId}
-                  className="flex items-center justify-between gap-3 flex-wrap"
-                >
-                  <span className="flex items-center gap-2 min-w-0 flex-wrap">
-                    <span className={k.zorunlu ? 'text-ink' : 'text-ink-72'}>
-                      {k.rolAdi} {k.onaylanan}/{k.gereken} onaylı
-                    </span>
-                    {k.onerilen > 0 && (
-                      <span className="text-ink-72">
-                        · {k.onerilen} önerildi
-                      </span>
-                    )}
-                    {!k.zorunlu && (
-                      <span className="text-ink-72">· isteğe bağlı</span>
-                    )}
-                    {k.onaylanan >= k.gereken && (
-                      <span className="text-moss" aria-hidden="true">
-                        ✓
-                      </span>
-                    )}
-                  </span>
-                  {duzenlenebilir && (
-                    <span
-                      className="inline-flex items-center gap-1.5 shrink-0 ml-auto"
-                      aria-label={`${k.rolAdi}: bu rolden kaç kişi`}
-                    >
-                      <span className="text-[11px] text-ink-72">Kaç kişi?</span>
-                      <button
-                        type="button"
-                        onClick={() => ihtiyacDegistir(k.roleId, k.gereken - 1)}
-                        disabled={isPending || k.gereken <= 1}
-                        aria-label="Bir azalt"
-                        className="kashe-tap w-6 h-6 rounded-md border border-line text-ink-72 hover:border-brand-ink hover:text-brand-ink disabled:opacity-40 transition-colors"
-                      >
-                        −
-                      </button>
-                      <span className="font-mono text-xs text-ink tabular-nums w-5 text-center">
-                        {k.gereken}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => ihtiyacDegistir(k.roleId, k.gereken + 1)}
-                        disabled={isPending || k.gereken >= 100}
-                        aria-label="Bir artır"
-                        className="kashe-tap w-6 h-6 rounded-md border border-line text-ink-72 hover:border-brand-ink hover:text-brand-ink disabled:opacity-40 transition-colors"
-                      >
-                        +
-                      </button>
-                    </span>
-                  )}
-                </li>
-              ))}
-          </ul>
-          {ekip.status === 'confirmed' && yazabilir && (
-            <p className="text-xs text-ink-72 mt-3">
-              Ekip onaylı: üye eklemek, çıkarmak ya da kişi sayısını
-              değiştirmek için önce yukarıdaki &quot;Düzenlemeye aç&quot;
-              düğmesine bas.
-            </p>
+            )
           )}
         </div>
       )}
+      {kapali && (
+        <p className="text-sm text-ink-72 bg-paper-2 border border-line rounded-lg px-4 py-3">
+          Etkinlik kapalı (iptal edildi ya da tamamlandı): ekip yalnız
+          görüntülenir.
+        </p>
+      )}
+      {!kapali && ekip.status === 'confirmed' && yazabilir && (
+        <p className="text-sm text-ink-72 bg-paper-2 border border-line rounded-lg px-4 py-3">
+          Ekip onaylı: üye eklemek, çıkarmak ya da kişi sayısını değiştirmek
+          için önce yukarıdaki &quot;Düzenlemeye aç&quot; düğmesine bas.
+        </p>
+      )}
 
-      {/* Uyeler */}
-      <div className="space-y-3">
-        {uyeler.length === 0 ? (
-          <div className="bg-card border border-line rounded-lg p-5 text-sm text-ink-72">
-            Ekipte henüz üye yok.
-          </div>
-        ) : (
-          uyeler.map((u) => (
-            <div key={u.id} className="bg-card border border-line rounded-lg p-5">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div className="min-w-0">
-                  <p className="font-display font-semibold text-ink">
-                    {u.ad}
-                    {u.kilitli && (
-                      <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-72">
-                        Kilitli
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-ink-72 mt-0.5">
-                    {u.rolAdi} · {KAYNAK_ETIKETLERI[u.kaynak] ?? u.kaynak}
-                    {u.sehir ? ` · ${u.sehir}` : ''}
-                  </p>
-                  {u.not && (
-                    <p className="text-sm text-ink-72 mt-1">Not: {u.not}</p>
-                  )}
-                  {u.providerId && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setHizliBakis({ providerId: u.providerId!, ad: u.ad })
-                      }
-                      className="kashe-tap text-sm text-brand-ink hover:underline inline-block mt-1"
-                    >
-                      Profili gör
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                  {yazabilir ? (
-                    <select
-                      value={u.durum}
-                      onChange={(e) =>
-                        uyeDurumu(u.id, e.target.value as UyeDurum)
-                      }
-                      disabled={isPending}
-                      className={ALAN}
-                    >
-                      {UYE_DURUM_SECENEKLERI.map((d) => (
-                        <option key={d} value={d}>
-                          {UYE_DURUM_ETIKETLERI[d]}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-72">
-                      {UYE_DURUM_ETIKETLERI[u.durum] ?? u.durum}
-                    </span>
-                  )}
-
-                  {yazabilir && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => kilitDegistir(u.id, u.kilitli)}
-                        disabled={isPending}
-                        className={BTN_IKINCIL}
-                      >
-                        {u.kilitli ? 'Kilidi aç' : 'Kilitle'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNotDuzenlenen(u.id);
-                          setNotMetni(u.not ?? '');
-                        }}
-                        className={BTN_IKINCIL}
-                      >
-                        Not
-                      </button>
-                    </>
-                  )}
-                  {duzenlenebilir && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOnay({ tur: 'uyeCikar', id: u.id, ad: u.ad })
-                      }
-                      disabled={isPending}
-                      className={BTN_IKINCIL}
-                    >
-                      Çıkar
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {notDuzenlenen === u.id && (
-                <div className="mt-3 space-y-2">
-                  <textarea
-                    value={notMetni}
-                    onChange={(e) => setNotMetni(e.target.value.slice(0, 2000))}
-                    rows={2}
-                    placeholder="Üye notu (isteğe bağlı)"
-                    className={`${ALAN} w-full`}
-                  />
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => notKaydet(u.id)}
-                      disabled={isPending}
-                      className={BTN_BIRINCIL}
-                    >
-                      Notu kaydet
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setNotDuzenlenen(null)}
-                      className={BTN_IKINCIL}
-                    >
-                      Vazgeç
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {onay?.tur === 'uyeCikar' && onay.id === u.id && (
-                <div className="mt-3 px-4 py-3 bg-paper border border-line-strong rounded-lg flex items-center justify-between gap-4 flex-wrap">
-                  <p className="text-sm text-ink">
-                    {onay.ad} ekipten çıkarılacak. Emin misin?
-                  </p>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => {
-                        setOnay(null);
-                        uyeCikar(u.id);
-                      }}
-                      className={BTN_BIRINCIL}
-                    >
-                      Çıkar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOnay(null)}
-                      className={BTN_IKINCIL}
-                    >
-                      Vazgeç
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* Uye ekleme — rol basina adaylardan / havuzdan */}
-      {duzenlenebilir && rolBloklari.length > 0 && (
-        <div className="space-y-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
-            Üye ekle
-          </p>
-          {rolBloklari.map((blok) => (
-            <div
-              key={blok.roleId}
-              className="bg-card border border-line rounded-lg p-5"
-            >
-              <p className="font-display font-semibold text-ink mb-2">
-                {blok.rolAdi} · {blok.gereken} kişi
-                {blok.zorunlu ? '' : ' (isteğe bağlı)'}
-              </p>
-
-              {blok.adaylar.length === 0 ? (
-                <p className="text-sm text-ink-72">
-                  Bu rol için aday yok; önce eşleştirme çalıştır.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {blok.adaylar.map((a) => (
-                    <li
-                      key={a.candidateId}
-                      className="flex items-center justify-between gap-3 flex-wrap text-sm"
-                    >
-                      <span className="text-ink">
-                        {a.ad} · %{a.uyum}
-                      </span>
-                      {a.ekipte ? (
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-50">
-                          Ekipte
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            adaydanEkle(blok, a.candidateId, a.providerId)
-                          }
-                          disabled={isPending}
-                          className={BTN_IKINCIL}
-                        >
-                          Ekibe ekle
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {havuzdanEklenebilir && (
-                <div className="mt-3 pt-3 border-t border-line flex items-center gap-2 flex-wrap">
-                  <select
-                    value={havuzSecimi[blok.roleId] ?? ''}
-                    onChange={(e) =>
-                      setHavuzSecimi((o) => ({
-                        ...o,
-                        [blok.roleId]: e.target.value,
-                      }))
-                    }
-                    className={ALAN}
-                  >
-                    <option value="">Havuzdan seç</option>
-                    {blok.havuz
-                      .filter((h) => h.roldeVar)
-                      .map((h) => (
-                        <option key={h.recordId} value={h.recordId}>
-                          {h.ad}
-                        </option>
-                      ))}
-                    {rolsuzGorunur(blok) && (
-                      <optgroup
-                        label={`Rolü olmayan ${
-                          blok.havuz.filter((h) => !h.roldeVar).length
-                        } kayıt`}
-                      >
-                        {blok.havuz
-                          .filter((h) => !h.roldeVar)
-                          .map((h) => (
-                            <option key={h.recordId} value={h.recordId}>
-                              {h.ad}
-                            </option>
-                          ))}
-                      </optgroup>
-                    )}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => havuzdanEkle(blok)}
-                    disabled={isPending || blok.havuz.length === 0}
-                    className={BTN_IKINCIL}
-                  >
-                    Havuzdan ekle
-                  </button>
-                  {/* Duzeltme 01 (#20): rolu olmayan kayitlar kapali grupta;
-                      rolde kayit varsa bu dugmeyle acilir. */}
-                  {blok.havuz.some((h) => !h.roldeVar) &&
-                    blok.havuz.some((h) => h.roldeVar) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // Kapatirken gizlenecek bir kayit seciliyse secim
-                          // temizlenir (aksi halde kutu bos gorunurdu). Yan etki
-                          // updater DISINDA: StrictMode updater'i iki kez kosabilir.
-                          const acik = rolsuzAcik[blok.roleId] === true;
-                          if (acik) {
-                            const secili = havuzSecimi[blok.roleId];
-                            const gizlenecek = blok.havuz.some(
-                              (h) => !h.roldeVar && h.recordId === secili
-                            );
-                            if (gizlenecek) {
-                              setHavuzSecimi((x) => ({ ...x, [blok.roleId]: '' }));
-                            }
-                          }
-                          setRolsuzAcik((o) => ({ ...o, [blok.roleId]: !acik }));
-                        }}
-                        aria-expanded={rolsuzAcik[blok.roleId] === true}
-                        className="kashe-tap text-xs text-brand-ink hover:underline"
-                      >
-                        Rolü olmayan{' '}
-                        {blok.havuz.filter((h) => !h.roldeVar).length} kayıt
-                      </button>
-                    )}
-                  {blok.havuz.length === 0 && (
-                    <span className="text-xs text-ink-50">
-                      Havuzda kayıt yok
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-          {/* Ajans adaylari ekibe eklenmez (ekip = tekil profesyoneller).
-              Ajansla calismanin yolu teklif talebi; faz adi arayuzde gecmez. */}
-          {rfpAcilabilir && (
-            <p className="text-xs text-ink-50">
-              Ajansla çalışmak için:{' '}
-              <Link
-                href={`/kurumsal/rfp?etkinlik=${eventId}`}
-                className="text-brand-ink hover:underline"
-              >
-                Teklif talebi aç →
-              </Link>
-            </p>
-          )}
+      {kapsam.length === 0 && uyeler.length === 0 && (
+        <div className="bg-card border border-line rounded-lg p-5 text-sm text-ink-72">
+          Ekipte henüz üye yok.
         </div>
+      )}
+
+      {kapsamSirali.map((k) => rolSeridi(k))}
+
+      {kapsamDisiUyeler.length > 0 && (
+        <section
+          aria-label="Kapsam dışındaki üyeler"
+          className="bg-card border border-line rounded-lg overflow-hidden"
+        >
+          <header className="px-5 py-4 border-b border-line">
+            <h3 className="font-display font-semibold text-lg text-ink">
+              Kapsam dışındaki üyeler
+            </h3>
+            <p className="text-sm text-ink-72 mt-0.5">
+              Rolü etkinliğin ihtiyaç listesinden çıkarılmış üyeler.
+            </p>
+          </header>
+          <div className="px-5 py-4 flex gap-3 flex-wrap">
+            {kapsamDisiUyeler.map((u) => uyeKarti(u, true))}
+          </div>
+        </section>
+      )}
+
+      {/* Ajans adaylari ekibe eklenmez (ekip = tekil profesyoneller).
+          Ajansla calismanin yolu teklif talebi; faz adi arayuzde gecmez. */}
+      {duzenlenebilir && rolBloklari.length > 0 && rfpAcilabilir && (
+        <p className="text-xs text-ink-50">
+          Ajansla çalışmak için:{' '}
+          <Link
+            href={`/kurumsal/rfp?etkinlik=${eventId}`}
+            className="text-brand-ink hover:underline"
+          >
+            Teklif talebi aç →
+          </Link>
+        </p>
       )}
 
       {/* Gizli ic maliyet — yalniz kurulus ekibi + commercial.view */}

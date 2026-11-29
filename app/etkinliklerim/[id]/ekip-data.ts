@@ -28,10 +28,15 @@ export const UYE_DURUM_SECENEKLERI = [
 
 export type UyeDurum = (typeof UYE_DURUM_SECENEKLERI)[number];
 
-/** `crew_members.pool_origin` — tetikleyici yazar, istemci GONDERMEZ. */
+/**
+ * `crew_members.pool_origin` — tetikleyici yazar, istemci GONDERMEZ.
+ *
+ * Duzeltme 29-A (Fahri satir 43): Ekip ekraninda "havuz" sozu gecmez; kisinin
+ * ajansin KENDI ekibinden mi Kashe'den mi geldigi yazilir.
+ */
 export const KAYNAK_ETIKETLERI: Record<string, string> = {
-  private: 'Havuz',
-  marketplace: 'Pazaryeri',
+  private: 'Ekibinden',
+  marketplace: "Kashe'den",
   external: 'Harici',
 };
 
@@ -118,12 +123,21 @@ export type KapsamSatiri = {
   zorunlu: boolean;
 };
 
-/** Havuzdan ekleme listesi satiri. */
+/** Ajansin kendi kisisi (kurulus kaydi) — ekleme listesi satiri. */
 export type HavuzSecenegi = {
   recordId: string;
   ad: string;
   /** O rol kayitta atanmis mi (atanmislar listede once). */
   roldeVar: boolean;
+  /** Kisinin kayitli rolleri, Turkce adlarla: "isi ne" (Duzeltme 29-A). */
+  roller: string[];
+  /**
+   * Kashe'de YAYINDA profili varsa saglayici kimligi (hizli bakis ve kaynak
+   * ayrimi icin); yalniz kurulusun kaydinda duran kiside null.
+   */
+  providerId: string | null;
+  /** Bu kisi bu rolde ekipte zaten var mi. */
+  ekipte: boolean;
 };
 
 /** Ekip bolumunde rol basina blok: kapsam + aday/havuz secenekleri. */
@@ -140,6 +154,8 @@ export type EkipRolBloku = {
     uyum: number;
     /** Ayni saglayici bu rolde ekipte zaten var mi. */
     ekipte: boolean;
+    /** Aday ajansin KENDI kisilerinden mi (Duzeltme 29-A, Fahri satir 43). */
+    ekibinden: boolean;
   }[];
   /** Kurulusun havuz kayitlari (yalniz kurulus ekibi + talent.view). */
   havuz: HavuzSecenegi[];

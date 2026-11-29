@@ -2,8 +2,9 @@
 
 Hazirlayan: Guven + Claude, 28 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ilk paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-28`). Iki onizleme turu yapildi (28 ve 29 Kas). Ikinci tur islevde temiz; dar ekranda
-bulunan duzen sorunlari ucuncu commit'te (28-F). Uretim birlestirmesi bekliyor.
+Durum: URETIMDE (29 Kas; main = sahne = 0b0ea57; uretim `dpl_J85tMG1RAgDWYxyPjSuLgWD3tKtw`, Sahne adresi
+`dpl_GhKmGGrdr9ZPVidkDHzJgBXk4NjF`). Iki onizleme turu (28 ve 29 Kas); ikinci turda bulunan dar ekran duzeltmeleri
+ucuncu commit'te (28-F), uretim sonrasi Sahne adresinde goruldu.
 
 ## 28-A Ayni kisi ekibe iki kez eklenemez (bulgu 164, 166; Fahri satir 41, 43)
 
@@ -109,11 +110,18 @@ Acik: dugme simdilik yalniz etkinlik SAYFASINDA; merkezdeki kartta kisa yol Duze
   - 375 px: Adaylar ("Kendi ekibinle de yapabilirsin" karti 24 - 351 px, "Ekipte" isareti, alt serit) ve hizli bakis
     penceresi (16 - 359 px) tasmiyor. TAMAM. Baslik ve "Kac kisi?" satiri: 28-F.
   - 28-F duzeltmeleri canli onizleme sayfasinda ayni stil elle uygulanarak olculdu (baslik: sayfa 438 -> 375 px,
-    "Teklif talebi ac" ikinci satira indi; sayaclar dort satirda da 202 - 330 px). Ucuncu commit'in KENDISI
-    onizlemede gorulmedi; uretim birlestirmesinden sonra Sahne adresinde bakilacak.
+    "Teklif talebi ac" ikinci satira indi; sayaclar dort satirda da 202 - 330 px). Ucuncu commit onizlemede
+    gorulmedi; uretim sonrasi kontrolde goruldu (asagida).
   - GORULMEDI: onayli rezervasyonu ya da musterinin onayladigi teklifi olan etkinlikte iptal engeli (denenmedi).
   - Sahne'de kalan veri: test etkinligi `b6398872` (4 onayli uye, ekip "Onerildi", Videograf 1); iptal edilmis deneme
     etkinligi `94f1d394` ("Sonuclanmayan"da kalir; fiziksel silme yok).
+- Uretim sonrasi kontrol (29 Kas, 0b0ea57):
+  - kashe.net girissiz: yeni dagitim, `fra1::fra1`, Kesfet 34 sonuc.
+  - Sahne adresi, Lumen, 375 px: baslik saricisi `shrink-0 max-w-full`, sayfa 375 px, "Teklif talebi ac" ikinci
+    satirda; "Kac kisi?" sayaclari dort satirda 202 - 330 px; iptal penceresinde iki dugme 38 px.
+  - Iptal edilmis deneme etkinliginde "Teklif talebi ac" ve iptal dugmesi yok.
+  - Masaustu: Adaylar'da 4 "Ekipte", "Ekip sekmesine git", "Kendi ekibinle" karti, hizli bakis (Can U.) aciliyor.
+  - Fahri tablosu: K39 - K43 dolduruldu (39 - 42 "Yapildi", 43 "Kismen yapildi": isaret ve ad degisikligi 29-A'da).
 
 ## Bu dala giren dokumanlar
 

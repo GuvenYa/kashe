@@ -171,6 +171,7 @@ function RolAdayKarti({
   aday,
   secili,
   ekipte,
+  ekibinden,
   onSecim,
   onProfil,
 }: {
@@ -178,6 +179,8 @@ function RolAdayKarti({
   secili: boolean;
   /** Duzeltme 28-A: bu aday bu rolde ekipte zaten var. */
   ekipte: boolean;
+  /** Duzeltme 29-A (Fahri satir 43): aday ajansin KENDI kisilerinden. */
+  ekibinden: boolean;
   onSecim: () => void;
   onProfil: (candidateId: string) => void;
 }) {
@@ -198,7 +201,12 @@ function RolAdayKarti({
       />
 
       <div className="relative z-10 pointer-events-none">
-        {(aday.onerilen || aday.ajans || aday.aramadan || secili || ekipte) && (
+        {(aday.onerilen ||
+          aday.ajans ||
+          aday.aramadan ||
+          secili ||
+          ekipte ||
+          ekibinden) && (
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5 flex-wrap min-w-0">
               {aday.onerilen && (
@@ -214,6 +222,11 @@ function RolAdayKarti({
               {aday.aramadan && (
                 <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-72 bg-paper-2 border border-line px-1.5 py-0.5 rounded">
                   Kashe araması
+                </span>
+              )}
+              {ekibinden && (
+                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-brand-ink bg-brand-ink/8 px-1.5 py-0.5 rounded">
+                  Ekibinden
                 </span>
               )}
               {ekipte && (
@@ -538,6 +551,8 @@ export function AdayPaneli({
   kisitlar,
   mevcutEkipId,
   ekiptekiler,
+  ekibindenler,
+  kapali = false,
   ekipKurulusId,
   ekipYazilir,
   ihtiyacDuzenlenir,
@@ -561,6 +576,10 @@ export function AdayPaneli({
   mevcutEkipId: string | null;
   /** Duzeltme 28-A: ekipteki uyeler, `<rolId>:<saglayiciId>` anahtarlariyla. */
   ekiptekiler: string[];
+  /** Duzeltme 29-A: ajansin kendi kisilerinden olan saglayici kimlikleri. */
+  ekibindenler: string[];
+  /** Duzeltme 29-C: etkinlik kapali (iptal / tamamlandi); panel salt okunur. */
+  kapali?: boolean;
   /** Ekip kurulurken yazilacak kurulus; bireysel ekipte null. */
   ekipKurulusId: string | null;
   ekipYazilir: boolean;
@@ -590,6 +609,10 @@ export function AdayPaneli({
   const hizliBakisKapat = useCallback(() => setHizliBakis(null), []);
   // Duzeltme 28-A: ekipte olan (rol, saglayici) ciftleri.
   const ekipKumesi = useMemo(() => new Set(ekiptekiler), [ekiptekiler]);
+  const ekibindenKumesi = useMemo(
+    () => new Set(ekibindenler),
+    [ekibindenler]
+  );
 
   // "Az once eslestirildi": cift tiklama ve yenileme ile gereksiz kosu uretimini onler.
   // Saat ILK RENDER'da okunmaz (sunucu/istemci farki = hidrasyon uyarisi); zamanlayici
@@ -1131,6 +1154,14 @@ export function AdayPaneli({
             </div>
           </div>
 
+          {/* Duzeltme 29-C: kapali etkinlikte panel salt okunur. */}
+          {kapali && (
+            <p className="text-sm text-ink-72 bg-paper-2 border border-line rounded-lg px-4 py-3">
+              Etkinlik kapalı (iptal edildi ya da tamamlandı): adaylar yalnız
+              görüntülenir, ekip kurulamaz.
+            </p>
+          )}
+
           {/* Duzeltme 28-C (Fahri satir 40): "Kendi ekibimle devam et" baslik
               altinda paragraf ici baglantiydi; yarim sutunda kesilen bir yazi
               gibi duruyor, secenek gibi gorunmuyordu. Artik tam genislikte
@@ -1236,6 +1267,7 @@ export function AdayPaneli({
                               aday={a}
                               secili={(secim[g.roleId] ?? []).includes(a.id)}
                               ekipte={ekipKumesi.has(`${g.roleId}:${a.providerId}`)}
+                              ekibinden={ekibindenKumesi.has(a.providerId)}
                               onSecim={() =>
                                 secimDegistir(g.roleId, ihtiyac, a.id)
                               }
@@ -1258,7 +1290,7 @@ export function AdayPaneli({
                               href={havuzYolu}
                               className="kashe-tap block text-xs text-brand-ink hover:underline"
                             >
-                              Havuzdan ekle (Ekip sekmesi) →
+                              Kendi ekibinden ekle (Ekip sekmesi) →
                               <BaglantiBekleme />
                             </Link>
                           )}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BaglantiBekleme } from '@/app/components/ui/baglanti-bekleme';
+import { EtkinlikIptal } from '@/app/etkinliklerim/[id]/etkinlik-iptal';
 import {
   IS_TURU_ETIKETI,
   type Is,
@@ -139,6 +140,12 @@ export function IsKarti({ is }: { is: Is }) {
           >
             {is.ekBaglanti.etiket}
           </Link>
+        )}
+        {/* Duzeltme 29-C: etkinlik kartindan iptal (onay penceresiyle). */}
+        {is.iptalEtkinlikId && (
+          <span className="ml-auto">
+            <EtkinlikIptal eventId={is.iptalEtkinlikId} />
+          </span>
         )}
       </div>
     </li>
