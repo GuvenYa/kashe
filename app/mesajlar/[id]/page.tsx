@@ -12,7 +12,11 @@ import { kurulusumunId, OWNER_SEED } from '@/app/lib/uyelik';
 import { briefSatirlari } from '@/app/lib/brief-ozet';
 import { DurumKarti } from '@/app/components/panel/durum-karti';
 import { simdiMs } from '@/app/lib/premium';
-import { istanbulGunu } from '@/app/lib/tarih';
+import { istanbulGunu, tarihMetni } from '@/app/lib/tarih';
+import { etiketle } from '@/app/lib/etkinlik-turu';
+import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
+import { talepPlanYolu } from '@/app/lib/talep-plan';
+import { getBudgetRangeLabel } from '../data';
 import { VurguEtiketi } from '@/app/components/ui/vurgu-etiketi';
 import {
   sohbetDurumu,
@@ -49,6 +53,46 @@ type ConversationRow = {
   customer: ConversationParticipant | null;
   professional: ConversationParticipant | null;
 };
+
+/**
+ * GUNCEL TALEBIN NOTU (Duzeltme 30-A): musteri tarafinin, saglayici tarafi
+ * yanit vermeden ONCE yazdigi metinler (talep formundaki serbest metin sohbetin
+ * ilk mesaji olarak gonderilir; `app/mesajlar/actions.ts`).
+ *
+ * Ayni sohbette yeni talep acildiysa not o talebin satirindan SONRA baslar.
+ * Sinir iki sistem satirindan taninir; ikisini de yalniz `sistem_mesaji_ekle`
+ * yazar (goc 20261106160000): "Yeni talep #n ..." ve takvim simgesiyle
+ * baslayan "Rezervasyon talebi" satiri.
+ * Metin degisirse sonuc bozulmaz, yalniz ilk talebin notuna duser.
+ *
+ * En cok uc mesaj, 600 karakter. Teklif karti ya da saglayici tarafinin
+ * mesaji blogu bitirir; sonraki yazisma talep notu sayilmaz.
+ */
+const TALEP_SINIRI_ONEKLERI = ['Yeni talep #', '📅 Rezervasyon talebi'];
+function guncelTalepNotu(
+  mesajlar: Message[],
+  saglayiciTarafi: Set<string>
+): string | null {
+  let bas = 0;
+  mesajlar.forEach((m, i) => {
+    if (
+      m.message_type === 'system' &&
+      TALEP_SINIRI_ONEKLERI.some((o) => (m.body ?? '').startsWith(o))
+    ) {
+      bas = i + 1;
+    }
+  });
+  const parcalar: string[] = [];
+  for (const m of mesajlar.slice(bas)) {
+    if (m.message_type === 'system' || m.message_type === 'file') continue;
+    if (m.message_type === 'quote' || saglayiciTarafi.has(m.sender_id)) break;
+    const metin = (m.body ?? '').trim();
+    if (metin) parcalar.push(metin);
+    if (parcalar.length === 3) break;
+  }
+  const not = parcalar.join(' ').slice(0, 600).trim();
+  return not || null;
+}
 
 /**
  * SEKME BASLIGI (Duzeltme 01 / #26).
@@ -466,17 +510,65 @@ export default async function KonusmaPage({
   // hesabi (`owner_seed`) listede YOK; atama yalniz PROFESYONEL uyeye yapilir
   // (`assignConversation` ayni kumeyi dogrular).
   let teamMembers: { id: string; full_name: string | null }[] = [];
+  /**
+   * BU TALEBI KASHE AI'DA PLANLA (Duzeltme 30-A; Fahri satir 37, bulgu 160).
+   * Dogrudan gelen talebin ayrintilari (tur, tarih, yer, kisi, saat, butce,
+   * brief alanlari, musterinin notu) sihirbaza metin olarak gider ve analiz
+   * kendiliginden baslar; ajans hicbirini yeniden yazmaz. Adres kurali teklif
+   * talebi (RFP) ekranindakiyle ayni (`app/lib/talep-plan.ts`).
+   *
+   * Yalniz talebi alan AJANS hesabinda ve kurulusta `events.manage` varken
+   * (sihirbaz etkinligi kurulus adina acar). Musteri tarafinda, atanan
+   * profesyonelde ve isi tamamlanmis sohbette cizilmez. Yeni okuma: tek yetki
+   * sorusu (uye listesiyle es zamanli); tur etiketleri onbellekli.
+   */
+  let planlaYolu: string | null = null;
   if (isOwnerAgency) {
     const orgId = await kurulusumunId(supabase, user.id);
     if (orgId) {
-      const { data: membersData } = await supabase
-        .from('organization_memberships')
-        .select(
-          `legacy_source,
+      const [{ data: membersData }, { data: etkinlikYonetir }] =
+        await Promise.all([
+          supabase
+            .from('organization_memberships')
+            .select(
+              `legacy_source,
            uye:profiles!organization_memberships_user_id_fkey (id, full_name, role)`
-        )
-        .eq('organization_id', orgId)
-        .eq('status', 'active');
+            )
+            .eq('organization_id', orgId)
+            .eq('status', 'active'),
+          supabase.rpc('has_org_permission', {
+            p_org_id: orgId,
+            p_permission: 'events.manage',
+          }),
+        ]);
+
+      if (etkinlikYonetir === true && !durum.tamam) {
+        const turler = await etkinlikTurleri({ hepsi: true });
+        const talepNotu = guncelTalepNotu(
+          messages,
+          new Set<string>([conv.professional_id, ...assignedIds])
+        );
+        planlaYolu = talepPlanYolu(orgId, [
+          [
+            etiketle(turler, conv.event_type),
+            tarihMetni(conv.event_date),
+            conv.location,
+            conv.guest_count ? `${conv.guest_count} kişi` : null,
+          ]
+            .filter(Boolean)
+            .join(', '),
+          conv.start_time
+            ? `Saat: ${conv.start_time.slice(0, 5)}${
+                conv.end_time ? `–${conv.end_time.slice(0, 5)}` : ''
+              }`
+            : null,
+          conv.budget_range
+            ? `Bütçe: ${getBudgetRangeLabel(conv.budget_range) ?? conv.budget_range}`
+            : null,
+          ...briefAlanlari.slice(0, 8).map((a) => `${a.etiket}: ${a.deger}`),
+          talepNotu ? `Müşterinin notu: ${talepNotu}` : null,
+        ]);
+      }
 
       teamMembers = ((membersData ?? []) as unknown as {
         legacy_source: string | null;
@@ -546,6 +638,7 @@ export default async function KonusmaPage({
                 }}
                 talepSayisi={conv.request_count ?? 1}
                 iller={iller}
+                planlaYolu={planlaYolu}
                 durumOzeti={{
                   baslik: durum.baslik,
                   tamam: durum.tamam,

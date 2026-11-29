@@ -322,6 +322,67 @@ export function SihirbazClient({
     [pathname]
   );
 
+  /**
+   * OZETTEN ALANA (Duzeltme 30-B; Fahri satir 38, bulgu 161). Ozet kutusu
+   * yalniz adimi degistiriyordu; Tarih / Katilimci / Butce ayni adimda (3)
+   * oldugu icin o adimdayken kutuya basmak hicbir sey yapmiyordu. Simdi
+   * kutunun alani ekrana kaydirilir, odak ona gecer ve kisa sure vurgulanir
+   * (`kashe-ozet-vurgu`, globals.css).
+   *
+   * Hedef adim henuz cizilmediyse etki `adim` degisince yeniden calisir.
+   * Bekleyen hedef 3 sn sonra gecersizdir: kullanici arada baska adima
+   * gectiyse eski hedef sonradan vurgulanmaz.
+   */
+  const bekleyenOzetHedefi = useRef<{ idler: string[]; zaman: number } | null>(
+    null
+  );
+  const [ozetTiki, setOzetTiki] = useState(0);
+  const ozettenGit = useCallback(
+    (hedefAdim: number, idler: string[]) => {
+      bekleyenOzetHedefi.current = { idler, zaman: Date.now() };
+      setOzetTiki((n) => n + 1);
+      // Ayni adimdaysa gecmise yeni kayit yazilmaz.
+      if (hedefAdim !== adim) {
+        guncelle({ adim: String(hedefAdim) }, { gecmis: 'push' });
+      }
+    },
+    [adim, guncelle]
+  );
+  useEffect(() => {
+    const bekleyen = bekleyenOzetHedefi.current;
+    if (!bekleyen) return;
+    if (Date.now() - bekleyen.zaman > 3000) {
+      bekleyenOzetHedefi.current = null;
+      return;
+    }
+    const ogeler = bekleyen.idler
+      .map((id) => document.getElementById(id))
+      .filter((o): o is HTMLElement => o !== null);
+    // Hedef adim henuz cizilmedi: `adim` degisince yeniden denenir.
+    if (ogeler.length === 0) return;
+    bekleyenOzetHedefi.current = null;
+
+    const sakin = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ogeler[0].scrollIntoView({
+      behavior: sakin ? 'auto' : 'smooth',
+      block: 'center',
+    });
+    ogeler[0].focus({ preventScroll: true });
+    for (const o of ogeler) {
+      // Ust uste basista animasyon bastan baslasin (sinif cikar - yeniden hesap - ekle).
+      o.classList.remove('kashe-ozet-vurgu');
+      void o.offsetWidth;
+      o.classList.add('kashe-ozet-vurgu');
+    }
+    const z = window.setTimeout(() => {
+      for (const o of ogeler) o.classList.remove('kashe-ozet-vurgu');
+    }, 2000);
+    return () => {
+      window.clearTimeout(z);
+      for (const o of ogeler) o.classList.remove('kashe-ozet-vurgu');
+    };
+  }, [ozetTiki, adim]);
+
   /** Giris duvarina giderken mevcut URL (metin dahil) korunur. */
   const girisYolu = useCallback(
     (metinDahil: boolean) => {
@@ -667,7 +728,7 @@ export function SihirbazClient({
           butceMin={butceMin}
           butceMax={butceMax}
           rolAdlari={secilenRolAdlari}
-          onAdim={(a) => guncelle({ adim: String(a) }, { gecmis: 'push' })}
+          onAdim={ozettenGit}
         />
       )}
 
@@ -747,28 +808,35 @@ export function SihirbazClient({
               Türü seçince, o etkinlikte çalıştığını beyan eden profesyoneller
               süzülür. Onaylamak için tür seçmen gerekir.
             </p>
-            {turGruplari.map((grup) => (
-              <div key={grup.anahtar} className="mb-5 last:mb-0">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-72 mb-2.5">
-                  {grup.baslik}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {grup.turler.map((t) => {
-                    const secili = tur === t.key;
-                    return (
-                      <button
-                        key={t.key}
-                        type="button"
-                        onClick={() => guncelle({ tur: secili ? null : t.key })}
-                        className={secili ? `${CIP} ${CIP_AKTIF}` : `${CIP} ${CIP_PASIF}`}
-                      >
-                        {t.name_tr}
-                      </button>
-                    );
-                  })}
+            {/* Ozetteki "Etkinlik türü" kutusunun hedefi (Duzeltme 30-B). */}
+            <div
+              id="sihirbaz-tur"
+              tabIndex={-1}
+              className="rounded-xl focus:outline-none"
+            >
+              {turGruplari.map((grup) => (
+                <div key={grup.anahtar} className="mb-5 last:mb-0">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-72 mb-2.5">
+                    {grup.baslik}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {grup.turler.map((t) => {
+                      const secili = tur === t.key;
+                      return (
+                        <button
+                          key={t.key}
+                          type="button"
+                          onClick={() => guncelle({ tur: secili ? null : t.key })}
+                          className={secili ? `${CIP} ${CIP_AKTIF}` : `${CIP} ${CIP_PASIF}`}
+                        >
+                          {t.name_tr}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 
@@ -979,7 +1047,12 @@ export function SihirbazClient({
               Birden fazla seçebilirsin. Yanındaki sayı, önceki adımlardaki
               seçimlerine uyan profesyonel sayısıdır.
             </p>
-            <div className="flex flex-wrap gap-2">
+            {/* Ozetteki "Roller" kutusunun hedefi (Duzeltme 30-B). */}
+            <div
+              id="sihirbaz-roller"
+              tabIndex={-1}
+              className="flex flex-wrap gap-2 rounded-xl focus:outline-none"
+            >
               {kategoriler.map((kat) => {
                 const sayi = kategoriSayilari.get(kat.id) ?? 0;
                 const secili = secilenKategoriler.includes(kat.id);

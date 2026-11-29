@@ -374,8 +374,26 @@ i {
   display: none;
 }
 
+/* Sihirbaz ozet kutusundan gelinen alan (Duzeltme 30-B): kisa pembe halka.
+   Animasyon oldugu icin alanin kendi odak halkasini (focus:ring) da gecer. */
+@keyframes kasheOzetVurgu {
+  0% { box-shadow: 0 0 0 0 rgba(250, 11, 150, 0); }
+  12% { box-shadow: 0 0 0 4px rgba(250, 11, 150, 0.6); }
+  45% { box-shadow: 0 0 0 4px rgba(250, 11, 150, 0.2); }
+  70% { box-shadow: 0 0 0 4px rgba(250, 11, 150, 0.6); }
+  100% { box-shadow: 0 0 0 0 rgba(250, 11, 150, 0); }
+}
+.kashe-ozet-vurgu {
+  animation: kasheOzetVurgu 2s ease-out;
+}
+
 /* === Reduced motion: tüm animasyonlar kapanır === */
 @media (prefers-reduced-motion: reduce) {
+  /* Vurgu kaybolmasin: yanip sonmek yerine sabit halka (sinif 2 sn sonra kalkar). */
+  .kashe-ozet-vurgu {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(250, 11, 150, 0.5);
+  }
   .kashe-rise,
   .kashe-fade,
   .kashe-float,

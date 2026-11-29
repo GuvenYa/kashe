@@ -9,6 +9,7 @@ import { getCrewContext } from '@/app/lib/org-context';
 import { tarihMetni, zamanMetni } from '@/app/lib/tarih';
 import { etiketle } from '@/app/lib/etkinlik-turu';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
+import { talepPlanYolu } from '@/app/lib/talep-plan';
 import { RfpSaticiIslemleri } from './rfp-satici-islemleri';
 import { markRfpViewed } from '../rfp-satici-actions';
 import {
@@ -97,28 +98,19 @@ export default async function AjansRfpDetayPage({
    * Duzeltme 13-E (bulgu 122): gelen talebi sihirbazda planla. Talebin
    * metni (baslik, etkinlik satiri, aciklama, roller) sihirbazin "Anlat"
    * kutusuna dolar ve analiz kendiliginden baslar (`otomatik=1`). Butce
-   * ipucu saticiya gelmedigi icin metne girmez.
+   * ipucu saticiya gelmedigi icin metne girmez. Adres kurali ortak
+   * (`app/lib/talep-plan.ts`; Duzeltme 30-A ayni gecisi sohbete ekledi).
    */
-  const planlaMetni = [
-    rfp.title,
-    etkinlikSatiri,
-    rfp.description,
-    rfp.items.length > 0
-      ? 'Roller: ' +
-        rfp.items.map((k) => `${k.role} ×${k.quantity}`).join(', ')
-      : null,
-  ]
-    // Parcanin sonundaki nokta / bosluk birlestirmede ".." uretmesin
-    .map((v) => (v ?? '').trim().replace(/[.\s]+$/, ''))
-    .filter(Boolean)
-    .join('. ')
-    .slice(0, 1000);
   const planlaYolu = kurulus
-    ? `/etkinlik-sihirbazi?${new URLSearchParams({
-        kurulus: kurulus.id,
-        metin: planlaMetni,
-        otomatik: '1',
-      }).toString()}`
+    ? talepPlanYolu(kurulus.id, [
+        rfp.title,
+        etkinlikSatiri,
+        rfp.description,
+        rfp.items.length > 0
+          ? 'Roller: ' +
+            rfp.items.map((k) => `${k.role} ×${k.quantity}`).join(', ')
+          : null,
+      ])
     : null;
 
   const secildi =

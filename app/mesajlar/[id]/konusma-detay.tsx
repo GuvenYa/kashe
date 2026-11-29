@@ -94,6 +94,11 @@ type Props = {
     vurgu: boolean;
     rezervasyonId: string | null;
   } | null;
+  /**
+   * Duzeltme 30-A: "Bu talebi Kashe AI'da planla" adresi. Sunucu karar verir
+   * (talebi alan ajans + `events.manage`); `null` ise satir cizilmez.
+   */
+  planlaYolu?: string | null;
 };
 
 type BekleyenDosya = {
@@ -206,6 +211,7 @@ export function KonusmaDetay({
   talepSayisi,
   iller = [],
   durumOzeti = null,
+  planlaYolu = null,
 }: Props) {
   // FAZ 10b: etkinlik turu etiketi `event_types` tablosundan (saglayici).
   const turEtiketi = useEtkinlikTuruEtiketi();
@@ -854,6 +860,24 @@ export function KonusmaDetay({
                 : `+${briefAlanlari.length - 8} alan`}
             </button>
           )}
+        </div>
+      )}
+
+      {/* KASHE AI'DA PLANLA (Duzeltme 30-A; Fahri satir 37). Talebin
+          ayrintilari sihirbaza tasinir, ajans yeniden yazmaz. Talep
+          ozetinin hemen altinda; dar ekranda yalniz dugme. */}
+      {planlaYolu && (
+        <div className="border-b border-line px-4 md:px-5 py-2 flex items-center justify-between gap-3">
+          <p className="hidden sm:block text-[12px] text-ink-72 min-w-0">
+            Bu talebi etkinlik olarak kur: Kashe AI rolleri ve kişi sayılarını
+            çıkarır, sen yeniden yazmazsın.
+          </p>
+          <Link
+            href={planlaYolu}
+            className="kashe-tap shrink-0 w-full sm:w-auto text-center px-3 py-1.5 border border-brand-ink text-brand-ink rounded-lg font-display font-semibold text-[12px] hover:bg-brand-ink hover:text-paper transition-colors"
+          >
+            Bu talebi Kashe AI&apos;da planla →
+          </Link>
         </div>
       )}
 

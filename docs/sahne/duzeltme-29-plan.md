@@ -4,8 +4,9 @@ Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (T
 
 Durum: 29-A / B / C / D URETIMDE (29 Kas; main = sahne = 526506d; uretim `dpl_J61J3ztqc2vDqfJKE7LRojpB8sFe`, Sahne adresi
 `dpl_9qSaMEQkNcNM7dnuQ7QYRvwzxFRm`). 29-E (takilma icin bekci) URETIMDE (29 Kas; main = sahne = 786beb0; uretim
-`dpl_A281x2kVa4kFH6qhweFAuRdX9qWp`, Sahne adresi `dpl_FtcsCjQDdKXoptfKqH2MjUhsZf56`). Ikinci kademe suresinin 5 sn'ye
-indirilmesi ANA DALDA BEKLIYOR (bir sonraki dalla gider). Kok neden ACIK.
+`dpl_A281x2kVa4kFH6qhweFAuRdX9qWp`, Sahne adresi `dpl_FtcsCjQDdKXoptfKqH2MjUhsZf56`). 29-F (Next.js 16.4.6
+yukseltmesi; bekci ikinci kademe 5 sn) URETIMDE (29 Kas; main = sahne = 123334b). Bulgu 184 KAPANDI: Guven
+kashe.net'te kendi tarayicisinda yeniden denedi (30 Kas), sorun yok.
 
 ## 29-A Ekip sekmesi: rol seritleri ve uc kaynak (bulgu 166, 167; Fahri satir 43, 44)
 
@@ -165,8 +166,19 @@ Duman turu (ayni onizleme): istemci gezinmesiyle 23 sayfa (ajans paneli, etkinli
 sekmesi, teklifler, yetenek havuzu, musteriler, tedarikciler, gelen RFP'ler, mesajlar, bildirimler, ekibim, islerim,
 takvim, sihirbaz, Kashe AI, Kesfet, ilanlar, ana sayfa): hepsi basligiyla acildi (0,8 - 1,9 sn), konsolda hata yok.
 `/profil` ajans hesabinda `/ajans`'a yonleniyor (eski davranis). Hizli bakis penceresi, profil sayfasi, girissiz
-Kesfet (117 sonuc), `/ilanlar`, `/uye-ol`, `sitemap.xml` 200. GORULMEDI: profesyonel ve musteri hesaplariyla tur,
-odeme / premium, yonetici paneli, e-posta ve bildirim gonderimi, 375 px.
+Kesfet (117 sonuc), `/ilanlar`, `/uye-ol`, `sitemap.xml` 200.
+
+Uretim sonrasi kontrol (29 Kas, 123334b):
+- kashe.net girissiz: `window.next.version` 16.4.6, `fra1::fra1`, Kesfet 34 sonuc, konsolda hata yok.
+- Sahne adresi (16.4.6), Lumen, Ekip sekmesi: `router.refresh()` 20'de 0 islenmeyen (en cok 1,25 sn); "Kac kisi?"
+  20'de 0 takilma, bekci hic calismadi (en cok 1,32 sn). Sahne verisi degismedi.
+- Profesyonel hesap (Ilker Sezer) 13 sayfa: profil, islerim, basvurularim, davetlerim, bildirimler, mesajlar,
+  takvim, hizmetlerim, paketler, portfoy, deneyim, ilanlar, Kesfet. Hepsi acildi (0,8 - 2,0 sn).
+- Musteri hesap (Kaan Erol) 11 sayfa: etkinlik merkezi, gelen teklifler, favoriler, ilanlarim, ilan detayi,
+  mesajlar, bildirimler, profil, teklif topla, Kashe AI, yeni ilan. Hepsi acildi (0,5 - 1,2 sn).
+- Fahri tablosu K44: "dugmeler gri kalirsa yenile" notu kaldirildi, sorunun giderildigi yazildi.
+- GORULMEDI: odeme / premium, yonetici paneli, e-posta ve bildirim gonderimi, 375 px, yazma eylemleri (profesyonel
+  ve musteri hesaplarinda yalniz sayfa acilisi).
 
 ## Dogrulama
 

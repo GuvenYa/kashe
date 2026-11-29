@@ -23,6 +23,12 @@ import { formatTLAralik } from '@/app/lib/para';
  *
  * Bu bir ISTEMCI bileseni ve cagirani (`sihirbaz-client`) da istemci: `onAdim`
  * fonksiyon prop'u SUNUCU sinirini gecmez.
+ *
+ * Duzeltme 30-B (Fahri satir 38, bulgu 161): kutu yalniz ADIMI degistiriyordu.
+ * Tarih, katilimci ve butce ayni adimda (3) oldugu icin o adimdayken kutuya
+ * basmak HICBIR SEY yapmiyordu. Her kutu artik duzenlenecek alanin kimligini
+ * de tasir (`hedefler`): cagiran alani ekrana kaydirir, odaklar ve kisa sure
+ * vurgular. Ilk kimlik odaklanir; hepsi vurgulanir.
  */
 
 /** "Esnek · Mart" icin yalniz ay adi (tam tarih yoksa yil anlamsiz). */
@@ -40,6 +46,8 @@ type Kutu = {
   /** null = eksik; kutu soluk cizilir ve "— · ekle" yazar. */
   deger: string | null;
   adim: number;
+  /** Duzenlenecek alan(lar)in DOM kimlikleri (`sihirbaz-client`teki `id`ler). */
+  hedefler: string[];
   vurgu?: boolean;
 };
 
@@ -48,7 +56,7 @@ function OzetKutusu({
   onAdim,
 }: {
   kutu: Kutu;
-  onAdim: (adim: number) => void;
+  onAdim: (adim: number, hedefler: string[]) => void;
 }) {
   const dolu = kutu.deger !== null;
   const kabuk = dolu
@@ -63,7 +71,7 @@ function OzetKutusu({
   return (
     <button
       type="button"
-      onClick={() => onAdim(kutu.adim)}
+      onClick={() => onAdim(kutu.adim, kutu.hedefler)}
       className={`kashe-tap group relative text-left rounded-xl border p-4 transition-colors ${kabuk}`}
     >
       <p
@@ -109,7 +117,7 @@ export function AnladimOzeti({
   butceMax: string;
   /** Secilen kategorilerin Turkce adlari (sirali). */
   rolAdlari: string[];
-  onAdim: (adim: number) => void;
+  onAdim: (adim: number, hedefler: string[]) => void;
 }) {
   const tarihDegeri = (() => {
     if (esnek) {
@@ -132,23 +140,42 @@ export function AnladimOzeti({
   );
 
   const kutular: Kutu[] = [
-    { etiket: 'Etkinlik türü', deger: turEtiketi || null, adim: 1 },
+    {
+      etiket: 'Etkinlik türü',
+      deger: turEtiketi || null,
+      adim: 1,
+      hedefler: ['sihirbaz-tur'],
+    },
     {
       etiket: 'Şehir',
       deger: sehirAdi ? [sehirAdi, ilce].filter(Boolean).join(' / ') : null,
       adim: 2,
+      hedefler: ['sihirbaz-sehir'],
     },
-    { etiket: 'Tarih', deger: tarihDegeri, adim: 3 },
+    {
+      etiket: 'Tarih',
+      deger: tarihDegeri,
+      adim: 3,
+      hedefler: ['sihirbaz-tarih'],
+    },
     {
       etiket: 'Katılımcı',
       deger: katilimci ? `${katilimci} kişi` : null,
       adim: 3,
+      hedefler: ['sihirbaz-katilimci'],
     },
-    { etiket: 'Bütçe', deger: butce || null, adim: 3, vurgu: true },
+    {
+      etiket: 'Bütçe',
+      deger: butce || null,
+      adim: 3,
+      hedefler: ['sihirbaz-butce-min', 'sihirbaz-butce-max'],
+      vurgu: true,
+    },
     {
       etiket: 'Roller',
       deger: rolAdlari.length > 0 ? rolAdlari.join(' · ') : null,
       adim: 4,
+      hedefler: ['sihirbaz-roller'],
     },
   ];
 
@@ -173,6 +200,7 @@ export function AnladimOzeti({
       </h2>
       <p className="text-sm text-ink-72 mt-2 leading-relaxed">
         Anlattıklarından şu kısıtları çıkardım; eşleşme bunlara göre yapılacak.
+        Bir kutuya basınca düzenleyeceğin alan aşağıda açılır.
       </p>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
