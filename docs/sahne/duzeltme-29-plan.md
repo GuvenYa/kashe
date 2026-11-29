@@ -3,7 +3,8 @@
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ikinci paket). Goc (migration) YOK.
 
 Durum: 29-A / B / C / D URETIMDE (29 Kas; main = sahne = 526506d; uretim `dpl_J61J3ztqc2vDqfJKE7LRojpB8sFe`, Sahne adresi
-`dpl_9qSaMEQkNcNM7dnuQ7QYRvwzxFRm`). 29-E (uretim sonrasi kontrolde bulunan takilma icin bekci) DALDA (`duzeltme-29e`).
+`dpl_9qSaMEQkNcNM7dnuQ7QYRvwzxFRm`). 29-E (uretim sonrasi kontrolde bulunan takilma icin bekci) DALDA (`duzeltme-29e`);
+onizlemede olculdu, uretim birlestirmesi bekliyor.
 
 ## 29-A Ekip sekmesi: rol seritleri ve uc kaynak (bulgu 166, 167; Fahri satir 43, 44)
 
@@ -100,6 +101,17 @@ kurulur; sunucudan yeni agac gelirse (sayfanin her cizimde degisen `sunucuDamgas
 adreste yeniden okunur (`router.replace`, kaydirma yok). Ekip panelinde dokuz eylem (ekip kur, durum, adaydan /
 kayittan ekle, kac kisi, uye durumu, kilit, not, cikar), Adaylar panelinde iki (eslestir, kac kisi). Diger
 ekranlardaki eylemler KAPSANMADI; gercek tarayicida da goruluyorsa ortak cozum ayri is.
+
+Onizleme olcumu (29 Kas, `dpl_6co4xF29SbtUxaHuGa1S8LnF6cTi`, a47e57b), Lumen, "Kac kisi?" art arda, 50 eylem:
+- 42 eylem olagan (0,95 - 1,4 sn); 8 eylem TAKILDI (yaklasik altida bir).
+- Sekiz takilmanin YEDISINI bekci kendiliginden kurtardi: tiklamadan 3,6 - 4,7 sn sonra sayi degisti, dugmeler
+  acildi (iz: tik -> 3,0 sn sonra `router.replace` -> 0,7 sn sonra agac islendi).
+- BIRINDE (ilk kosunun ikinci eylemi) bekci cagrildi ama ekran 12 sn icinde duzelmedi (eylem sunucuda basariliydi).
+- Olagan eylemden sonra bekci bos yere CALISMIYOR (9 sn izlendi, cagri yok).
+
+Ikinci kademe (ikinci commit): ilk kademeden 10 sn sonra yeni agac hala gelmediyse sayfa bastan yuklenir
+(`location.reload`). Donmus ekran yeniden yuklemeden kotu. Bu kademe onizlemede GORULMEDI (tetiklemek icin cifte
+takilma gerekir); kod yalniz bir zamanlayici.
 
 ## Dogrulama
 

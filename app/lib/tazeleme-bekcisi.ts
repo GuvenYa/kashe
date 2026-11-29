@@ -23,8 +23,15 @@ import { useRouter } from 'next/navigation';
  * sure icinde gelmezse sayfa ayni adreste yeniden okunur. Bos yere calismasi
  * zararsizdir (bir kez fazladan okuma); istemci durumu (acik form, secim)
  * korunur.
+ *
+ * IKINCI KADEME: onizlemede (29 Kas) sekiz takilmanin yedisini ilk kademe
+ * kurtardi; birinde ayni adrese gezinme de islenmedi. Ilk kademeden sonra yeni
+ * agac hala gelmediyse sayfa bastan yuklenir (`location.reload`). Donmus ekran
+ * (pasif dugmeler) yeniden yuklemeden kotudur; sure, agir sayfanin gec gelen
+ * olagan tazelemesini beklemeye yetecek kadar uzundur.
  */
 const SURE_MS = 2500;
+const YENIDEN_YUKLE_MS = 10000;
 
 export function useTazelemeBekcisi(sunucuDamgasi: string): () => void {
   const router = useRouter();
@@ -48,10 +55,15 @@ export function useTazelemeBekcisi(sunucuDamgasi: string): () => void {
   return useCallback(() => {
     if (zamanlayici.current) clearTimeout(zamanlayici.current);
     zamanlayici.current = setTimeout(() => {
-      zamanlayici.current = null;
       router.replace(window.location.pathname + window.location.search, {
         scroll: false,
       });
+      // Ikinci kademe: gezinme de islenmezse sayfa bastan yuklenir. Yeni agac
+      // gelirse yukaridaki etki bu zamanlayiciyi da iptal eder.
+      zamanlayici.current = setTimeout(() => {
+        zamanlayici.current = null;
+        window.location.reload();
+      }, YENIDEN_YUKLE_MS);
     }, SURE_MS);
   }, [router]);
 }
