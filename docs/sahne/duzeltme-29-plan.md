@@ -147,9 +147,26 @@ Yukari akis:
   Next.js 16.4.6'nin icindeki React: `19.3.0-canary-278794d7-20261002` (duzeltmeden SONRA). (Paketlerden okundu.)
 - Bir yorumcu sorunun 16.3.3'te de surdugunu yaziyor; yukseltmenin bizdeki durumu cozecegi KESIN DEGIL, olculecek.
 
-PLAN: `nextjs-16-4` dali: `next` ve `eslint-config-next` 16.2.6 -> 16.4.6. Onizlemede ayni iki olcum
-(`router.refresh` x 30, "Kac kisi?" x 30) + genel duman turu (kucuk surum atlamasi). Sorun kalkarsa uretim; bekci
-(29-E) sigorta olarak kalir. Kalkmazsa: eylemleri `startTransition(async)` sarmalindan cikarmak (#82289'daki oneri).
+YAPILDI (`nextjs-16-4`, 34cbaf5): `next` ve `eslint-config-next` 16.2.6 -> 16.4.6 (surum sabit yazildi; `^` yok).
+Vercel derlemesi gecti; `tsc` ve `eslint` temiz.
+
+Onizleme olcumu (29 Kas, Next.js 16.4.6, Lumen, Ekip sekmesi):
+
+| Olcum | 16.2.6 | 16.4.6 |
+|---|---|---|
+| `router.refresh()` (eylemsiz) | 15'te 5 islenmedi | 30'da 0 (0,7 - 1,5 sn) |
+| "Kac kisi?" art arda | 50'de 8 takildi | 30'da 0 (0,9 - 1,4 sn), bekci hic calismadi |
+| Uye ekle / cikar art arda | yaklasik 15'te 7 takildi (ayri kosular) | 16'da 0 (1,0 - 1,6 sn), bekci hic calismadi |
+
+Toplam 76 islemde takilma YOK. Kok neden buyuk olasilikla 16.2.6'nin icindeki eski React'ti (kaybolan "ping").
+Bekci (29-E) sigorta olarak kaliyor.
+
+Duman turu (ayni onizleme): istemci gezinmesiyle 23 sayfa (ajans paneli, etkinlik merkezi, etkinlik sayfasinin alti
+sekmesi, teklifler, yetenek havuzu, musteriler, tedarikciler, gelen RFP'ler, mesajlar, bildirimler, ekibim, islerim,
+takvim, sihirbaz, Kashe AI, Kesfet, ilanlar, ana sayfa): hepsi basligiyla acildi (0,8 - 1,9 sn), konsolda hata yok.
+`/profil` ajans hesabinda `/ajans`'a yonleniyor (eski davranis). Hizli bakis penceresi, profil sayfasi, girissiz
+Kesfet (117 sonuc), `/ilanlar`, `/uye-ol`, `sitemap.xml` 200. GORULMEDI: profesyonel ve musteri hesaplariyla tur,
+odeme / premium, yonetici paneli, e-posta ve bildirim gonderimi, 375 px.
 
 ## Dogrulama
 
