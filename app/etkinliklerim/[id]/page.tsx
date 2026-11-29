@@ -142,6 +142,15 @@ type Etkinlik = {
   event_spec_versions: { version_no: number } | null;
 };
 
+/**
+ * Duzeltme 29-E: sayfanin her sunucu ciziminde degisen damga. Istemci
+ * panelleri, eylem sonrasi yeni agacin gelip gelmedigini bununla anlar
+ * (`useTazelemeBekcisi`).
+ */
+function sunucuDamgasiUret(): string {
+  return Date.now().toString(36);
+}
+
 function gunMetni(g: string): string {
   return new Date(g + 'T00:00:00Z').toLocaleDateString('tr-TR', {
     day: 'numeric',
@@ -324,6 +333,7 @@ export default async function EtkinlikDetayPage({
   // Skor/siralama DB'de uretildi; burada YALNIZ okuma + gosterim birlestirmesi var.
   // `match_*` tablolarina yazma YOK (yetki de yok); kosu `run_event_match` ile.
   const sahip = etkinlik.owner_user_id === user.id;
+  const sunucuDamgasi = sunucuDamgasiUret();
   const durumUygun =
     etkinlik.status === 'confirmed' || etkinlik.status === 'matching';
 
@@ -1496,6 +1506,7 @@ export default async function EtkinlikDetayPage({
               </p>
               <AdayPaneli
                 eventId={etkinlik.id}
+                sunucuDamgasi={sunucuDamgasi}
                 sahip={sahip}
                 durumUygun={durumUygun}
                 sonKosu={sonKosu}
@@ -1550,6 +1561,7 @@ export default async function EtkinlikDetayPage({
               </p>
               <EkipPaneli
                 eventId={etkinlik.id}
+                sunucuDamgasi={sunucuDamgasi}
                 sahip={sahip}
                 kapali={etkinlikKapali}
                 ajansAdi={

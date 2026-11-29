@@ -2,8 +2,8 @@
 
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ikinci paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-29`). Onizleme turu TAMAM (29 Kas); turda bulunan etiket duzeltmesi ikinci commit'te (29-D).
-Uretim birlestirmesi bekliyor.
+Durum: 29-A / B / C / D URETIMDE (29 Kas; main = sahne = 526506d; uretim `dpl_J61J3ztqc2vDqfJKE7LRojpB8sFe`, Sahne adresi
+`dpl_9qSaMEQkNcNM7dnuQ7QYRvwzxFRm`). 29-E (uretim sonrasi kontrolde bulunan takilma icin bekci) DALDA (`duzeltme-29e`).
 
 ## 29-A Ekip sekmesi: rol seritleri ve uc kaynak (bulgu 166, 167; Fahri satir 43, 44)
 
@@ -64,11 +64,42 @@ YAPILDI:
 
 ## 29-D Turda bulunan: uye kartindaki kaynak etiketi (ikinci commit)
 
+(Uretim sonrasi Sahne adresinde GORULDU: Can Uysal ve Levent Avci "Ekibinden", Taner Basak ve Cagri Keskin
+"Kashe'den", kayittan eklenen Bahar Toprak "Ekibinden"; "Harici" ve "havuz" sozu yok.)
+
 Uye kartindaki etiket `crew_members.pool_origin`'dan okunuyordu: adaylardan eklenen Can Uysal ve Levent Avci ajansin
 kendi kisileri olduklari halde "Kashe'den", kurulus kaydindan eklenen Bahar Toprak (Kashe hesabi yok) "Harici"
 yaziyordu. Fahri'nin sordugu sey ("benim ekibimden mi") bu degil. DUZELTILDI: `UyeKarti.ekibinden` (kurulus kaydindan
 eklendi YA DA saglayicisi ajansin kisilerinden) -> kartta "Ekibinden"; degilse "Kashe'den". Onizlemede GORULMEDI;
 uretim sonrasi Sahne adresinde bakilacak.
+
+## 29-E Eylem sonrasi ekranin tazelenmemesi: bekci (bulgu 184)
+
+Uretim sonrasi kontrolde (Sahne adresi, Lumen, 29 Kas) Ekip sekmesinde eylemlerin bir kisminda EKRAN TAKILDI: eylem
+sunucuda basarili (yeniden yuklenince uye ekli / cikmis, sayi degismis), "Uye ekibe eklendi." yazisi cikiyor, ama
+liste eski halinde ve TUM dugmeler pasif kaliyor; sayfa yenilenene ya da baska sekmeye gecilene kadar duzelmiyor.
+Uye ekle, uye cikar ve "Kac kisi?" eylemlerinin ucunde de; temiz sayfada da (olcum kodu yokken). Onizleme turunda
+(ayni kod, bir saat once) dokuz eylemde hic gorulmemisti; Duzeltme 28 ilk turundaki "Kac kisi?" takilmasi ve
+Duzeltme 08 (#51) "durum tazelenmiyor" bulgusu buyuk olasilikla ayni sey.
+
+Olculenler:
+- Eylemin yaniti EKSIKSIZ geliyor (43 KB, akis tamamlaniyor; hata ya da iptal yok); konsolda hata yok.
+- Normalde yanit bitince yonlendirici yeni agaci isliyor (`history.replaceState`); takilan eylemde bu HIC olmuyor.
+- Uygulama kodundan gelen gezinme / `history` cagrisi yok; ayni yola giden on yuklemeleri engellemek sonucu
+  degistirmedi; eylemden sonra durum guncellemesi yapmayan "Kac kisi?" de takiliyor.
+- `router.refresh()` uc denemenin birinde kurtarmadi. AYNI adrese gezinme (`router.replace` ya da gecerli sekmeye
+  tiklama) dort denemenin dordunde kurtardi (0,7 - 1,4 sn).
+- 12 art arda "Kac kisi?" eyleminde 3 takilma; ucu de `router.replace` ile kurtuldu.
+
+Kok neden BULUNAMADI (Next.js 16.2.6 istemci yonlendiricisi yeni agaci isleme koymuyor). Yalniz bu gomulu tarayicida
+mi, gercek tarayicida da mi oldugu BILINMIYOR (Guven kendi tarayicisinda deneyecek). Onizleme adreslerinde Vercel
+arac cubugu betigi (`vercel.live/.../feedback.js`) yuklu; etkisi olculmedi.
+
+YAPILDI (emniyet agi): `app/lib/tazeleme-bekcisi.ts` `useTazelemeBekcisi`. Eylemin sonucu gelince 2,5 sn'lik bekci
+kurulur; sunucudan yeni agac gelirse (sayfanin her cizimde degisen `sunucuDamgasi`) iptal olur, gelmezse sayfa ayni
+adreste yeniden okunur (`router.replace`, kaydirma yok). Ekip panelinde dokuz eylem (ekip kur, durum, adaydan /
+kayittan ekle, kac kisi, uye durumu, kilit, not, cikar), Adaylar panelinde iki (eslestir, kac kisi). Diger
+ekranlardaki eylemler KAPSANMADI; gercek tarayicida da goruluyorsa ortak cozum ayri is.
 
 ## Dogrulama
 

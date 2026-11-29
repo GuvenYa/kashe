@@ -13,6 +13,7 @@ import {
 import Link from 'next/link';
 import { BaglantiBekleme } from '@/app/components/ui/baglanti-bekleme';
 import { useRouter } from 'next/navigation';
+import { useTazelemeBekcisi } from '@/app/lib/tazeleme-bekcisi';
 import {
   DESTEK_EPOSTA,
   kosuZamani,
@@ -553,6 +554,7 @@ export function AdayPaneli({
   ekiptekiler,
   ekibindenler,
   kapali = false,
+  sunucuDamgasi,
   ekipKurulusId,
   ekipYazilir,
   ihtiyacDuzenlenir,
@@ -580,6 +582,8 @@ export function AdayPaneli({
   ekibindenler: string[];
   /** Duzeltme 29-C: etkinlik kapali (iptal / tamamlandi); panel salt okunur. */
   kapali?: boolean;
+  /** Duzeltme 29-E: sayfanin her sunucu ciziminde degisen damga. */
+  sunucuDamgasi: string;
   /** Ekip kurulurken yazilacak kurulus; bireysel ekipte null. */
   ekipKurulusId: string | null;
   ekipYazilir: boolean;
@@ -593,6 +597,8 @@ export function AdayPaneli({
   panelKabugunda: boolean;
 }) {
   const router = useRouter();
+  // Duzeltme 29-E: eylem sonrasi tazeleme gelmezse sayfayi yeniden okutur.
+  const tazelemeyiBekle = useTazelemeBekcisi(sunucuDamgasi);
   const [isPending, startTransition] = useTransition();
   const [hata, setHata] = useState<string | null>(null);
   const [segment, setSegment] = useState<Segment>('hibrit');
@@ -660,8 +666,9 @@ export function AdayPaneli({
         return;
       }
       router.refresh();
+      tazelemeyiBekle();
     });
-  }, [eventId, router, startTransition]);
+  }, [eventId, router, startTransition, tazelemeyiBekle]);
 
   /**
    * D3 — sihirbaz onayindan gelen ILK kosu. Dort kapi birlikte: istek var,
@@ -792,6 +799,8 @@ export function AdayPaneli({
       if (!res.success) {
         setHata(res.error);
         setYerelIhtiyac((m) => ({ ...m, [g.roleId]: onceki }));
+      } else {
+        tazelemeyiBekle();
       }
     });
   }

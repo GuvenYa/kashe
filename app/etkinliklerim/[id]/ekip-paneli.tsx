@@ -33,6 +33,7 @@ import {
 } from './ekip-actions';
 import { rolIhtiyaciGuncelle } from './aday-actions';
 import { ProfilHizliBakisPenceresi } from '@/app/components/profil-hizli-bakis';
+import { useTazelemeBekcisi } from '@/app/lib/tazeleme-bekcisi';
 import {
   listCrewCommercials,
   snapshotCrewCommercial,
@@ -81,6 +82,7 @@ export function EkipPaneli({
   rfpAcilabilir = false,
   ajansAdi = null,
   kapali = false,
+  sunucuDamgasi,
 }: {
   eventId: string;
   /** `events.owner_user_id === user.id` — ekip kurma yalniz sahipte. */
@@ -110,8 +112,12 @@ export function EkipPaneli({
   ajansAdi?: string | null;
   /** Duzeltme 29-C: etkinlik iptal edildi / tamamlandi; ekip salt okunur. */
   kapali?: boolean;
+  /** Duzeltme 29-E: sayfanin her sunucu ciziminde degisen damga. */
+  sunucuDamgasi: string;
 }) {
   const router = useRouter();
+  // Duzeltme 29-E: eylem sonrasi tazeleme gelmezse sayfayi yeniden okutur.
+  const tazelemeyiBekle = useTazelemeBekcisi(sunucuDamgasi);
   const [isPending, startTransition] = useTransition();
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
@@ -193,7 +199,10 @@ export function EkipPaneli({
     startTransition(async () => {
       const res = await createCrew({ eventId, organizationId: orgId });
       if (!res.success) setHata(res.error);
-      else setBilgi('Ekip kuruldu.');
+      else {
+        setBilgi('Ekip kuruldu.');
+        tazelemeyiBekle();
+      }
     });
   }
 
@@ -215,6 +224,7 @@ export function EkipPaneli({
         // agacini kendisi tazelemiyordu — kullanici sayfayi yenileyene kadar
         // eski durumu goruyordu. Bilgi mesaji aynen kalir.
         router.refresh();
+        tazelemeyiBekle();
       }
     });
   }
@@ -232,7 +242,10 @@ export function EkipPaneli({
         sortOrder: uyeler.length,
       });
       if (!res.success) setHata(res.error);
-      else setBilgi('Üye ekibe eklendi.');
+      else {
+        setBilgi('Üye ekibe eklendi.');
+        tazelemeyiBekle();
+      }
     });
   }
 
@@ -250,6 +263,7 @@ export function EkipPaneli({
     startTransition(async () => {
       const res = await rolIhtiyaciGuncelle({ eventId, roleId, adet: yeni });
       if (!res.success) setHata(res.error);
+      else tazelemeyiBekle();
     });
   }
 
@@ -280,7 +294,10 @@ export function EkipPaneli({
         sortOrder: uyeler.length,
       });
       if (!res.success) setHata(res.error);
-      else setBilgi('Üye ekibe eklendi.');
+      else {
+        setBilgi('Üye ekibe eklendi.');
+        tazelemeyiBekle();
+      }
     });
   }
 
@@ -289,6 +306,7 @@ export function EkipPaneli({
     startTransition(async () => {
       const res = await updateCrewMember({ memberId, eventId, status: durum });
       if (!res.success) setHata(res.error);
+      else tazelemeyiBekle();
     });
   }
 
@@ -301,6 +319,7 @@ export function EkipPaneli({
         isLocked: !kilitli,
       });
       if (!res.success) setHata(res.error);
+      else tazelemeyiBekle();
     });
   }
 
@@ -312,6 +331,7 @@ export function EkipPaneli({
       else {
         setNotDuzenlenen(null);
         setBilgi('Not kaydedildi.');
+        tazelemeyiBekle();
       }
     });
   }
@@ -321,7 +341,10 @@ export function EkipPaneli({
     startTransition(async () => {
       const res = await removeCrewMember({ memberId, eventId });
       if (!res.success) setHata(res.error);
-      else setBilgi('Üye ekipten çıkarıldı.');
+      else {
+        setBilgi('Üye ekipten çıkarıldı.');
+        tazelemeyiBekle();
+      }
     });
   }
 
