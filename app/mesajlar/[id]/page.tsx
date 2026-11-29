@@ -10,6 +10,10 @@ import type { Quote } from '../quotes-data';
 import { getTeamContext } from '@/app/lib/business-write';
 import { kurulusumunId, OWNER_SEED } from '@/app/lib/uyelik';
 import { briefSatirlari } from '@/app/lib/brief-ozet';
+import {
+  BRIEF_OZEL_ETIKETLER,
+  BRIEF_TERCIH_UYE_ADI,
+} from '@/app/lib/brief-anahtarlari';
 import { DurumKarti } from '@/app/components/panel/durum-karti';
 import { simdiMs } from '@/app/lib/premium';
 import { istanbulGunu, tarihMetni } from '@/app/lib/tarih';
@@ -565,7 +569,12 @@ export default async function KonusmaPage({
           conv.budget_range
             ? `Bütçe: ${getBudgetRangeLabel(conv.budget_range) ?? conv.budget_range}`
             : null,
-          ...briefAlanlari.slice(0, 8).map((a) => `${a.etiket}: ${a.deger}`),
+          // "Tercih edilen ekip uyesi" bir KISI adidir; planlama metnine
+          // (Kashe AI analizine) girmez. Sohbetteki seritte gorunmeye devam eder.
+          ...briefAlanlari
+            .filter((a) => a.etiket !== BRIEF_OZEL_ETIKETLER[BRIEF_TERCIH_UYE_ADI])
+            .slice(0, 8)
+            .map((a) => `${a.etiket}: ${a.deger}`),
           talepNotu ? `Müşterinin notu: ${talepNotu}` : null,
         ]);
       }

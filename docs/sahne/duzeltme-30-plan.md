@@ -2,7 +2,8 @@
 
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ucuncu paket). Goc (migration) YOK.
 
-Durum: DALDA (`duzeltme-30`), onizleme turu bekliyor.
+Durum: ONIZLEMEDE DOGRULANDI (29 Kas, `duzeltme-30` @ eabe31d); ikinci commit (kisi adi metne girmez) ile uretime
+gidiyor.
 
 ## 30-A Sohbetten "Bu talebi Kashe AI'da planla" (bulgu 160; Fahri satir 37)
 
@@ -17,6 +18,8 @@ YAPILDI:
   degismedi.
 - `app/mesajlar/[id]/page.tsx`: `planlaYolu` sunucuda hesaplanir. Metnin parcalari sirayla: tur + tarih + yer + kisi
   sayisi (tek cumle), saat araligi, butce araligi, brief alanlari (ilk sekiz; "etiket: deger"), "Musterinin notu: ...".
+  - "Tercih edilen ekip uyesi" alani metne GIRMEZ (kisi adi; planlamaya katkisi yok, analize gitmesi gereksiz).
+    Onizleme turunda goruldu, ikinci commit'te cikarildi.
   - Musterinin notu = `guncelTalepNotu`: musteri tarafinin, saglayici tarafi yanit vermeden once yazdigi metinler (en
     cok uc mesaj, 600 karakter). Ayni sohbette yeni talep acildiysa not o talebin sistem satirindan sonra baslar ("Yeni
     talep #n" ya da rezervasyon talebi satiri; ikisini de yalniz `sistem_mesaji_ekle` yazar).
@@ -54,10 +57,23 @@ YAPILDI:
 ## Dogrulama
 
 - `tsc --noEmit` ve `eslint` (degisen alti dosya) temiz.
-- Onizleme turu (yapilacak), Sahne verisiyle:
-  - 30-B: sihirbazda adim 3'teyken "Butce", "Tarih", "Katilimci" kutulari -> alan ortada, odakta, halka; adim
-    degismeden. Baska adimdan "Sehir", "Etkinlik turu", "Roller" -> adim acilir + vurgu. "Geri" tusu adimlar arasinda
-    dolasir. 375 px.
-  - 30-A: ajans hesabinda dogrudan talep sohbeti -> satir ve dugme; dugme sihirbazi acar, metin dolu, analiz
-    kendiliginden baslar, ozet kutulari dolar. Musteri hesabinda ayni sohbette dugme YOK. Bireysel profesyonelde YOK.
-  - RFP ekranindaki "Bu talebi Kashe AI'da planla" eskisi gibi calisiyor (ortak fonksiyona gecti).
+- Onizleme turu (29 Kas, `duzeltme-30` @ eabe31d, Sahne verisi):
+  - 30-B (Lumen; sihirbaz adim 3, tarih ve butce bos): "Butce", "Tarih", "Katilimci" kutulari -> adim degismedi,
+    gecmise kayit yazilmadi, alan ekranin ortasina geldi, odak alanda, pembe halka; 2 sn sonra halka kalkti, odak
+    kaldi. "Butce"de iki alan birden vurgulandi (odak alt sinirda). Adim 3'ten "Sehir" -> adim 2, "Etkinlik turu" ->
+    adim 1, "Roller" -> adim 4, "Tarih" -> adim 3: her birinde adim acildi, hedef odakta ve vurgulu. Geri / ileri:
+    3 -> (Butce) -> 2 -> 4, geri 2, geri 3, ileri 2; geri donuste eski vurgu yeniden calismadi. 375 px: yatay tasma
+    yok, alan gorunur bolgede, halka gorunuyor.
+  - 30-A (Lumen, Kaan Erol sohbeti `1562b136`): talep ozetinin altinda aciklama + dugme. Adres: `kurulus` = Lumen,
+    `otomatik=1`, metin = "Lansman, 10 Nisan 2027, Istanbul. ... Musterinin notu: ..." (248 karakter). Dugme sihirbazi
+    acti, analiz kendiliginden basladi: tur Lansman, sehir Istanbul, tarih 10 Nisan 2027, roller Drone Pilotu /
+    Videograf / Etkinlik Koordinatoru / Ses & Isik; adim 3'te acildi (katilimci ve butce bos, kutulari "ekle").
+    Ayni sohbet: musteri (Kaan Erol) -> dugme YOK; atanan profesyonel (Ilker Sezer) -> YOK. Ilker'in kendi sohbeti
+    (`37500e4e`) -> YOK. 375 px: aciklama gizli, dugme tam genislikte, yatay tasma yok.
+  - Turda gorulen: metne "Tercih edilen ekip uyesi: Ilker S." de giriyordu; ikinci commit'te cikarildi (uretim
+    sonrasi Sahne adresinde bakilacak).
+  - RFP ekrani (Lumen, `37c7df0f`): dugme duruyor; adres ayni bicimde (`kurulus`, `metin`, `otomatik`), metin
+    "Tur 17-A ajans teklif talebi. ... Roller: Ses & Isik x1".
+- GORULMEDI: isi tamamlanmis sohbette dugmenin gizlenmesi (Lumen'de tamamlanmis is yok); ayni sohbette ikinci talep
+  ("Yeni talep #n") sonrasi notun yeni talepten alinmasi; "hareketi azalt" acikken sabit halka.
+- Sahne'de biraktigim veri: analiz Lumen adina bir brief kaydi olusturdu (`addfc4bb`); etkinlik OLUSTURULMADI.
