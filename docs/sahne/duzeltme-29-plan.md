@@ -3,8 +3,9 @@
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, ikinci paket). Goc (migration) YOK.
 
 Durum: 29-A / B / C / D URETIMDE (29 Kas; main = sahne = 526506d; uretim `dpl_J61J3ztqc2vDqfJKE7LRojpB8sFe`, Sahne adresi
-`dpl_9qSaMEQkNcNM7dnuQ7QYRvwzxFRm`). 29-E (uretim sonrasi kontrolde bulunan takilma icin bekci) DALDA (`duzeltme-29e`);
-onizlemede olculdu, uretim birlestirmesi bekliyor.
+`dpl_9qSaMEQkNcNM7dnuQ7QYRvwzxFRm`). 29-E (takilma icin bekci) URETIMDE (29 Kas; main = sahne = 786beb0; uretim
+`dpl_A281x2kVa4kFH6qhweFAuRdX9qWp`, Sahne adresi `dpl_FtcsCjQDdKXoptfKqH2MjUhsZf56`). Ikinci kademe suresinin 5 sn'ye
+indirilmesi ANA DALDA BEKLIYOR (bir sonraki dalla gider). Kok neden ACIK.
 
 ## 29-A Ekip sekmesi: rol seritleri ve uc kaynak (bulgu 166, 167; Fahri satir 43, 44)
 
@@ -112,6 +113,43 @@ Onizleme olcumu (29 Kas, `dpl_6co4xF29SbtUxaHuGa1S8LnF6cTi`, a47e57b), Lumen, "K
 Ikinci kademe (ikinci commit): ilk kademeden 10 sn sonra yeni agac hala gelmediyse sayfa bastan yuklenir
 (`location.reload`). Donmus ekran yeniden yuklemeden kotu. Bu kademe onizlemede GORULMEDI (tetiklemek icin cifte
 takilma gerekir); kod yalniz bir zamanlayici.
+
+Uretim sonrasi kontrol (29 Kas, 786beb0):
+- kashe.net girissiz: yeni dagitim, `fra1::fra1`, Kesfet 34 sonuc. Uretim sayfasinda Vercel arac cubugu betigi YOK.
+- Sahne adresi, Lumen, "Kac kisi?" art arda, iki kosu: IKISINDE de ikinci kademe calisti (sayfa `reload` ile yeniden
+  yuklendi, olcum betigi kesildi). Kayitli kosu: 4 olagan eylem (1,1 - 1,4 sn), 1 ilk kademe kurtarmasi (3,6 sn),
+  altinci eylemde ekran yaklasik 13 sn donuk kaldi, sonra yeniden yuklendi; eylem sunucuda basariliydi, sayfa
+  saglikli acildi. Yani ilk kademenin kurtaramadigi durum onizlemedekinden SIK (iki kosuda iki kez).
+- Bunun uzerine ikinci kademe 10 sn -> 5 sn (ana dalda, commit'lenmedi): en kotu durumda donukluk yaklasik 8 sn.
+- Vercel arac cubugunu devre disi birakip olcme denemesi SONUC VERMEDI (betik sunucu HTML'inde degil, belge
+  isteklerine kenarda ekleniyor; `fetch` ile gelen HTML'de yok, cerceve belgesinde var; cerceveye icerik politikasi
+  dayatmak belgeyi engelledi). Arac cubugunun etkisi hala BILINMIYOR.
+- Sahne verisi degismedi (`b6398872`: dort uye, her rolde 1 kisi).
+
+## 29-F Kok neden arastirmasi ve Next.js yukseltmesi (bulgu 184)
+
+Guven kendi tarayicisinda, URETIMDE (kashe.net; Vercel arac cubugu yok) denedi (29 Kas): "Kac kisi?" eylemlerinin
+yaklasik YARISINDA gecikme, bazen sayfa kendiliginden yenileniyor. Sorun gercek; gomulu tarayiciya ya da arac
+cubuguna ozgu degil.
+
+Eylemsiz olcum (Sahne adresi, Lumen, Ekip sekmesi; sunucu eylemi YOK):
+- `router.refresh()` 15 cagri: 5'i 8 sn icinde islenmedi (ucte bir); islenenler 0,8 - 1,3 sn.
+- Ayni adrese `router.replace` 15 cagri: 1'i islenmedi; islenenler 0,7 - 0,9 sn.
+(Ilk olcumun bir bolumu, yarida kesilen onceki olcum betigiyle ust uste bindi; oran yaklasiktir.)
+Yani sorun sunucu eylemine ozgu degil: sayfanin TAZELENMESI (akan sunucu agaci) istemcide ara sira isleme konmuyor.
+
+Yukari akis:
+- Next.js tartismasi #88767: ayni kalip (`startTransition(async)` icinde `revalidatePath` yazan eylem), araliklarla,
+  yalniz uretim derlemesinde; onayli kok neden yok. #82289 ve #87529 benzer.
+- React PR #36134 (24 Mart 2026): "pinged lanes" kaydi; askiya alinan gecisin "ping"inin kaybolup gecisin sonsuza
+  kadar beklemesi turunden bir hatayi gideriyor.
+- Kurulu Next.js 16.2.6'nin icindeki React: `19.3.0-canary-3f0b9e61-20260317` (duzeltmeden ONCE). Guncel kararli
+  Next.js 16.4.6'nin icindeki React: `19.3.0-canary-278794d7-20261002` (duzeltmeden SONRA). (Paketlerden okundu.)
+- Bir yorumcu sorunun 16.3.3'te de surdugunu yaziyor; yukseltmenin bizdeki durumu cozecegi KESIN DEGIL, olculecek.
+
+PLAN: `nextjs-16-4` dali: `next` ve `eslint-config-next` 16.2.6 -> 16.4.6. Onizlemede ayni iki olcum
+(`router.refresh` x 30, "Kac kisi?" x 30) + genel duman turu (kucuk surum atlamasi). Sorun kalkarsa uretim; bekci
+(29-E) sigorta olarak kalir. Kalkmazsa: eylemleri `startTransition(async)` sarmalindan cikarmak (#82289'daki oneri).
 
 ## Dogrulama
 

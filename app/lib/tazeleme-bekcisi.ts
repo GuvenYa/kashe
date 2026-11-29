@@ -27,11 +27,13 @@ import { useRouter } from 'next/navigation';
  * IKINCI KADEME: onizlemede (29 Kas) sekiz takilmanin yedisini ilk kademe
  * kurtardi; birinde ayni adrese gezinme de islenmedi. Ilk kademeden sonra yeni
  * agac hala gelmediyse sayfa bastan yuklenir (`location.reload`). Donmus ekran
- * (pasif dugmeler) yeniden yuklemeden kotudur; sure, agir sayfanin gec gelen
- * olagan tazelemesini beklemeye yetecek kadar uzundur.
+ * (pasif dugmeler) yeniden yuklemeden kotudur. Sahne adresinde (29 Kas) iki
+ * kosuda da goruldu: ekran yaklasik 13 sn donuk kaldi, sonra yeniden yuklendi.
+ * Ilk kademenin kurtardigi durumlarda agac gezinmeden 0,7 - 1,4 sn sonra
+ * isleniyor; bu yuzden ikinci kademe 10 sn'den 5 sn'ye indirildi.
  */
 const SURE_MS = 2500;
-const YENIDEN_YUKLE_MS = 10000;
+const YENIDEN_YUKLE_MS = 5000;
 
 export function useTazelemeBekcisi(sunucuDamgasi: string): () => void {
   const router = useRouter();
