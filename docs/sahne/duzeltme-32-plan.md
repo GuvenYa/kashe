@@ -366,6 +366,19 @@ uygulanmasi; Sorular 3 = A):
   `asama31b` 33 / 33, `asama35b` 13 / 13, `asama37b` 23 / 23, `asama28b` 32 / 32, `asama25b` 25 / 25, `asama32b` 9 / 9,
   `asama34b` 14 / 14; `asama38` kontrolu ESIT. `tsc` ve `eslint` temiz.
 
+### Sahne veritabani ve onizleme, ikinci tur (1 Ara; dal commit 70a4164, ek goc)
+
+- Ek goc `20261203120000` uygulandi (Guven). Panelde: `asama39` K1 - K12 ESIT (bilgi: 1 teklif dosyasi, 1 acik
+  rezervasyon, 1 etkinlik talep numarali); `asama39b` 25 / 25; kalinti yok. `asama4` hepsi GECTI ve `asama38b`
+  31 / 31 (Guven). Calistirilan metinler depodaki dosyalarla ayni (SHA-256).
+- Geriye donuk doldurma dogru: Kaan - Lumen etkinligi 1. talepte kaldi (sohbet 2. talepteyken); teklif dosyasi 1.
+- Onizleme (Lumen, 1280 px): 2. talepte eski "Bu talep icin etkinlik kuruldu" seridi artik YOK; "Bu talebi Kashe
+  AI'da planla" duruyor. Buradan sihirbaz acildi, "Onayla ve etkinligi olustur" -> sohbete donunce serit YENI etkinligi
+  gosterdi ("Istanbul'da 80 kisilik kurumsal etkinlik", Etkinlige git), teklif baglantisi yok (henuz teklif acilmadi).
+- Ekranda GORULMEDI (degismedi): teklif dosyasinin ara durumlari, iptalde iletisimin kapanmasi, kurum uyesi / atanan
+  uye gorunumu; 2. talebin etkinliginden teklif acilip gonderilmedi.
+- Sahne'de kalan tur verisi (ek): Lumen'in 2. talep icin kurdugu etkinlik `cae2a0b3-fcf4-4875-9e35-fc0479c73f32`.
+
 ### Dal ve uretim sirasi (`duzeltme-32e-durum`)
 
 1. Ikinci commit + push; Sahne'ye ek goc.
