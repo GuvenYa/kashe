@@ -3,7 +3,8 @@
 Hazirlayan: Guven + Claude, 1 Aralik 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, besinci paket) ve
 `docs/sahne/duzeltme-34-plan.md` (34-D). GOC VAR: `20261201120000_duzeltme_31_ekip_isleri_ve_donusum.sql`.
 
-Durum: DALDA DEGIL (dosyalar yazildi, yerelde test edildi; dal ve Sahne veritabani Guven'de).
+Durum: DALDA (`duzeltme-31` @ 25af50e); Sahne veritabanina goc uygulandi (Guven, 1 Ara); onizleme turu yapildi
+(asagida). Uretim bekliyor.
 
 Fahri'ye soru 6 (ekipteki profesyonel neleri gorsun) YANITSIZ; Guven'in karari: beklemeden onerimizle ilerle
 (1 Ara). Yanit farkli gelirse donen alanlar tek fonksiyonda (`my_crew_jobs`) degisir.
@@ -98,15 +99,49 @@ Yerel PG16 harness: 112 migration + Supabase simi + Sahne 00-04, 08 (1 Ara yenid
    "okunamadi" der); goc once giderse arada olusan ekip bildirimi yeni sayfaya baglanir, kod birkac dakika
    icinde gelir.
 
-## Onizleme turu (yapilacak)
+## Onizleme turu (1 Ara, dal `duzeltme-31` @ 25af50e, Sahne veritabani)
 
-- Lumen (ajans) bir etkinligin ekibine Ilker'i ekler -> Ilker'de bildirim -> baglanti is ozeti sayfasi.
-- Ilker `/islerim`: "Ekip isleri" sekmesi, kart, durum "Dusunuluyorsun"; is ozeti sayfasi: fiyat / musteri yok,
-  onaylanmamis diger uyeler adla gorunmuyor ("N kisinin yeri henuz netlesmedi").
-- Lumen uyeyi "Onaylandi" yapar -> Ilker'de "Yerin onaylandi"; ikinci bir uyeyi onaylar -> Ilker'de adi "Ad S."
-  biciminde.
-- Ekipte olmayan hesapla ayni adres -> "Bu ekip isi gorunmuyor".
-- Tekrar engeli: arayuzden ayni kisi ayni role ikinci kez eklenemiyor (28-A davranisi degismedi).
-- Yonetici `/admin`: "Talepten anlasmaya" karti, uc oran ve not; 375 px.
-- GORULEMEYECEK (yerelde test edildi): "is kesinlesti" (teklif onayi + rezervasyon gerekir), es zamanli iki
-  istek.
+Hesaplar: Lumen (ajans), Ilker Sezer (Lumen uyesi profesyonel), Halil Aydin (ekipte olmayan profesyonel),
+`sahne+admin` (yalniz GORUNTULEME). Etkinlik: Lumen'in deneme etkinligi (`b6398872`, ekip "Onerildi", teklif
+"Revizyon istendi · 60.000 TL").
+
+GORULDU:
+- Lumen, Organizasyon rolune Ilker'i ekledi -> Ilker'de "Lumen Produksiyon seni ... ekibine ekledi" bildirimi;
+  basinca `/islerim/ekip/<uye id>` acildi (goc Sahne'de: yeni baglanti ve RPC calisiyor).
+- Ilker `/islerim`: durum kartinda "1 ekip isinde yer aliyorsun"; "Ekip isleri 1" sekmesi; kart "EKIP ISI ·
+  LUMEN PRODUKSIYON EKIBI", "Rolun: Organizasyon · Kurumsal · Istanbul", durum "DUSUNULUYORSUN", tutar yok.
+- Is ozeti sayfasi: durum karti (ekibe alindin / yerin henuz onaylanmadi / is musteri teklifi onaylayinca
+  kesinlesir), is bilgileri (tarihsiz etkinlikte "Tarih henuz belli degil"), "Ekibi kuran: Lumen Produksiyon ·
+  Profili gor". Diger uyeler "Can U. / Levent A. / Taner B. / Cagri K." (hepsi onayli). Sayfada teklif tutari
+  (60.000 TL) ve musteri adi YOK.
+- Lumen, Ilker'i "Onaylandi", Cagri Keskin'i "Onerildi" yapti -> Ilker'de "Yerin onaylandi"; diger uyelerden
+  Cagri K. listeden cikti, "1 kisinin yeri henuz netlesmedi; onaylaninca burada gorunur." yazdi.
+- Halil Aydin ayni adreste: "Bu ekip isi gorunmuyor"; gecersiz kimlikte (`/islerim/ekip/abc`) ayni bos durum;
+  Halil'in `/islerim`inde "Ekip isleri" sekmesi yok, `?sekme=ekip` olagan sekmeye dusuyor.
+- Tekrar engeli (arayuz): Ilker eklendikten sonra Organizasyon seridinde "EKIPTE", Sunucu seridinde "Ekle"
+  (ayni kisi farkli role eklenebilir).
+- Yonetici `/admin`: "Talepten anlasmaya · son 30 gun · 17 talep": %47 (8 / 17), %70 (7 / 10), %41 (7 / 17);
+  not: dogrudan talep 7, teklif topla 10. Hicbir dugmeye basilmadi.
+- 375 px: `/islerim?sekme=ekip`, is ozeti sayfasi ve `/admin` karti; yatay tasma yok. Konsol hatasi yok.
+- Ajans hesabi (Lumen) `/islerim`: sayfa aciliyor, "Ekip isleri" sekmesi yok (uyesi oldugu ekip yok).
+
+GORULMEDI:
+- "Is kesinlesti" durumu ve bildirimi (teklifin musteri onayi + rezervasyon gerekir), gecmis ve iptal durumlari,
+  musterinin kendi kurdugu ekip, ekibe uye olarak alinan AJANS hesabi, es zamanli iki istek. Bunlar yerelde
+  asama37b ile sinandi; arayuzde gorulmedi.
+- Veritabani tetikleyicisi arayuzden tetiklenemedi (uygulama on kontrolu once yakaliyor).
+
+Sahne veritabani kontrolleri (1 Ara, Claude; Supabase panelinde Sahne projesinin SQL Editor'i):
+- `asama37`: K1-K7 ESIT; K8 = 6 (tetikleyiciden once olusmus mukerrer uye; dokunulmadi), K9 = 42.
+- `asama37b`: 22 / 22. Ardindan salt okuma kontrolu: testten kalan etkinlik / havuz kaydi / teklif / bildirim
+  0 (ROLLBACK calisti). Panel "destructive operations / RLS'siz tablo" uyarisi verdi (gecici tablolar);
+  "Run without RLS" ile calistirildi ("enable RLS" secenegi testi bozar).
+- T13 daraltildi: "is kesinlesti" bildirimi yalniz bu testin etkinligine bakarak sayiliyor (dalda kisinin eski
+  bildirimleri olabilir). Calistirilan metin dosyadaki 22 testin aynisi; fark: baslik yorumu yok, son SELECT
+  tek satirlik ozet ("22 GECTI / 22 | kalanlar: yok").
+- Not: ilk denemede kontroller yanlislikla URETIM projesinin SQL Editor'inda calistirildi (Guven). Sonuc:
+  `asama37` K1-K7 = 0 (goc uretimde henuz yok; beklenen), K8 = 0, K9 = 8; `asama37b` "Sahne verisi yok" ve
+  asama4 "URETIM KORUMASI" diyerek DURDU. Uretime hicbir sey yazilmadi (asama37 yalniz okur).
+
+Sahne'de kalan: Lumen ekibi eski haline dondu (Ilker cikarildi, Cagri yeniden "Onaylandi"). Ilker'de bir okunmus
+ekip bildirimi kaldi; baglantisi artik "Bu ekip isi gorunmuyor" bos durumunu acar (uye satiri silindi).

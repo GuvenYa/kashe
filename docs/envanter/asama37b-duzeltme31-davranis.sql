@@ -262,13 +262,14 @@ BEGIN
   INSERT INTO sonuc VALUES (12, 'rezervasyon olusunca is kesinlesir', 'true',
     pg_temp.sor(v_p1, 'SELECT (j->0->>''booked'') FROM (' || v_isler || ' AS j) s'));
 
-  -- T13 "is kesinlesti" bildirimi de is ozeti sayfasina gider (reddeden almaz)
+  -- T13 "is kesinlesti" bildirimi de is ozeti sayfasina gider (reddeden almaz).
+  --     Yalniz bu testin etkinligine bakilir: dalda kisinin eski bildirimleri olabilir.
   INSERT INTO sonuc VALUES (13, 'kesinlesme bildirimi is sayfasina gider', '/islerim/ekip/' || v_u1::text || '|0',
     COALESCE((SELECT link FROM public.notifications
-               WHERE user_id = v_p1 AND type = 'team' AND body LIKE '%iş kesinleşti%'
+               WHERE user_id = v_p1 AND type = 'team' AND body LIKE '%Asama37 etkinligi%' AND body LIKE '%iş kesinleşti%'
                ORDER BY created_at DESC LIMIT 1), 'YOK')
     || '|' || (SELECT count(*) FROM public.notifications
-                WHERE user_id = v_p3 AND type = 'team' AND body LIKE '%iş kesinleşti%')::text);
+                WHERE user_id = v_p3 AND type = 'team' AND body LIKE '%Asama37 etkinligi%' AND body LIKE '%iş kesinleşti%')::text);
 
   -- T14 rezervasyon iptal edilirse "kesinlesti" duser
   UPDATE public.bookings
