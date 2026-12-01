@@ -1,12 +1,7 @@
 import Link from 'next/link';
 import { BaglantiBekleme } from '@/app/components/ui/baglanti-bekleme';
 import { EtkinlikIptal } from '@/app/etkinliklerim/[id]/etkinlik-iptal';
-import {
-  IS_TURU_ETIKETI,
-  type Is,
-  type IsAsamasi,
-  type IsTonu,
-} from '@/app/lib/isler';
+import { IS_TURU_ETIKETI, type Is, type IsTonu } from '@/app/lib/isler';
 
 /**
  * IS KARTI ve SEKMELERI (Duzeltme 15-A / 15-B) - is merkezlerinin ortak cizimi.
@@ -26,8 +21,9 @@ export function IsSekmeleri({
   secili,
   temelYol,
 }: {
-  sekmeler: { anahtar: IsAsamasi; etiket: string; sayi: number }[];
-  secili: IsAsamasi;
+  /** Anahtar cogunlukla bir is asamasi; merkezler ek sekme de verebilir (Duzeltme 31: `ekip`). */
+  sekmeler: { anahtar: string; etiket: string; sayi: number }[];
+  secili: string;
   /** Sekme adresi: `<temelYol>?sekme=<anahtar>`. */
   temelYol: string;
 }) {
@@ -73,7 +69,11 @@ export function IsKarti({ is }: { is: Is }) {
             <span className="px-2 py-0.5 rounded bg-paper-2 border border-line text-ink-72">
               {IS_TURU_ETIKETI[is.tur]}
             </span>
-            {is.kurulus && <span>{is.kurulus} adına</span>}
+            {is.ustNot ? (
+              <span>{is.ustNot}</span>
+            ) : (
+              is.kurulus && <span>{is.kurulus} adına</span>
+            )}
           </p>
           <p className="font-display font-semibold text-ink mt-2 break-words">
             {is.baslik}

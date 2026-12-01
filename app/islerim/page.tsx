@@ -10,6 +10,7 @@ import {
 } from '@/app/lib/satici-merkezi';
 import { teklifYonlendirmeleri } from '@/app/lib/teklif-yonlendirme';
 import { saticiIsleri } from './satici-isleri';
+import { ekipIsleri } from './ekip-isleri';
 import { SaticiMerkezi } from './satici-merkezi';
 
 export const metadata = {
@@ -44,13 +45,15 @@ export default async function IslerimPage({
 
   if (!(await saticiMerkeziAcik())) redirect('/profil');
 
-  const [veri, kabuk, yonlendirmeler, ajansHesabi] = await Promise.all([
+  const [veri, kabuk, yonlendirmeler, ajansHesabi, ekip] = await Promise.all([
     saticiIsleri(supabase, user.id),
     panelKabukProps(),
     // Duzeltme 15-E: yeni talepler ajans uzerinden geliyorsa merkezde yazar.
     teklifYonlendirmeleri(supabase, [user.id]),
     // Duzeltme 16-A: ajansin kendi hesabi (ajans panelinden acildi).
     ajansPanelindeMerkez(),
+    // Duzeltme 31: baskasinin ekibine alindigi isler (salt okunur).
+    ekipIsleri(supabase),
   ]);
 
   return (
@@ -60,6 +63,7 @@ export default async function IslerimPage({
         sekme={sekme}
         ajansUzerinden={yonlendirmeler.get(user.id)?.ajansAdi ?? null}
         ajansHesabi={ajansHesabi}
+        ekipIsleri={ekip}
       />
     </PanelKabugu>
   );

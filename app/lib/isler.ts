@@ -28,7 +28,9 @@ export type IsTuru =
   | 'etkinlik'
   // Duzeltme 20-C: ajansin kendi etkinligine bagli olmayan teklif dosyalari.
   | 'teklif-dosyasi'
-  | 'rfp-yaniti';
+  | 'rfp-yaniti'
+  // Duzeltme 31: baskasinin ekibine alindigi is (salt okunur; tutar yok).
+  | 'ekip-isi';
 
 /** Durum etiketinin rengi: vurgu = kullanicidan is bekleniyor. */
 export type IsTonu = 'vurgu' | 'olumlu' | 'notr' | 'soluk';
@@ -66,6 +68,11 @@ export type Is = {
   /** Kurum adina acilan is (ekip uyesi goruyor). */
   kurulus: string | null;
   /**
+   * Duzeltme 31: tur etiketinin yanindaki kisa not (ornek: "Lumen ekibi").
+   * Varsa `kurulus` satirinin yerine cizilir.
+   */
+  ustNot?: string | null;
+  /**
    * Duzeltme 29-C (Fahri satir 42): kullanicinin iptal EDEBILECEGI acik
    * etkinligin kimligi; kartta "Etkinligi iptal et" kisa yolu cizilir. Diger
    * is turlerinde ve kapali etkinlikte yoktur.
@@ -80,6 +87,7 @@ export const IS_TURU_ETIKETI: Record<IsTuru, string> = {
   etkinlik: 'Etkinlik',
   'teklif-dosyasi': 'Teklif dosyası',
   'rfp-yaniti': 'RFP yanıtı',
+  'ekip-isi': 'Ekip işi',
 };
 
 export const IS_ASAMALARI: readonly IsAsamasi[] = [

@@ -128,7 +128,18 @@ Ucretsiz lisansli adaylar bir onay sayfasinda toplanir -> Fahri onaylar -> duvar
 Satir 50'deki profil degerlendirme AJANI: onerimiz iki asama (once yoneticiye "on degerlendirme" notu, karar
 insanda; otomatik karar ikinci asama). Olcut listesi Fahri'den (soru 3).
 
-## 5. Fahri'ye sorular (Guven iletir)
+## 5. Fahri'ye sorular
+
+29 Kas: sorular Fahri'nin tablosuna tasindi (Guven: "Fahri excel uzerinden yapsin, biz takip edip calismaya devam
+edelim"). Yanitlar artik tablodan okunur; asagidaki liste kayit icin.
+
+- "Sorular (Fahri yanitlar)" sekmesi: buradaki 1 -> tablodaki 5 (eski "Ikinci tur" sorusu guncellendi), 2 -> 6,
+  3 -> 7, 4 -> 8, 5 -> 9, 6 -> 10, 7 -> 11. Her soruda onerimiz ve secenekler (A / B / C) var; yanit E sutununa.
+- Renk kurali: yanit ya da onay bekleyen satirlar ACIK SARI 2 (Sorular 5 - 11; bulgu satirlari 9, 20, 21, 45, 46,
+  50). Yanit gelip islenince rengi BIZ kaldiririz. Aciklama: Sorular A14, bulgu sekmesi L1.
+- Bulgu sekmesinde ayni gun guncellenen Durum hucreleri: K9 (duvar, soru 10), K20 (soru 8), K21 (soru 9), K22 (karar
+  A, kapandi), K23 (karar B), K45 (soru 6), K46 (soru 8 ve 11), K49 (rehber 4.0), K50 (soru 7).
+
 
 1. Eski 35 satir: yeniden denedin mi? Sorun gormediklerine "dogrulandi" yazman (ya da tek cumleyle "hepsi tamam"
    demen) yeterli.
@@ -155,6 +166,7 @@ Yanit gelmeden baslanabilenler: 28, 29, 30, 34 (soru 3'un ajan kismi haric). 31 
 | 28 | URETIMDE (29 Kas; main = sahne = 0b0ea57). Fahri tablosunda K39 - K43 dolduruldu. Ayrinti: `duzeltme-28-plan.md` |
 | 29 | URETIMDE (29 Kas; main = sahne = 786beb0; 29-E bekci dahil). Bulgu 184 KAPANDI: Next.js 16.4.6 URETIMDE (29 Kas; main = sahne = 123334b). Ayrinti: `duzeltme-29-plan.md` |
 | 30 | URETIMDE (29 Kas; main = sahne = d29ea60). Fahri tablosunda K37 - K38 dolduruldu. Ayrinti: `duzeltme-30-plan.md` |
-| 34 | ONIZLEMEDE DOGRULANDI (29 Kas), uretime gidiyor: 34-A, B, C, E, F. 34-D goc turune tasindi (yeni ozet fonksiyonu gerekiyor); 34-G (rehber 4.0) uretimden sonra. Ayrinti: `duzeltme-34-plan.md` |
-| 31, 33, 32 | PLANLANDI (goc) |
+| 34 | URETIMDE (29 Kas; main = sahne = 86943a4): 34-A, B, C, E, F; Fahri tablosunda K48, K50 - K54 yazildi. 34-D goc turune tasindi (yeni ozet fonksiyonu gerekiyor); 34-G (rehber 4.0) YAPILDI (1 Ara; PDF 46 sayfa, K49 yazildi). Ayrinti: `duzeltme-34-plan.md` |
+| 31 | YAZILDI (1 Ara): goc `20261201120000` (ekip isleri okuma yolu, tekrar engeli tetikleyicisi, bildirim baglantilari, donusum ozeti) + uygulama; yerelde asama37 ESIT, asama37b 22 / 22, gerileme temiz. Dal ve Sahne veritabani bekliyor. 34-D bu pakette (31-C). Ayrinti: `duzeltme-31-plan.md` |
+| 33, 32 | PLANLANDI (goc) |
 | 35 | PLANLANDI (Fahri onayi) |

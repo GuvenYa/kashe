@@ -9,6 +9,7 @@ import {
 import { VurguEtiketi } from '@/app/components/ui/vurgu-etiketi';
 import { asamaMi, type IsAsamasi } from '@/app/lib/isler';
 import type { SaticiIsleri } from './satici-isleri';
+import { ekipIsKarti, type EkipIsi } from './ekip-isleri';
 
 /**
  * PROFESYONEL "ISLERIM" MERKEZI (Duzeltme 15-B, bulgu 129 - Fahri satir 34).
@@ -20,7 +21,13 @@ import type { SaticiIsleri } from './satici-isleri';
  * "Rezervasyonlar" sayfalari yasiyor (kartlar oraya gider), menude tek madde.
  *
  * Saf gorunum: veri `satici-isleri.ts`ten hazir gelir.
+ *
+ * Duzeltme 31 (Fahri satir 45): baskasinin ekibine alindigi isler ayri bir
+ * sekmede ("Ekip isleri"), yalniz doluysa. Bu islerde tutar ve musteri yok;
+ * kart salt okunur is ozeti sayfasina gider.
  */
+const EKIP_SEKMESI = 'ekip';
+
 const SEKME_ETIKETI: Record<IsAsamasi, string> = {
   bekleyen: 'Yanıt bekleyen',
   teklif: 'Teklif verdiklerim',
@@ -63,6 +70,7 @@ export function SaticiMerkezi({
   sekme,
   ajansUzerinden = null,
   ajansHesabi = false,
+  ekipIsleri = [],
 }: {
   veri: SaticiIsleri;
   sekme: string | undefined;
@@ -76,6 +84,8 @@ export function SaticiMerkezi({
    * Kurumsal RFP teklifleri ayri akista; kullanici nerede oldugunu bilsin.
    */
   ajansHesabi?: boolean;
+  /** Duzeltme 31: ekibine alindigi isler (suren isler once). */
+  ekipIsleri?: EkipIsi[];
 }) {
   const { isler, ozet } = veri;
   const sayi: Record<IsAsamasi, number> = {
@@ -92,14 +102,25 @@ export function SaticiMerkezi({
   if (sayi.sonuclanmayan > 0) asamalar.push('sonuclanmayan');
 
   // Adres secmediyse ilk dolu sekme acilir.
-  const secili: IsAsamasi =
+  const seciliAsama: IsAsamasi =
     asamaMi(sekme) && asamalar.includes(sekme)
       ? sekme
       : (asamalar.find((a) => sayi[a] > 0) ?? 'bekleyen');
 
-  const secilenler = isler.filter((is) => is.asama === secili);
+  // Duzeltme 31: "Ekip isleri" sekmesi yalniz doluysa. Adreste secildiyse ya
+  // da pazaryeri isi hic yoksa o acilir.
+  const ekipVar = ekipIsleri.length > 0;
+  const ekipSecili =
+    ekipVar && (sekme === EKIP_SEKMESI || (isler.length === 0 && !asamaMi(sekme)));
+  const suren = ekipIsleri.filter(
+    (e) => e.durum !== 'tamamlandi' && e.durum !== 'iptal'
+  ).length;
+
+  const secilenler = ekipSecili
+    ? ekipIsleri.map(ekipIsKarti)
+    : isler.filter((is) => is.asama === seciliAsama);
   const gosterilen = secilenler.slice(0, GOSTERIM_SINIRI);
-  const hicYok = isler.length === 0;
+  const hicYok = isler.length === 0 && !ekipVar;
 
   const dikkat = (metin: string) => (
     <span className="text-ink font-medium">{metin}</span>
@@ -124,6 +145,12 @@ export function SaticiMerkezi({
         `${ozet.tamamlanmayiBekleyen} iş tamamlandı olarak işaretlenmeyi bekliyor`
       ),
       tamam: false,
+    });
+  }
+  if (suren > 0) {
+    satirlar.push({
+      metin: `${suren} ekip işinde yer alıyorsun`,
+      tamam: true,
     });
   }
   const durumBasligi =
@@ -212,23 +239,42 @@ export function SaticiMerkezi({
           <div className="mt-8 flex items-center justify-between gap-3 flex-wrap">
             <VurguEtiketi>Aşamaya göre</VurguEtiketi>
             <IsSekmeleri
-              sekmeler={asamalar.map((a) => ({
-                anahtar: a,
-                etiket: SEKME_ETIKETI[a],
-                sayi: sayi[a],
-              }))}
-              secili={secili}
+              sekmeler={[
+                ...asamalar.map((a) => ({
+                  anahtar: a as string,
+                  etiket: SEKME_ETIKETI[a],
+                  sayi: sayi[a],
+                })),
+                ...(ekipVar
+                  ? [
+                      {
+                        anahtar: EKIP_SEKMESI,
+                        etiket: 'Ekip işleri',
+                        sayi: ekipIsleri.length,
+                      },
+                    ]
+                  : []),
+              ]}
+              secili={ekipSecili ? EKIP_SEKMESI : seciliAsama}
               temelYol="/islerim"
             />
           </div>
 
+          {ekipSecili && (
+            <p className="mt-4 rounded-xl border border-line bg-paper-2 px-4 py-3 text-sm text-ink-72">
+              Bir ajansın ya da müşterinin ekibine alındığın işler. Teklifi ve
+              müşteriyle iletişimi ekibi kuran yürütür; sen işi, rolünü ve
+              ekipteki yeri onaylanan kişileri görürsün.
+            </p>
+          )}
+
           {gosterilen.length === 0 ? (
             <div className="mt-4 bg-card border border-line rounded-xl p-8 text-center">
               <p className="font-display text-lg text-ink mb-1">
-                {BOS_METIN[secili].baslik}
+                {BOS_METIN[seciliAsama].baslik}
               </p>
               <p className="text-ink-72 text-sm max-w-md mx-auto">
-                {BOS_METIN[secili].metin}
+                {BOS_METIN[seciliAsama].metin}
               </p>
             </div>
           ) : (

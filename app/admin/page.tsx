@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { createClient } from '@/app/lib/supabase-server';
 import { getAdminProfileContacts } from '@/app/lib/admin-contacts';
 import { Eyebrow } from '@/app/components/ui/eyebrow';
+import { DonusumOzetiKarti, donusumOzetiOku } from './donusum-ozeti';
 
 export const metadata = {
   title: 'Dashboard — Kashe Admin',
@@ -42,6 +43,7 @@ export default async function AdminDashboardPage() {
     recentNewUsersResult,
     pendingProvidersResult,
     revisionProvidersResult,
+    donusumResult,
   ] = await Promise.all([
     // Bugün yeni kayıt
     supabase
@@ -116,6 +118,10 @@ export default async function AdminDashboardPage() {
       .select('id', { count: 'exact', head: true })
       .in('role', ['professional', 'business', 'agency'])
       .eq('approval_status', 'revision'),
+    // Duzeltme 31 / 34-D (Fahri satir 48): talep -> teklif -> anlasma
+    // oranlari. Sohbet ve teklifler admin RLS'inde dogrudan okunamaz; RPC
+    // yalniz sayi doner.
+    supabase.rpc('admin_conversion_summary', { p_days: 30 }),
   ]);
 
   const todayUsers = todayUsersResult.count ?? 0;
@@ -141,6 +147,13 @@ export default async function AdminDashboardPage() {
   const pendingReports = pendingReportsResult.count ?? 0;
   const pendingProviders = pendingProvidersResult.count ?? 0;
   const revisionProviders = revisionProvidersResult.count ?? 0;
+  // Hata ya da beklenmeyen bicim -> null (kartta "okunamadi"; sayi uydurulmaz).
+  if (donusumResult.error) {
+    console.error('[admin] admin_conversion_summary:', donusumResult.error);
+  }
+  const donusum = donusumResult.error
+    ? null
+    : donusumOzetiOku(donusumResult.data);
 
   const totalUsers = totalUsersResult.count ?? 0;
   const totalPros = totalProsResult.count ?? 0;
@@ -252,6 +265,9 @@ export default async function AdminDashboardPage() {
           href="/admin/profiller?durum=pending"
         />
       </div>
+
+      {/* Duzeltme 31 / 34-D: talepten anlasmaya uc oran */}
+      <DonusumOzetiKarti veri={donusum} />
 
       {/* 2 kolon — son aktiviteler */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">

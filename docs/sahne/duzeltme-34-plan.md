@@ -2,8 +2,9 @@
 
 Hazirlayan: Guven + Claude, 29 Kasim 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, dorduncu paket). Goc (migration) YOK.
 
-Durum: ONIZLEMEDE DOGRULANDI (29 Kas, `duzeltme-34` @ 6394bfc); ikinci commit (onizlemede sekme basligi, bir not
-metni) ile uretime gidiyor.
+Durum: URETIMDE (29 Kas; main = sahne = 86943a4). Onizleme turu `duzeltme-34` @ 6394bfc; ikinci commit (onizlemede
+sekme basligi, bir not metni) uretim sonrasi Sahne adresinde goruldu. 34-G (rehber 4.0) YAPILDI (1 Ara). Acik kalan:
+34-D (goc turu).
 
 Bu dalda: 34-A, 34-B, 34-C, 34-E, 34-F. Bu dalda OLMAYANLAR: 34-D (goc gerektiriyor, asagida) ve 34-G (test rehberi
 4.0; yeni ekranlar uretime ciktiktan sonra, ekran goruntuleriyle).
@@ -88,11 +89,31 @@ YAPILDI:
 
 Satir 50'nin ikinci yarisi (profilleri degerlendiren yapay zeka ajani) KARAR BEKLIYOR (Fahri'ye soru 3).
 
-## 34-G Test rehberi 4.0 (bulgu 172; Fahri satir 49) - URETIMDEN SONRA
+## 34-G Test rehberi 4.0 (bulgu 172; Fahri satir 49) - YAPILDI (1 Ara)
 
-Hikaye 4 Perde 1'deki "Bolum 12'ye bak" cumlesi, "Bu hafta rezervasyon" sayiminin kontrolu ve yeni ekranlar (Itirazlar,
-Profiller sekmeleri, ekip sekmesi, sohbetten planlama) rehberin 4.0 surumunde; ekran goruntuleri uretimdeki halden
-alinacagi icin bu dal uretime ciktiktan sonra yapilir.
+Dosyalar: `docs/sahne/test-rehberi/test-rehberi.html` (Surum 4.0, 1 Aralik 2026), `kashe-sahne-test-rehberi.pdf`
+(46 sayfa; onceki 3.3), `shots/` (3 goruntu yenilendi: 04, 05, 10; 6 yeni: 22 - 27). Kod degisikligi YOK.
+
+Icerik:
+- "Bu surumde ne degisti" bastan yazildi: ikinci turun 18 bulgusu (14 yapildi, 1 yarim, 3 sirada) ve on satirlik tablo.
+- Hikaye 2: sohbetten "Bu talebi Kashe AI'da planla", sihirbaz ozet kutulari, Adaylar (hizli bakis, "Kendi ekibinle
+  de yapabilirsin", Ekibinden / Ekipte), yeni Ekip sekmesi (rol seritleri, "Kac kisi?", uc kaynak), etkinlik sayfasinda
+  "Teklif" kutusu ve "Etkinligi iptal et".
+- Hikaye 4: Perde 1'deki "Bolum 12'ye bak" cumlesi CIKTI (satir 49'un kendisi; "Bu hafta rezervasyon" artik tum
+  rezervasyonlardan sayiliyor); Profiller sekmeleri ve kapsam notu, "Hizli bakis", revizyon bandi + "Tekrar onaya
+  gonder" + onizleme, Kullanicilar rol sayilari, `/admin/itirazlar`, Zeka notlari.
+- Bolum 12: "Karar bekleyenler" yerine "Sirada olanlar ve senden beklediklerimiz" (soru numaralariyla); telefonla
+  gorusme karari "Bilerek boyle"ye tasindi; bulgu 185 - 187 "Bilinen kucuk eksikler"e eklendi.
+- Bolum 13: sari satir kurali ve Sorular sekmesi (5 - 11); Ek A: `/admin/itirazlar`.
+
+Ekran goruntuleri Sahne adresinden (uretimdeki kodla ayni), 1280 x 900: Lumen (ajans), `sahne+admin` (yalniz
+goruntuleme), Gul Sezer (revizyonda). Rehber metni Mavi Sahne ile yurur; Lumen ile cekilen goruntulerin etiketinde
+"ornek: Lumen Produksiyon hesabi" yaziyor.
+
+Dogrulama: PDF Chromium ile uretildi (A4), 27 gorselin hepsi yuklendi, 46 sayfa goruntu olarak gozden gecirildi
+(tasma, kirik gorsel, yetim kutu yok). GORULMEDI: rehberdeki yeni adimlar Fahri'nin hesaplariyla (Mavi Sahne, Deniz
+Avci, Burcu Ates) bastan sona YURUNMEDI; metin kod ve Lumen / Gul Sezer ekranlarindan yazildi. Bolum 10'da
+"Fiyat kiyasi nasil olusur?" paragrafinin son dort satiri ayri sayfaya tasiyor (bu surumde dokunulmadi).
 
 ## Dogrulama
 
@@ -125,3 +146,10 @@ alinacagi icin bu dal uretime ciktiktan sonra yapilir.
   gonder"; ajans hesabinda onizleme; Profiller / Itirazlar 375 px.
 - Sahne'de biraktigim veri: Orhan Yalcin (`sahne+orhan-yalcin`) revizyondan ONAY BEKLIYOR'a gecti (Revizyonda 3 -> 2,
   Onay Bekleyen 8 -> 9); revizyon notu DB kurali geregi temizlendi. Geri almak yonetici islemi ister; yapilmadi.
+- Uretim sonrasi (29 Kas, 86943a4):
+  - Sahne adresi: yayinda olmayan profil sahibinde sekme basligi "Profil onizleme", bant yerinde; ayni adres girissiz
+    "Profil bulunamadi". Yonetici (yalniz goruntuleme): Zeka notunda "profil onayi ve tamligi", kuyruk yok; Profiller
+    sekmeleri 9 / 2 / 2 / 129 / 1 / 142; menude "Itirazlar"; dashboard aciliyor.
+  - kashe.net (girissiz, yalniz okuma): `/admin/itirazlar` ana sayfaya yonlendiriyor (rota var, korumali); Kesfet 34
+    sonuc; konsolda hata yok. Uretimde profil sayfasi ACILMADI (goruntulenme sayaci artar), giris yapilmadi.
+- Fahri tablosu: K48 (ertelendi notu), K50 - K54 yazildi ve geri okundu; K49 rehber 4.0 ile yazildi (1 Ara).

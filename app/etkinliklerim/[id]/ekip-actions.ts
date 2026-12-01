@@ -47,6 +47,8 @@ function ekipHataMesaji(
 
   if (kod === '42501') return 'Bu ekip için yetkin yok.';
   if (kod === '23503') return 'Bağlı kayıt bulunamadı.';
+  // Duzeltme 31: veritabani sigortasi (ayni kisi ayni rolde ikinci kez).
+  if (kod === '23505') return 'Bu kişi bu rolde ekipte zaten var.';
   if (kod === '22023' || kod === '23514') {
     if (mesaj.includes('zorunlu rol kapsanmadi')) {
       const ham = mesaj.split('zorunlu rol kapsanmadi:')[1] ?? '';
@@ -301,6 +303,9 @@ export async function addCrewMemberFromCandidate(input: {
   });
 
   if (error) {
+    // Duzeltme 31: es zamanli iki istekte ikincisi veritabaninda durur;
+    // toplu aktarimda bu da "zaten ekipte" demektir, hata sayilmaz.
+    if (error.code === '23505' && input.tekrariAtla) return { success: true };
     console.error('[ekip] aday uye', error);
     return { success: false, error: ekipHataMesaji(error) };
   }
