@@ -7,7 +7,7 @@ Uc dal (1 Ara, inceleme sonrasi guncellendi: sozlesme eki goc GEREKTIRMIYOR, ayr
 | Dal | Icerik | Goc | Durum |
 |---|---|---|---|
 | `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | URETIMDE (1 Ara; main = sahne = 4f7f066) |
-| `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | YAZILDI (1 Ara); dal Guven'de, davranis onizlemede denenecek |
+| `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | ONIZLEME TURU TAMAM (1 Ara); uretim adimlari Guven'de |
 | `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim) | VAR | PLANLANDI (elle alici secimi Fahri soru 11'i bekler) |
 
 Fahri'ye sorular (tablo, "Sorular" sekmesi): soru 8 (belge alt notu, iptal metni, dosya siniri) ve soru 11 (alici:
@@ -91,13 +91,29 @@ ikinci commit'te; form ayrica sunucu eylemi hata firlatirsa asili kalmiyor (hata
 Not: asili kalan denemenin 25 baytlik deneme dosyasi Ilker Sezer'in depo klasorunde sahipsiz kaldi (Sahne).
 DERS: sunucu eyleminde `fetch` yanitinin akisini elle iptal etme; kisa govdeyi `arrayBuffer()` ile oku.
 
-Onizleme turu (yapilacak):
-- Ilker Sezer -> Kaan Erol: PDF ekli teklif; kartta "Sozlesme (PDF)"; Kaan hesabiyla dosya aciliyor; teklif ozeti
-  PDF'inde "Ek" bolumu.
-- Eksiz teklif: eskisi gibi (baglanti yok).
-- PDF olmayan icerik (.pdf adli): sunucu reddeder, teklif yazilmaz. 10 MB ustu: istemci reddeder.
-- Onayli teklifte rezervasyon sayfasinda baglanti.
-- Bulgu 188: Lumen, onayli teklifte "Musteri gorunumu".
+Onizleme turu (1 Ara, `kashe-git-duzeltme-32-sozlesme`, ikinci commit 79db296; Claude, panel tarayicisi):
+- Form: "Sozlesme dosyasi (opsiyonel)" alani var. 11 MB dosya ve PDF olmayan dosya secilir secilmez reddediliyor.
+- Sahte PDF (turu PDF, icerigi duz metin): sunucu yaklasik 2 sn'de "gecerli bir PDF degil" diyor; teklif yazilmiyor,
+  form acik kaliyor.
+- Gecerli PDF (Ilker Sezer -> Kaan Erol, Turkce harfli dosya adi): teklif yaklasik 2 sn'de gitti; kartta "Teklif
+  ozeti (PDF)" yaninda "Sozlesme (PDF)"; saglayici hesabinda imzali adres 200, `application/pdf`, icerik ayni.
+- Musteri (Kaan Erol): ayni kartta baglanti var ve dosya aciliyor (dosya saglayicinin klasorunde; depo kurali
+  mesaj uzerinden okutuyor). Teklif ONAYLANDI -> rezervasyon sayfasinda "Anlasilan tutar" kutusunda iki baglanti;
+  sozlesme oradan da aciliyor.
+- Teklif ozeti PDF'i: ekli teklifte sonda "Ek" bolumu (dosya adi + not); eksiz teklifte yok.
+- Eksiz teklif (Lumen -> Kaan, ajans hesabi): eskisi gibi gidiyor, kartta sozlesme baglantisi yok; teklif sonra GERI
+  CEKILDI.
+- Bulgu 188 (Lumen, "Musteri gorunumu"): onayli teklifte "Gecerlilik: 16 Haziran 2026" (uyari yok); revizyon istenen
+  teklifte "suresi doldu" duruyor.
+- Konsol: yalniz ilk commit'teki asili kalan istegin 504'u (eski derleme); yeni derlemede hata yok.
+
+GORULMEDI: sunucu tarafi 10 MB siniri (istemci daha once durduruyor), ajansin atanmis uyesinin yuklemesi, acilir
+pencere engelleyen tarayici (Safari), teklifi goremeyen ucuncu hesabin reddi (kural mevcut mesaj eki kurali;
+asama29b ile test edilmisti).
+
+Sahne'de kalan test verisi: Ilker Sezer - Kaan Erol sohbetinde onayli teklif (8.200 TL, sozlesme ekli) ve
+rezervasyonu (20 Aralik 2026); Lumen - Kaan sohbetinde geri cekilmis 6.400 TL teklif; asili kalan denemenin 25
+baytlik sahipsiz dosyasi.
 
 ## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - INCELEME NOTLARI, tasarim suruyor
 
