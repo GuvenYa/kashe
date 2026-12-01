@@ -53,9 +53,11 @@ YAPILDI:
 ## PDF altyapisi
 
 - Kutuphane: `pdfkit` 0.21.0 (MIT; tam surum sabitlenir) + `@types/pdfkit`. Secim nedeni: sunucuda calisir, metin
-  sarma ve sayfa tasmasi hazir; bu surumde yerlesik yazi tipi verileri JS modulu oldugu icin Next.js paketlemesinde
-  ek ayar gerekmedi (0.20.x `.afm` dosyalarini diskten okuyordu). `@react-pdf/renderer` React 19 / Next 16 ile
-  surtusmeli oldugu icin alinmadi.
+  sarma ve sayfa tasmasi hazir. `@react-pdf/renderer` React 19 / Next 16 ile surtusmeli oldugu icin alinmadi.
+- PAKETLEME NOTU: Next.js pdfkit'i sunucu paketinin icine gomuyor; gomulu pdfkit kendi YERLESIK yazi tiplerini
+  (Helvetica ...) yukleyemiyor ve belge acilirken hata veriyor. Bu yuzden belge varsayilan yazi tipi OLMADAN acilir
+  (`font: ''`, `autoFirstPage: false`), kendi yazi tiplerimiz kaydedilir, ilk sayfa sonra eklenir. Yerlesik yazi
+  tiplerini zaten kullanmiyoruz. Ilk onizlemede bu yuzden 500 goruldu (1 Ara), ikinci commit ile duzeldi.
 - `app/lib/pdf/belge.ts`: tek cizici. Bir belge tarifini (`PdfBelgesi`: ust bolum, taraf kutulari, alan / metin /
   kalem tablosu / toplam bolumleri, alt bilgi) A4'e cizer. Veri okumaz, tutar hesaplamaz.
 - `app/lib/pdf/teklif-pdf.ts`: iki saf fonksiyon (`pazaryeriTeklifBelgesi`, `ajansTeklifBelgesi`) veriyi tarife
@@ -80,7 +82,11 @@ YAPILDI:
 ## Dogrulama (dal oncesi)
 
 - Ayri ortamda (Next.js 16.4.6 + pdfkit 0.21.0, depodaki dosyalarla ayni `app/lib/pdf`): `next build` (Turbopack)
-  temiz; rota `.nft.json` izinde uc varlik dosyasi var; `next start` ile rota 200, `application/pdf`.
+  temiz; rota `.nft.json` izinde uc varlik dosyasi var.
+- DERS: ilk denemede rota `next start` ile (tam `node_modules` yanindayken) denenmisti ve 200 donmustu; Vercel'de
+  500 verdi. Dogru deneme `output: 'standalone'` ciktisidir (yalniz izlenen dosyalar; sunucu islevine en yakin
+  ortam): hata orada birebir goruldu, duzeltmeden sonra ayni ortamda rota 200, `application/pdf`, iki yazi tipi ve
+  isaret gomulu.
 - Ornek belgeler goruntuye cevrilip bakildi: tek sayfalik teklif ozeti; uc sayfaya tasan uzun kapsam metni; 5 ve 34
   kalemli ajans teklifi (tablo basligi her sayfada tekrar ediyor, toplam blogu bolunmuyor). Turkce harfler, TL
   tutarlari, uzun kurulus adi, bosluksuz uzun sozcuk, Kiril ad dogru; emoji atiliyor, Cince harf "?" oluyor.

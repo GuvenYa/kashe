@@ -565,6 +565,13 @@ export function pdfBelgesiUret(belge: PdfBelgesi): Promise<Buffer> {
       right: KENAR.sag,
     },
     bufferPages: true,
+    // Varsayilan yazi tipi (Helvetica) YUKLENMEZ. pdfkit Next.js tarafindan
+    // paketlendiginde yerlesik yazi tipi dosyalarina ulasamiyor ve belge daha
+    // acilirken hata veriyordu (onizlemede goruldu: 500). Bos deger varsayilani
+    // atlatir; ilk sayfa, kendi yazi tiplerimiz kaydedildikten SONRA elle
+    // acilir (`autoFirstPage: false`).
+    font: '',
+    autoFirstPage: false,
     lang: 'tr-TR',
     displayTitle: true,
     info: {
@@ -585,6 +592,7 @@ export function pdfBelgesiUret(belge: PdfBelgesi): Promise<Buffer> {
     doc.registerFont(DUZ, v.duz);
     doc.registerFont(KALIN, v.kalin);
     doc.font(DUZ);
+    doc.addPage();
 
     const genislik = doc.page.width - KENAR.sol - KENAR.sag;
     ustBolum(doc, belge, v, genislik);
