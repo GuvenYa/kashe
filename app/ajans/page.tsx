@@ -25,6 +25,8 @@ import { tedarikciOzeti } from '@/app/lib/tedarikci-data';
 import { guvenDokumu } from '@/app/lib/guven-data';
 import { GuvenDokumuKarti } from '@/app/components/guven/guven-dokumu-karti';
 import { gorevDurumEtiketi } from '@/app/lib/gorevler';
+import { getOwnPrivateProfile } from '@/app/lib/own-profile';
+import { OnayDurumuBandi } from '@/app/profil/onay-durumu-bandi';
 
 export const metadata = {
   title: 'Ajans paneli — Kashe',
@@ -118,7 +120,7 @@ export default async function AjansPanelPage() {
 
   const { data: profil } = await supabase
     .from('profiles')
-    .select('suspended_at, full_name, avatar_url, is_admin')
+    .select('suspended_at, full_name, avatar_url, is_admin, role, approval_status')
     .eq('id', user.id)
     .single();
   if (profil?.suspended_at) return <SuspendedNotice />;
@@ -127,6 +129,25 @@ export default async function AjansPanelPage() {
   const kurulus = orgs.find((o) => o.accountType === 'agency') ?? null;
   // Ajans baglami yoksa panelin gosterecegi bir sey yok.
   if (!kurulus) redirect('/profil');
+
+  /**
+   * ONAY DURUMU (bulgu 185): ajans hesabi `/profil`den bu panele yonlenir;
+   * onay bekleyen / revizyon istenen ajans durumunu ve yonetici notunu burada
+   * gorur. Yalniz ajansin KENDI hesabinda (kurulus uyelerinde degil). Not
+   * kapali sutun: `get_own_private_profile` ile okunur.
+   */
+  let onayDurumu: { durum: string; not: string | null } | null = null;
+  if (
+    profil?.role === 'agency' &&
+    profil.approval_status &&
+    profil.approval_status !== 'approved'
+  ) {
+    const ozel = await getOwnPrivateProfile(supabase);
+    onayDurumu = {
+      durum: profil.approval_status,
+      not: ozel?.approval_note ?? null,
+    };
+  }
 
   const bugun = panelGunBugun();
   const { ilk: ayIlk, son: aySon } = ayAraligi();
@@ -325,6 +346,16 @@ export default async function AjansPanelPage() {
         ),
       }}
     >
+      {onayDurumu && (
+        <div className="max-w-3xl mb-8">
+          <OnayDurumuBandi
+            durum={onayDurumu.durum}
+            not={onayDurumu.not}
+            onizlemeHref={null}
+          />
+        </div>
+      )}
+
       <KpiSatir>
         <KpiKutu
           etiket="Açık RFP"

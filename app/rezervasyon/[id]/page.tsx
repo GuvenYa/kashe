@@ -777,6 +777,18 @@ export default async function RezervasyonDetayPage({ params }: Props) {
               Rezervasyon {formatDateTime(booking.created_at)} tarihinde
               onaylandı.
             </p>
+            {/* Duzeltme 32-A: pazaryeri teklifinin ozeti (PDF). Ajans teklif
+                dosyasindan acilan rezervasyonda `quote_id` bos; cizilmez. */}
+            {booking.quote_id && (
+              <a
+                href={`/teklif-ozeti/${booking.quote_id}`}
+                download
+                className="kashe-tap inline-flex items-center gap-1.5 mt-3 text-sm font-display font-semibold text-brand-ink hover:underline"
+              >
+                Teklif özeti (PDF)
+                <span aria-hidden="true">↓</span>
+              </a>
+            )}
           </div>
 
           {/* İLETİŞİM — Duzeltme 12-I (sohbet sekli) */}

@@ -246,6 +246,20 @@ export function QuoteCard({
           )}
         </div>
 
+        {/* Teklif ozeti PDF'i (Duzeltme 32-A): sunucuda uretilir
+            (`app/teklif-ozeti/[id]/route.ts`); karti goren iki taraf da indirir.
+            Duz `a`: dosya indirir, sayfa gecisi degildir. */}
+        <div className="px-5 pb-4">
+          <a
+            href={`/teklif-ozeti/${quote.id}`}
+            download
+            className="kashe-tap inline-flex items-center gap-1.5 text-xs font-display font-semibold text-brand-ink hover:underline"
+          >
+            Teklif özeti (PDF)
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+
         {error && (
           <div className="mx-5 mb-3 bg-danger-08 border border-danger/30 text-danger text-xs rounded-lg px-3 py-2">
             {error}

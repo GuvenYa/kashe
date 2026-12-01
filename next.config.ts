@@ -22,6 +22,16 @@ const nextConfig: NextConfig = {
    * betikleri nonce gerektirir.
    */
   poweredByHeader: false,
+  /**
+   * PDF VARLIKLARI (Duzeltme 32): PDF ureten iki rota yazi tipi dosyalarini
+   * diskten okur (`app/lib/pdf/belge.ts`). Next.js bu okumayi derlemede izleyip
+   * dosyalari sunucu islevine kendisi koyuyor; bu satirlar ayni dosyalari
+   * ACIKCA da ekler (izleme bir gun kacirirsa PDF uretimi bozulmasin).
+   */
+  outputFileTracingIncludes: {
+    "/teklif-ozeti/*": ["./app/lib/pdf/varliklar/*"],
+    "/ajans/teklifler/*/pdf": ["./app/lib/pdf/varliklar/*"],
+  },
   async headers() {
     return [
       {

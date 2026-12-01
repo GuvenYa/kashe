@@ -3,8 +3,8 @@
 Hazirlayan: Guven + Claude, 1 Aralik 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, besinci paket) ve
 `docs/sahne/duzeltme-34-plan.md` (34-D). GOC VAR: `20261201120000_duzeltme_31_ekip_isleri_ve_donusum.sql`.
 
-Durum: DALDA (`duzeltme-31` @ 25af50e); Sahne veritabanina goc uygulandi (Guven, 1 Ara); onizleme turu yapildi
-(asagida). Uretim bekliyor.
+Durum: URETIMDE (1 Ara; main = sahne = c146def). Uretim veritabanina goc uygulandi (Guven), `asama37` K1-K7 ESIT.
+Uretim sonrasi kontrol asagida. Fahri tablosunda K45 ve K48 yazildi; test rehberi 4.1.
 
 Fahri'ye soru 6 (ekipteki profesyonel neleri gorsun) YANITSIZ; Guven'in karari: beklemeden onerimizle ilerle
 (1 Ara). Yanit farkli gelirse donen alanlar tek fonksiyonda (`my_crew_jobs`) degisir.
@@ -145,3 +145,20 @@ Sahne veritabani kontrolleri (1 Ara, Claude; Supabase panelinde Sahne projesinin
 
 Sahne'de kalan: Lumen ekibi eski haline dondu (Ilker cikarildi, Cagri yeniden "Onaylandi"). Ilker'de bir okunmus
 ekip bildirimi kaldi; baglantisi artik "Bu ekip isi gorunmuyor" bos durumunu acar (uye satiri silindi).
+
+## Uretim sonrasi kontrol (1 Ara, main = sahne = c146def)
+
+- Uretim veritabani (Supabase paneli, uretim projesi, YALNIZ okuyan sorgu): `asama37` K1-K7 ESIT; K8 = 0 (mukerrer
+  uye yok), K9 = 8. `asama37b` uretimde CALISTIRILMADI.
+- kashe.net (girissiz, yalniz okuma): ana sayfa aciliyor; `/islerim/ekip/<kimlik>` girise yonlendiriyor (yeni rota
+  yayinda), `/admin` ana sayfaya yonlendiriyor; konsolda (bilerek istenen olmayan sayfa disinda) hata yok. Uretimde
+  giris yapilmadi, profil / ilan sayfasi acilmadi.
+- Sahne adresi (uretim koduyla): Lumen, Ilker'i Organizasyon rolune ekleyip onayladi -> Ilker `/islerim`de "Ekip
+  isleri 1", kart "YERIN ONAYLANDI"; is ozeti sayfasi dort onayli uyeyi "Ad S." biciminde gosteriyor; fiyat ve
+  musteri yok. Yonetici `/admin`: "Talepten anlasmaya" karti (17 talep; %47 / %70 / %41). Sonra Ilker ekipten
+  cikarildi (ekip eski halinde).
+- Fahri tablosu: K45 ("Yapildi; onerimizle"; satir SARI kaldi, soru 6 acik) ve K48 ("Yapildi") yazildi, geri
+  okundu. 1 Ara itibariyla Sorular 5 - 11 yanitsiz, yeni satir yok.
+- Test rehberi 4.1 (48 sayfa): Hikaye 2 Perde 4 (bildirim -> is ozeti, "Ekip isleri" sekmesi), Perde 7 adim 25,
+  Hikaye 4 Perde 1 (donusum karti), Bolum 12 (iki madde kapandi), uc yeni ekran goruntusu (28 - 30). "Is
+  kesinlesti" durumu rehberde beklenen davranis olarak yaziyor; arayuzde GORULMEDI (yalniz asama37b).

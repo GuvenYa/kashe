@@ -842,8 +842,10 @@ export function EkipPaneli({
             <p className={`${ETIKET} mb-3`}>Bu role ekle</p>
             <div
               className={
+                // Bulgu 186: 1024 px'te (yan menu acikken) uc sutun sikisiyordu;
+                // uc sutun 1280'den itibaren, arada iki sutun.
                 havuzdanEklenebilir
-                  ? 'grid grid-cols-1 lg:grid-cols-3 gap-3'
+                  ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3'
                   : 'grid grid-cols-1 gap-3'
               }
             >
@@ -930,7 +932,7 @@ export function EkipPaneli({
               )}
 
               {havuzdanEklenebilir && (
-                <div className="bg-card border border-line rounded-lg p-4 min-w-0">
+                <div className="bg-card border border-line rounded-lg p-4 min-w-0 md:col-span-2 xl:col-span-1">
                   <p className="font-display font-semibold text-sm text-ink break-words">
                     {kendiKisilerAdi} kayıtlı kişileri
                   </p>

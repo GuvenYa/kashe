@@ -273,16 +273,20 @@ export function TeklifBaslik({
             Müşteri görünümü
           </button>
 
-          {/* PDF: FAZ 9. Dugme GORUNUR ama devre disi — kullanicinin "bu nerede"
-              diye aramasindansa "yakinda" demek daha dogru. */}
-          <button
-            type="button"
-            disabled
-            title="Yakında"
-            className={`${BTN_IKINCIL} cursor-not-allowed`}
-          >
-            PDF indir
-          </button>
+          {/* PDF (Duzeltme 32-B): musterinin gorecegi belge; sunucuda uretilir
+              (`pdf/route.ts`), ic maliyet girmez. Duz `a`: dosya indirir, sayfa
+              gecisi degildir (`Link` on yukleme yapardi). KAYITLI hali indirir;
+              alanlar birakildiginda kaydedildigi icin ek adim gerekmez. */}
+          {gecerliSurum && (
+            <a
+              href={`/ajans/teklifler/${teklif.id}/pdf`}
+              download
+              title="Müşterinin göreceği teklifi PDF olarak indir"
+              className={BTN_IKINCIL}
+            >
+              PDF indir
+            </a>
+          )}
 
           {gonderilebilir && (
             <button

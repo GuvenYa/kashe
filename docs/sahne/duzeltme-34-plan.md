@@ -91,6 +91,8 @@ Satir 50'nin ikinci yarisi (profilleri degerlendiren yapay zeka ajani) KARAR BEK
 
 ## 34-G Test rehberi 4.0 (bulgu 172; Fahri satir 49) - YAPILDI (1 Ara)
 
+Not (1 Ara): ayni gun Duzeltme 31 uretime cikinca rehber 4.1 oldu (48 sayfa; `duzeltme-31-plan.md`).
+
 Dosyalar: `docs/sahne/test-rehberi/test-rehberi.html` (Surum 4.0, 1 Aralik 2026), `kashe-sahne-test-rehberi.pdf`
 (46 sayfa; onceki 3.3), `shots/` (3 goruntu yenilendi: 04, 05, 10; 6 yeni: 22 - 27). Kod degisikligi YOK.
 

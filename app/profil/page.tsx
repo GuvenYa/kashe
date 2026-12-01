@@ -21,7 +21,7 @@ import {
   type PazarKiyasi,
 } from '@/app/lib/fiyat-kiyas';
 import { PublishToggle } from './publish-toggle';
-import { TekrarOnayaGonder } from './tekrar-onaya-gonder';
+import { OnayDurumuBandi } from './onay-durumu-bandi';
 import { PortfolioGallery } from '@/app/components/portfolio-gallery';
 import { getUserFavorites } from '@/app/favoriler/actions';
 import { SuspendedNotice } from '@/app/components/suspended-notice';
@@ -652,6 +652,19 @@ export default async function ProfilPage() {
     >
       {havuzDavetleri.length > 0 && <HavuzBandi satirlar={havuzDavetleri} />}
 
+      {/* ONAY DURUMU (bulgu 187) — musteri haric. Sayfanin EN USTUNDE: onay
+          bekleyen ya da revizyon istenen kullanicinin ilk gormesi gereken sey;
+          eskiden "Pazar araligi" ve "Guven dokumu" kartlarinin altindaydi. */}
+      {!isClientUser && profile.approval_status !== 'approved' && (
+        <div className="max-w-3xl mb-8">
+          <OnayDurumuBandi
+            durum={profile.approval_status}
+            not={profile.approval_note}
+            onizlemeHref={isPro ? `/p/${user.id}` : null}
+          />
+        </div>
+      )}
+
       {/* KPI — profesyonel/ajans ve musteri icin ayri dort kutu */}
       {(isPro || isAgencyUser) && (
         <KpiSatir>
@@ -878,86 +891,6 @@ export default async function ProfilPage() {
       )}
 
       <div className="max-w-3xl">
-
-          {/* ONAY DURUMU GÖSTERGESİ — client hariç */}
-          {!isClientUser && profile.approval_status !== 'approved' && (
-            <div className="mb-8">
-              {profile.approval_status === 'pending' && (
-                <div className="bg-card border border-line rounded-lg p-5 flex items-start gap-3">
-                  <span className="mt-0.5 w-2.5 h-2.5 rounded-full bg-brand-ink shrink-0 animate-pulse" />
-                  <div>
-                    <p className="font-display text-base text-ink">
-                      Profilin onay bekliyor
-                    </p>
-                    <p className="text-sm text-ink-72 mt-1">
-                      Ekibimiz profilini inceliyor. Onaylandığında otomatik olarak
-                      yayına alınacak. Bu sırada bilgilerini düzenlemeye devam
-                      edebilirsin.
-                    </p>
-                    {isPro && (
-                      <Link
-                        href={`/p/${user.id}`}
-                        className="kashe-tap inline-block mt-2 text-sm font-display font-semibold text-brand-ink hover:underline"
-                      >
-                        İncelenen profili önizle →
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {profile.approval_status === 'revision' && (
-                <div className="bg-danger-08 border border-danger/30 rounded-lg p-5">
-                  <p className="font-display text-base text-ink mb-1">
-                    Revizyon istendi
-                  </p>
-                  <p className="text-sm text-ink-72">
-                    Profilin yayına alınabilmesi için bazı düzenlemeler gerekiyor:
-                  </p>
-                  {profile.approval_note && (
-                    <p className="text-sm text-ink mt-2 p-3 bg-card border border-line rounded">
-                      {profile.approval_note}
-                    </p>
-                  )}
-                  {/* Duzeltme 34-E (Fahri satir 51): acik "onaya gonder"
-                      dugmesi + onizleme. Duzenle formunu kaydetmek de ayni
-                      isi yapar (eski davranis korunur). */}
-                  <p className="text-sm text-ink-72 mt-3">
-                    Düzenlemeleri bitirince “Tekrar onaya gönder”e bas; profilin
-                    yeniden incelenir. Profil bilgilerini (Düzenle) kaydettiğinde
-                    de kendiliğinden gönderilir.
-                  </p>
-                  <div className="mt-4 flex items-start gap-x-5 gap-y-3 flex-wrap">
-                    <TekrarOnayaGonder />
-                    {isPro && (
-                      <Link
-                        href={`/p/${user.id}`}
-                        className="kashe-tap mt-2.5 text-sm font-display font-semibold text-brand-ink hover:underline"
-                      >
-                        Profilimi önizle →
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {profile.approval_status === 'rejected' && (
-                <div className="bg-danger-08 border border-danger/30 rounded-lg p-5">
-                  <p className="font-display text-base text-ink mb-1">
-                    Profil reddedildi
-                  </p>
-                  {profile.approval_note && (
-                    <p className="text-sm text-ink mt-2 p-3 bg-card border border-line rounded">
-                      {profile.approval_note}
-                    </p>
-                  )}
-                  <p className="text-sm text-ink-72 mt-3">
-                    Sorularınız için destek ekibiyle iletişime geçebilirsin.
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* D1a — bugunku yonetim kartlari IKI SUTUNA toplandi: solda yapilacaklar
               (gorunurluk uyarilari + tamlik eksikleri), sagda profil icerigi.

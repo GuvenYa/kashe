@@ -167,6 +167,7 @@ Yanit gelmeden baslanabilenler: 28, 29, 30, 34 (soru 3'un ajan kismi haric). 31 
 | 29 | URETIMDE (29 Kas; main = sahne = 786beb0; 29-E bekci dahil). Bulgu 184 KAPANDI: Next.js 16.4.6 URETIMDE (29 Kas; main = sahne = 123334b). Ayrinti: `duzeltme-29-plan.md` |
 | 30 | URETIMDE (29 Kas; main = sahne = d29ea60). Fahri tablosunda K37 - K38 dolduruldu. Ayrinti: `duzeltme-30-plan.md` |
 | 34 | URETIMDE (29 Kas; main = sahne = 86943a4): 34-A, B, C, E, F; Fahri tablosunda K48, K50 - K54 yazildi. 34-D goc turune tasindi (yeni ozet fonksiyonu gerekiyor); 34-G (rehber 4.0) YAPILDI (1 Ara; PDF 46 sayfa, K49 yazildi). Ayrinti: `duzeltme-34-plan.md` |
-| 31 | YAZILDI (1 Ara): goc `20261201120000` (ekip isleri okuma yolu, tekrar engeli tetikleyicisi, bildirim baglantilari, donusum ozeti) + uygulama; yerelde asama37 ESIT, asama37b 22 / 22, gerileme temiz. DALDA (`duzeltme-31`); Sahne'de goc uygulandi, onizleme turu yapildi (1 Ara); uretim bekliyor. 34-D bu pakette (31-C). Ayrinti: `duzeltme-31-plan.md` |
-| 33, 32 | PLANLANDI (goc) |
+| 31 | YAZILDI (1 Ara): goc `20261201120000` (ekip isleri okuma yolu, tekrar engeli tetikleyicisi, bildirim baglantilari, donusum ozeti) + uygulama; yerelde asama37 ESIT, asama37b 22 / 22, gerileme temiz. URETIMDE (1 Ara; main = sahne = c146def); Sahne'de asama37b 22 / 22, uretimde asama37 ESIT; Fahri tablosunda K45, K48 yazildi; test rehberi 4.1. 34-D bu pakette (31-C). Ayrinti: `duzeltme-31-plan.md` |
+| 32 | Iki dal. `duzeltme-32-pdf` (goc yok; 32-A teklif ozeti PDF'i, 32-B ajans teklifinde PDF, bulgu 185 - 187) YAZILDI (1 Ara), dal Guven'de. `duzeltme-32-ek` (goc; 32-C sozlesme eki, 32-D alici) PLANLANDI. Ayrinti: `duzeltme-32-plan.md` |
+| 33 | PLANLANDI (goc) |
 | 35 | PLANLANDI (Fahri onayi) |
