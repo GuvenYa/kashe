@@ -55,26 +55,41 @@ function altBilgi(simdi: Date): string {
   return `Kashe üzerinden oluşturuldu · kashe.net · ${zamanMetni(simdi.toISOString()) ?? ''}`;
 }
 
-/** Dosya adi icin: Turkce harfler sadelesir, bosluklar tire olur. */
+/**
+ * Dosya adi icin: Turkce harfler sadelesir, bosluklar tire olur. Uzun ad
+ * sozcuk ortasindan degil, son tam sozcukten kesilir.
+ */
 export function dosyaAdiParcasi(metin: string, enFazla = 40): string {
   const harita: Record<string, string> = {
     ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u',
     Ç: 'c', Ğ: 'g', İ: 'i', Ö: 'o', Ş: 's', Ü: 'u',
   };
-  return metin
+  const tam = metin
     .replace(/[çğıöşüÇĞİÖŞÜ]/g, (h) => harita[h] ?? h)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, enFazla)
-    .replace(/-+$/g, '');
+    .replace(/^-+|-+$/g, '');
+  if (tam.length <= enFazla) return tam;
+  const kesik = tam.slice(0, enFazla);
+  // Kesim bir sozcugun ortasina denk geldiyse o sozcuk atilir (ad cok
+  // kisalmayacaksa).
+  const sonTire = kesik.lastIndexOf('-');
+  const sozcukOrtasi = tam[enFazla] !== '-';
+  return (
+    sozcukOrtasi && sonTire >= 15 ? kesik.slice(0, sonTire) : kesik
+  ).replace(/-+$/g, '');
 }
 
-/** Teklif kimliginden kisa belge numarasi: "KT-1A2B3C4D". */
+/**
+ * Teklif kimliginden kisa belge numarasi: "KT-1A2B3C4D".
+ *
+ * Kimligin SON sekiz hanesi: Sahne ornek kayitlarinin kimlikleri ayni onekle
+ * basliyor (ilk sekiz hane hepsinde ayni cikiyordu; onizlemede goruldu).
+ */
 export function teklifBelgeNo(teklifId: string): string {
-  return `KT-${teklifId.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+  return `KT-${teklifId.replace(/-/g, '').slice(-8).toUpperCase()}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -221,6 +236,7 @@ export function ajansTeklifBelgesi(g: AjansTeklifGirdisi): PdfBelgesi {
   const gecerlilik = tarihMetni(t.valid_until);
   const gecerlilikGecti =
     !!t.valid_until && new Date(t.valid_until).getTime() < g.simdi.getTime();
+  const sonuclandi = t.status === 'approved' || t.status === 'declined';
 
   const kunye: PdfAlan[] = [];
   if (surum !== null) kunye.push({ etiket: 'Sürüm', deger: String(surum) });
@@ -271,11 +287,15 @@ export function ajansTeklifBelgesi(g: AjansTeklifGirdisi): PdfBelgesi {
       { etiket: `KDV (%${kdvYuzdesi(t.tax_rate)})`, deger: para(t.tax_amount) },
       { etiket: 'Genel toplam', deger: para(t.total_amount), vurgu: true },
     ],
-    not: gecerlilik
-      ? gecerlilikGecti
-        ? `Geçerlilik: ${gecerlilik} (süresi doldu)`
-        : `Bu teklif ${gecerlilik} tarihine kadar geçerlidir.`
-      : null,
+    // Sonuclanmis teklifte (onaylandi / kapatildi) gecerlilik cumlesi yazilmaz:
+    // onayli teklifin altinda "suresi doldu" yanlis anlasilir (onizlemede
+    // goruldu). Tarih kunyede durur.
+    not:
+      !gecerlilik || sonuclandi
+        ? null
+        : gecerlilikGecti || t.status === 'expired'
+          ? `Geçerlilik: ${gecerlilik} (süresi doldu)`
+          : `Bu teklif ${gecerlilik} tarihine kadar geçerlidir.`,
   });
 
   if (t.notes?.trim()) {

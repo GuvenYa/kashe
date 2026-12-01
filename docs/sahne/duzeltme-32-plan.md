@@ -6,7 +6,7 @@ Iki dal:
 
 | Dal | Icerik | Goc | Durum |
 |---|---|---|---|
-| `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | YAZILDI (1 Ara): dosyalar yazildi, PDF uretimi ayri ortamda denendi; `npm install` ve dal Guven'de |
+| `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | ONIZLEME TURU TAMAM (1 Ara); uretim adimlari Guven'de |
 | `duzeltme-32-ek` | 32-C sozlesme eki, 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim) | VAR | PLANLANDI (32-D'nin elle alici secimi Fahri soru 11'i bekler) |
 
 Fahri'ye sorular (tablo, "Sorular" sekmesi): soru 8 (belge alt notu, iptal metni, dosya siniri) ve soru 11 (alici:
@@ -99,16 +99,45 @@ YAPILDI:
 2. `tsc` + `eslint` (Claude, depoda) -> commit, push -> onizleme.
 3. Onizleme turu (asagida) -> main / sahne.
 
-## Onizleme turu (yapilacak)
+## Onizleme turu (1 Ara, `kashe-git-duzeltme-32-pdf`; Claude, panel tarayicisi)
 
-- Kaan Erol (musteri): bir sohbette teklif karti -> "Teklif ozeti (PDF)" iner; saglayici adi "Ad S." (rezervasyon
-  yoksa), tutar ve tarih kartla ayni.
-- Ayni teklif saglayici hesabindan: kendi adi tam.
-- Onayli teklif / rezervasyon sayfasi: baglanti var, belgede "onaylandi" cumlesi ve tam ad.
-- Taraf olmayan hesapla adres: 404. Girissiz: giris sayfasina yonlenir.
-- Lumen (ajans): teklif dosyasi -> "PDF indir"; kalemler ve toplamlar "Musteri gorunumu" ile ayni, gizli kalem ve
-  ic maliyet yok; taslakta "Taslak".
-- Ajans uyesi olmayan hesapla `/ajans/teklifler/<id>/pdf`: 404.
-- `/profil` (Gul Sezer revizyonda, Orhan Yalcin bekliyor): bant en ustte; onayli hesapta yok.
-- Ekip sekmesi 1024 px ve 1280 px: "Bu role ekle" sutunlari.
-- GORULEMEYEBILIR: ajans panelindeki bant (Sahne'de onaysiz ajans hesabi yoksa yalniz kod okunarak dogrulanir).
+Ilk dagitimda PDF rotasi 500 verdi (paketleme notu, yukarida); ikinci commit (8e81b44) sonrasi asagidakiler goruldu.
+PDF'ler indirilmeden, sayfa icinde acilip metni okunarak kontrol edildi; bir tanesi tarayicinin PDF goruntuleyicisinde
+goruntu olarak da bakildi (duzen ornek belgelerle ayni, yazi tipleri ve isaret gomulu).
+
+Teklif ozeti (32-A):
+- Kaan Erol (musteri), rezervasyonsuz teklif: hizmet veren "Eda S." (kisa ad); durum "Suresi doldu", cumle "... tarihinde
+  doldu; teklif onaylanmadi"; tutar, tarih, yer, iptal politikasi kartla ayni.
+- Kaan Erol, onayli teklif (rezervasyon var): "Berk Sari" tam ad; "13 Ekim 2026 tarihinde musteri tarafindan onaylandi"
+  (rezervasyon sayfasindaki tarihle ayni). Rezervasyon sayfasinda baglanti "Anlasilan tutar" kutusunda.
+- Cok talepli sohbet (Ilker Sezer - Kaan Erol, 7 talep): ust etikette "Talep #n"; reddedilmis ve geri cekilmis teklif
+  cumleleri dogru; iptal politikasi olmayan teklifte "belirtilmedi".
+- Ajans saglayici (Lumen - Kaan): taraf kutusunda "Ajans".
+- BEKLEYEN teklif: Ilker Sezer hesabindan Kaan'a test teklifi gonderildi (7.500 TL, 19:00 - 23:00, emoji ve iki
+  satirli kapsam): saglayici tarafinda PDF "Bekliyor", "... tarihine kadar gecerlidir", emoji atilmis, satirlar korunmus.
+  Teklif sonra GERI CEKILDI (PDF "Geri cekildi" oldu); sohbette bekleyen teklif birakilmadi.
+- Yetki: baskasinin teklifi 404; bozuk kimlik 404; girissiz istek `/giris?redirect=...`a yonlenir.
+
+Ajans teklifi (32-B), Lumen:
+- Gizli kalemli teklif (5 kalemden 1'i gizli): PDF'te 4 kalem; ara toplam / KDV / genel toplam veritabanindaki
+  degerler (gizli kalem toplama girmiyor; ekrandaki kuralla ayni). Alicisi bos teklifte tek taraf kutusu.
+- RFP yaniti: alici kurulus adi ("Anadolu Ilac"). Revizyon istenen teklif: durum ve tutarlar editorle ayni.
+- "PDF indir" dugmesi "Musteri gorunumu"nun yaninda, ayni boyda. Musteri hesabiyla PDF adresi 404.
+
+Kucuk duzeltmeler:
+- 187: Gul Sezer'de "Revizyon istendi" (not + "Tekrar onaya gonder"), Orhan Yalcin'da "Profilin onay bekliyor"
+  sayfanin en ustunde; 375 px'te tasma yok. Dugmeye BASILMADI.
+- 186: 1024 px'te iki sutun + tam genislikte ucuncu kutu, 1280 px'te uc sutun; adlar bolunmuyor.
+- 185: GORULMEDI. Sahne'de onaysiz ajans hesabi yok (veritabanindan bakildi). Onayli ajansta (Lumen) bant yok,
+  panel yeni okumayla sorunsuz aciliyor; bant bileseni `/profil`de gorulenle ayni.
+
+Tur sonrasi ucuncu commit (kucuk; yerelde testle dogrulandi, onizlemede yeniden bakilmadi):
+- Belge no artik kimligin SON sekiz hanesi (Sahne ornek kayitlarinda ilk sekiz hane ayniydi: iki farkli teklif ayni
+  numarayi ve dosya adini aliyordu).
+- Ajans PDF dosya adi sozcuk ortasindan kesilmiyor.
+- Ajans PDF'inde onayli / kapatilmis teklifin altina "suresi doldu" yazilmiyor (onayli teklifte yaniltiyordu).
+- `metin.ts` ve `teklif-pdf.ts`: duzenli ifadelerdeki gorunmez / birlesen karakterler kacis dizisine cevrildi
+  (dosyalara duz karakter olarak girmisti; davranis ayni, kaynak okunur oldu).
+
+Uretim sonrasi bakilacak: Sahne adresinde (dal `sahne`) bir teklif ozeti ve bir ajans PDF'i; kashe.net'te yalniz
+girissiz yonlenme (uretimde giris yapilmaz).

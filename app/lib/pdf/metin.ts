@@ -34,14 +34,14 @@ const CIZILEMEYEN = new RegExp(`[^\\n${CIZILEBILIR}]`, 'gu');
 
 /** Gorunmeyen bicim karakterleri: sifir genislik, yon isaretleri, secici. */
 const BICIM_KARAKTERI =
-  /[­̀-ͯ​-‏‪-‮⁠-⁤︀-️﻿]/g;
+  /[\u00AD\u0300-\u036F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFE00-\uFE0F\uFEFF]/g;
 
 /** Satir sonu ve sekme disindaki kontrol karakterleri. */
 const KONTROL_KARAKTERI = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 
 /** Emoji ve resim yazilari (sessizce atilir). */
 const RESIM_YAZISI =
-  /^[⌀-⏿①-⓿☀-➿⤀-⥿⬀-⯿〰〽㊗㊙\u{1F000}-\u{1FAFF}\u{E0020}-\u{E007F}]$/u;
+  /^[\u2300-\u23FF\u2460-\u24FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\u3030\u303D\u3297\u3299\u{1F000}-\u{1FAFF}\u{E0020}-\u{E007F}]$/u;
 
 /**
  * Metni PDF'e yazilabilir hale getirir.
