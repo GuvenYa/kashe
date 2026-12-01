@@ -311,7 +311,8 @@ uygulanmasi; Sorular 3 = A):
     (uygulama goctan once de sonra da yayina cikabilir).
 - Kapsam disi (bilerek): rezervasyon sayfasindaki iletisim kutusu (teklif seklinde "kurulus iletisimi teklif
   ekranindadir" notu duruyor), is merkezleri (Islerim / Etkinliklerim) ve yorum hakki. Ajans tarafindaki "Bu
-  talep icin etkinlik kuruldu" seridi talep numarasina bakmaz (en son etkinlik / teklif).
+  talep icin etkinlik kuruldu" seridi ilk surumde talep numarasina bakmiyordu; onizleme turunda yanlis gorununce
+  ayni dalda duzeltildi (asagida "Ek goc").
 
 ### Dogrulama (yerel, 1 Ara)
 
@@ -323,14 +324,58 @@ uygulanmasi; Sorular 3 = A):
 - Kart metinleri: `sohbetDurumu` derlenip 25 durumda (yedi teklif durumu x iki taraf, suresi gecmis teklif, bes
   rezervasyon durumu, eski kisa teklif + yeni dosya, dosyadan sonra kisa teklif, gizli tutar) cikti gozle okundu.
 - `tsc` temiz; degisen iki dosyada `eslint` temiz.
-- Ekranda HENUZ GORULMEDI: onizleme turu Sahne gocunden sonra (Kaan - Lumen sohbetinde kart "Rezervasyon onayli",
-  iletisim acik olmali).
+- Ekranda: asagida "Onizleme turu".
+
+### Sahne veritabani (1 Ara; dal commit 389962a, ilk goc)
+
+- Goc `20261203110000` uygulandi (Guven). Panelde: `asama39` K1 - K8 ESIT (bilgi: talep numarali 1 teklif dosyasi, 1
+  acik rezervasyon = Kaan - Lumen); `asama39b` 22 / 22; `asama4` hepsi GECTI (Guven). Calistirilan metinler depodaki
+  dosyalarla ayni (SHA-256); kalinti yok (Asama39 basligiyla teklif / etkinlik / kalem 0).
+
+### Onizleme turu (1 Ara, `kashe-git-duzeltme-32e-durum`, commit 389962a; Claude, panel tarayicisi; 1280 x 900 ve 375 px)
+
+- Kaan (musteri), Kaan - Lumen sohbeti: kart "Rezervasyon onayli" (Talep iletildi / Teklif dosyasi onaylandi:
+  57.600 TL / Rezervasyon olustu, iletisim bilgileri acik / Is tamamlaninca ...); "Rezervasyonu ac" dogru rezervasyona
+  gidiyor; panelde Lumen'in telefonu ve e-postasi ACIK (once kilitliydi).
+- Lumen (ajans), ayni sohbet: kart ayni adimlar ("Talep geldi"), Kaan'in telefonu ve e-postasi acik. 375 px: ust serit
+  "Rezervasyon onayli - Rezervasyon", yatay tasma yok.
+- Gerileme: Kaan - Ilker (kisa teklif, talep #7) karti ve iletisimi eskisi gibi.
+- Yeni talep: Kaan, Lumen profilinden yeni talep gonderdi -> sohbete "Yeni talep #2 - Kurumsal - 01.01.2027 -
+  Istanbul" karti dustu (once numara almazdi); kart "Isin durumu - talep #2 / Teklif bekleniyor"; iletisim onceki isin
+  rezervasyonuyla acik kaldi. Lumen'de kart "Talep #2 geldi / Teklif vermen bekleniyor".
+- TURDA GORULEN EKSIK: Lumen'de "Bu talep icin etkinlik kuruldu: ..." seridi 2. talepte de ONCEKI talebin etkinligini
+  ve "Teklif dosyasi (Onaylandi)" baglantisini gosteriyordu. Duzeltmesi asagida (ek goc).
+- Ekranda GORULMEDI: teklif dosyasinin ara durumlari (gonderildi, revizyon, guncelleniyor, onayli ama rezervasyonsuz),
+  rezervasyon iptalinde iletisimin kapanmasi, kurum uyesi ve atanan uye gorunumu. Bunlar `asama39b` ile Sahne'de
+  sinandi; kart metinleri derlenmis fonksiyon ciktisindan okundu.
+- Sahne'de kalan tur verisi: Kaan - Lumen sohbeti 2. talepte (bir test mesaji; sohbet basligi yeni talebe gore:
+  Kurumsal, 1 Ocak 2027, 80 kisi).
+
+### Ek goc: etkinlik de talep numarasi tasir (1 Ara; ikinci commit)
+
+- Goc `20261203120000`: `events.source_request_no` (>= 1 kisiti). `event_link_conversation` ilk baglamada sohbetin o
+  anki numarasini yazar, ayni sohbete yeniden baglamada KORUR. Koruma tetikleyicisi
+  (`fn_duz32_etkinlik_kaynak_korumasi`) bu kolonu da kapsar (uyeler dogrudan yazamaz). `proposal_link_conversation`
+  teklif bu sohbetten kurulan bir etkinlikten aciliyorsa numarayi ETKINLIKTEN alir, degilse sohbetin guncel numarasi.
+  Mevcut bagli etkinlikler: ayni sohbete bagli teklif dosyasinin numarasi, yoksa sohbetin bugunku numarasi.
+- Uygulama: sohbet sayfasindaki "Bu talep icin etkinlik kuruldu" seridi yalniz GUNCEL talebin etkinligini ve teklif
+  dosyasini gosterir (`source_request_no = request_count`). SIRA ONEMLI: bu surum, goc uygulanmamis veritabaninda
+  seridi cizemez (kolon yok; sayfa calisir, serit gorunmez). Uretimde once goc, sonra main.
+- Testler: `asama39` K9 - K12 eklendi (bilgi satirlari K13 - K15 oldu); `asama39b` T23 - T25 eklendi (25 test).
+- Yerelde (iki goc): `asama39` K1 - K12 ESIT, `asama39b` 25 / 25; gerileme: `asama4` 44 / 44, `asama38b` 31 / 31,
+  `asama31b` 33 / 33, `asama35b` 13 / 13, `asama37b` 23 / 23, `asama28b` 32 / 32, `asama25b` 25 / 25, `asama32b` 9 / 9,
+  `asama34b` 14 / 14; `asama38` kontrolu ESIT. `tsc` ve `eslint` temiz.
 
 ### Dal ve uretim sirasi (`duzeltme-32e-durum`)
 
-1. Dal + push; Sahne'ye goc.
-2. Sahne panelinde `asama39` (ESIT) + `asama39b` (22 / 22) + `asama4`; onizleme turu.
-3. Uretime goc + `asama39`; main + sahne. Sonra rehberden Bolum 12 madde 21 kalkar.
+1. Ikinci commit + push; Sahne'ye ek goc.
+2. Sahne panelinde `asama39` (K1 - K12 ESIT) + `asama39b` (25 / 25); onizlemede Lumen'in seridi yeniden gorulur.
+3. Uretime iki goc + `asama39`; main + sahne.
+
+Test rehberi 4.3 (1 Ara; 51 sayfa) ikinci commit'te: degisiklik tablosuna "Isin durumu karti ajans teklifini de
+gosterir" satiri, Hikaye 2 Perde 6 adim 23 ve Perde 7 adim 26 (kart + iletisim), Bolum 12 madde 21 degisti
+(rezervasyon sayfasinda iletisim kutusu yok), `shots/32-sohbet-teklif-karti.jpg` onizlemeden yeniden alindi.
+Rehber Fahri'ye URETIMDEN SONRA verilir.
 
 ## PDF altyapisi
 

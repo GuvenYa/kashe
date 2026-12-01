@@ -612,7 +612,12 @@ export default async function KonusmaPage({
    * dosyasinin alicisi da bu sohbetin musterisi olur. Ajans hesabi buradan
    * etkinlige ve teklif dosyasina doner. RLS kurulusun yetkisine gore suzer
    * (yetki yoksa bos doner, satir cizilmez).
+   *
+   * Duzeltme 32-E: yalniz sohbetin GUNCEL talebinden kurulanlar gosterilir
+   * (`source_request_no`). Teklif dosyasiyla yanitlanan talepten sonra gelen
+   * yeni talepte onceki isin etkinligi "bu talep icin kuruldu" diye gorunmez.
    */
+  const guncelTalepNo = conv.request_count ?? 1;
   let talepIsi: {
     etkinlik: { id: string; baslik: string | null } | null;
     teklif: { id: string; durum: string } | null;
@@ -623,6 +628,7 @@ export default async function KonusmaPage({
         .from('events')
         .select('id, title')
         .eq('source_conversation_id', conv.id)
+        .eq('source_request_no', guncelTalepNo)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
@@ -630,6 +636,7 @@ export default async function KonusmaPage({
         .from('proposals')
         .select('id, status')
         .eq('source_conversation_id', conv.id)
+        .eq('source_request_no', guncelTalepNo)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),

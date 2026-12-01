@@ -13,9 +13,12 @@
 --   - get_contact_info: sohbete bagli teklif dosyasinin onayli rezervasyonu
 --     iletisimi iki tarafa acar; ucuncu kisiye, sohbete bagli olmayan teklifin
 --     rezervasyonunda ve iptalde acmaz; kisa teklif kolu eskisi gibi
+--   - events.source_request_no dogrudan yazilamaz; event_link_conversation ilk
+--     baglamada yazar, yeniden baglamada korur; etkinlikten acilan teklif
+--     dosyasi numarayi etkinlikten alir
 -- Fikstur SABIT DEGIL (asama38b ile ayni secim); sohbetler ve teklifler islemin
 -- icinde eklenir. Jetonlar sonuc tablosuna YAZILMAZ.
--- Sonuc tablosunda hepsi GECTI olmali (22 test).
+-- Sonuc tablosunda hepsi GECTI olmali (25 test).
 -- =============================================================================
 
 BEGIN;
@@ -399,6 +402,35 @@ BEGIN
   END IF;
   INSERT INTO sonuc VALUES (22, 'kisa teklif rezervasyonu iletisimi eskisi gibi acar', '1|1',
     pg_temp.iletisim(v_k_musteri, v_k_pro) || '|' || pg_temp.iletisim(v_k_pro, v_k_musteri));
+
+  -- T23 etkinlik baglaninca talep numarasini alir; numara dogrudan yazilamaz
+  --     (ikinci musterinin sohbeti: 1. talep)
+  v_s := pg_temp.dene(v_hesap, 'SELECT public.event_link_conversation(' || quote_literal(v_etkinlik) || ', ' || quote_literal(v_sohbet2) || ')');
+  v_s := v_s || '|' || COALESCE((SELECT source_request_no::text FROM public.events WHERE id = v_etkinlik), 'BOS');
+  INSERT INTO sonuc VALUES (23, 'etkinlik talep numarasini baglamada alir, dogrudan yazilamaz', 'TAMAM|1|42501|42501|1',
+    v_s
+    || '|' || pg_temp.dene(v_hesap, 'UPDATE public.events SET source_request_no = 9 WHERE id = ' || quote_literal(v_etkinlik))
+    || '|' || pg_temp.dene(v_hesap, 'INSERT INTO public.events (owner_user_id, organization_id, event_type, title, source_request_no) VALUES ('
+         || quote_literal(v_hesap) || ', ' || quote_literal(v_org) || ', ''corporate'', ''Asama39 dogrudan'', 3)')
+    || '|' || COALESCE((SELECT source_request_no::text FROM public.events WHERE id = v_etkinlik), 'BOS'));
+
+  -- T24 etkinlikten acilan teklif dosyasi talebi yanitlar; yeni talep 2 numarayi alir;
+  --     etkinligi ayni sohbete yeniden baglamak numarasini DEGISTIRMEZ
+  v_t6 := pg_temp.teklif_ac(v_hesap, v_org, 'Asama39 etkinlikli', v_sohbet2, true, v_etkinlik);
+  v_s := COALESCE((SELECT source_request_no::text FROM public.proposals WHERE id = v_t6), 'BOS')
+    || '|' || pg_temp.dene(v_baska, 'SELECT public.sistem_mesaji_ekle(' || quote_literal(v_sohbet2) || ', ''yeni_talep'', NULL, NULL)');
+  v_s := v_s || '|' || (SELECT request_count::text FROM public.conversations WHERE id = v_sohbet2)
+    || '|' || pg_temp.dene(v_hesap, 'SELECT public.event_link_conversation(' || quote_literal(v_etkinlik) || ', ' || quote_literal(v_sohbet2) || ')');
+  INSERT INTO sonuc VALUES (24, 'yeniden baglama etkinligin talep numarasini degistirmez', '1|TAMAM|2|TAMAM|1',
+    v_s || '|' || COALESCE((SELECT source_request_no::text FROM public.events WHERE id = v_etkinlik), 'BOS'));
+
+  -- T25 talep ilerledikten sonra: ESKI etkinlikten acilan teklif etkinligin numarasini (1),
+  --     etkinliksiz teklif sohbetin guncel numarasini (2) alir
+  v_t2 := pg_temp.teklif_ac(v_hesap, v_org, 'Asama39 eski etkinlikten', v_sohbet2, false, v_etkinlik);
+  v_t3 := pg_temp.teklif_ac(v_hesap, v_org, 'Asama39 etkinliksiz', v_sohbet2, false);
+  INSERT INTO sonuc VALUES (25, 'teklif dosyasi talep numarasini etkinliginden alir', '1|2',
+    COALESCE((SELECT source_request_no::text FROM public.proposals WHERE id = v_t2), 'BOS')
+    || '|' || COALESCE((SELECT source_request_no::text FROM public.proposals WHERE id = v_t3), 'BOS'));
 END $$;
 
 -- ---------------------------------------------------------------- sonuc
@@ -406,7 +438,7 @@ SELECT sira, test, beklenen, gercek,
        CASE WHEN gercek = beklenen THEN 'GECTI' ELSE 'KALDI' END AS durum
   FROM sonuc
 UNION ALL
-SELECT 99, 'OZET', '22 GECTI / 22',
+SELECT 99, 'OZET', '25 GECTI / 25',
        (SELECT count(*) FILTER (WHERE gercek = beklenen) || ' GECTI / ' || count(*) FROM sonuc), ''
  ORDER BY 1;
 

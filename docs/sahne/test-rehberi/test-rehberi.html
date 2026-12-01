@@ -104,7 +104,7 @@
     <span class="pill">Sahne · test ortamı</span>
   </div>
   <div class="title">
-    <div class="eyebrow">Test rehberi · Sürüm 4.2 · 1 Aralık 2026</div>
+    <div class="eyebrow">Test rehberi · Sürüm 4.3 · 1 Aralık 2026</div>
     <h1>Kashe'yi baştan sona<br>deneyimle.</h1>
     <p class="lead">Dört rol, dört uçtan uca hikaye, bir de perde arkası: ne yaptığını, ekranda ne görmen gerektiğini ve nereye not edeceğini adım adım anlatan rehber. Teknik bilgi gerekmez; merak ve dikkat yeter.</p>
   </div>
@@ -139,13 +139,14 @@
 
 <!-- ============================ SURUM 3 ============================ -->
 <section class="section">
-  <div class="eyebrow">Sürüm 4.2 · 1 Aralık 2026</div>
+  <div class="eyebrow">Sürüm 4.3 · 1 Aralık 2026</div>
   <h2>Bu sürümde ne değişti</h2>
   <p class="lead">İkinci turunda yazdığın 18 bulgunun 16'sı yapıldı; biri yarım (profilleri değerlendiren yapay zeka), biri sırada. Bu sürümde değişenler ve nerede deneyeceğin:</p>
 
   <table>
     <thead><tr><th style="width:58%">Ne değişti</th><th style="width:22%">Nerede</th><th>Rehberde</th></tr></thead>
     <tbody>
+      <tr><td><b>Yeni · Sohbetteki "İşin durumu" kartı ajans teklifini de gösterir:</b> teklif geldi, revizyon istendi, güncelleniyor, onaylandı, rezervasyon oluştu. Ajans rezervasyonu oluşturunca telefon ve e-posta iki tarafa açılır (iptalde kapanır). Aynı sohbetten gelen sonraki talep "Yeni talep #2" olarak ayrılır.</td><td><code>/mesajlar/…</code></td><td>Hikaye 2 · Perde 6–7</td></tr>
       <tr><td><b>Yeni · Ajans teklifi müşteriye sohbetten gider:</b> talebi "Bu talebi Kashe AI'da planla" ile planladıysan, o etkinlikten açtığın teklifte alıcı kendiliğinden talebin müşterisidir; ad ve e-posta yazmazsın. Gönderince müşteriye bildirim gider ve sohbetine "Teklif" kartı düşer; müşteri karttan açıp onaylar ya da revizyon ister. Onay, revizyon isteği ve yeni sürüm sohbette satır olarak görünür.</td><td><code>/ajans/teklifler/…</code>, <code>/mesajlar/…</code></td><td>Hikaye 2 · Perde 5–6</td></tr>
       <tr><td><b>Yeni · Teklif özeti (PDF):</b> sohbetteki her teklif kartında ve rezervasyon sayfasında "Teklif özeti (PDF)": taraflar, etkinlik, kapsam, tutar, geçerlilik, iptal politikası; altında "sözleşme yerine geçmez" notu. Ajans teklif dosyasında "PDF indir" de çalışıyor (müşterinin gördüğü kalemler; iç maliyet girmez).</td><td><code>/mesajlar/…</code>, <code>/rezervasyon/…</code>, <code>/ajans/teklifler/…</code></td><td>Hikaye 1 · Perde 2–3; Hikaye 2 · Perde 5</td></tr>
       <tr><td><b>Yeni · Sözleşme eki:</b> profesyonel teklif gönderirken kendi sözleşmesini PDF olarak ekleyebilir (en çok 10 MB). Müşteri teklif kartından ve rezervasyon sayfasından açar.</td><td>Teklif formu</td><td>Hikaye 1 · Perde 2</td></tr>
@@ -520,10 +521,10 @@
     <li data-n="22"><span class="role">ajans</span> Mavi Sahne'de <code>/ajans/teklifler</code>: durum <span class="ui">Revizyon istendi</span>. Teklifi aç: "Müşterinin revizyon notu" kutusu. <code>/bildirimler</code>: "<b>Sinan Özdemir teklif için revizyon istedi: …</b>" (Teklif etiketi); bildirime tıklayınca teklif açılır.
       <span class="see-inline">Sol menüden Etkinlikler'e de bak: etkinliğin kartı "Revizyon istendi" der. <span class="ui">Yeni sürüm</span> → "Yeni sürüm açıldı; kalemler kopyalandı." → "Sürüm 2". (Bu arada Sinan'ın açık sekmesini yenilersen rozet "Güncelleniyor" der ve "Kuruluş teklifi güncelliyor…" bandı çıkar.) Fiyatı düşür, <span class="ui">Teklifi gönder →</span>. Sohbete ikinci kart düşer: "Teklif dosyası güncellendi (sürüm 2): …". "Eski sürümler (1)" açılır listesi; "Müşteri bağlantıları" listesinde yeni satır: "<b>Kashe içinden açıldı: Sinan Özdemir</b>" ve son görüntüleme zamanı.</span></li>
     <li data-n="23"><span class="role">müşteri</span> Sinan'da <code>/bildirimler</code>: "<b>Mavi Sahne teklifini güncelledi: …</b>". Sohbetteki yeni karttan <span class="ui">Teklifi aç ↗</span>: "Sürüm 2". <span class="ui">Teklifi onayla</span> → "Ad Soyad (onaylayan)" yaz, "<b>Teklifi okudum, kabul ediyorum.</b>" kutusunu işaretle → <span class="ui">Onaylıyorum</span>.
-      <span class="see-inline">Üstte "Onaylandı · Sinan Özdemir · tarih saat", rozet <span class="ui">Onaylandı</span>, düğmeler kaybolur. Sohbette "Teklif dosyası onaylandı: …" satırı. Sürüm 1'i açtığın eski sekmeyi yenile: "Bu bağlantı artık geçerli değil…" der ve seni sohbetteki karta yollar. Mavi Sahne'de <code>/bildirimler</code>: "<b>Sinan Özdemir teklifi onayladı: …</b>".</span></li>
+      <span class="see-inline">Üstte "Onaylandı · Sinan Özdemir · tarih saat", rozet <span class="ui">Onaylandı</span>, düğmeler kaybolur. Sohbette "Teklif dosyası onaylandı: …" satırı. Sürüm 1'i açtığın eski sekmeyi yenile: "Bu bağlantı artık geçerli değil…" der ve seni sohbetteki karta yollar. Mavi Sahne'de <code>/bildirimler</code>: "<b>Sinan Özdemir teklifi onayladı: …</b>". Sohbetin sağındaki <span class="ui">İşin durumu</span> kartı "Teklif onaylandı" der; iletişim henüz kilitlidir (rezervasyonu ajans oluşturur).</span></li>
   </ol>
 
-  <div class="box shot" id="shot-2-teklif-karti"><div class="label">Ekran görüntüsü · Müşterinin sohbetinde "Teklif" kartı ve altında onay satırı (örnek: Kaan Erol ile Lumen Prodüksiyon; sağdaki "İşin durumu" kartı teklif dosyasını henüz saymıyor, Bölüm 12 madde 21)</div><img src="shots/32-sohbet-teklif-karti.jpg" alt=""></div>
+  <div class="box shot" id="shot-2-teklif-karti"><div class="label">Ekran görüntüsü · Müşterinin sohbetinde "Teklif" kartı ve onay satırı; sağda "İşin durumu": rezervasyon onaylı, iletişim açık (örnek: Kaan Erol ile Lumen Prodüksiyon)</div><img src="shots/32-sohbet-teklif-karti.jpg" alt=""></div>
   <div class="box shot" id="shot-2-portal"><div class="label">Ekran görüntüsü · Teklif belgesi: kalemler ve onay bloğu</div><img src="shots/07-portal.jpg" alt=""></div>
 
   <h3>Perde 7 · Rezervasyon ve ekibin haberi</h3>
@@ -532,7 +533,7 @@
       <span class="see-inline">"Rezervasyon: Onaylı" ve <span class="ui">Rezervasyona git</span>. Sol menüden <span class="ui">Etkinlikler</span>: kart "Yaklaşan" sekmesine geçti, üstünde "Müşteri onayladı"; kartta müşteriye giden teklif ve ekip birer satır. Genel bakış'ta sayılar.</span></li>
     <li data-n="25"><span class="role">pro</span> Sunucu hesabında <code>/bildirimler</code>.
       <span class="see-inline">"<b>"Sinan Bey yılbaşı partisi" için iş kesinleşti (GG.AA.YYYY) — Mavi Sahne</b>". Tıklayınca aynı iş özeti sayfası açılır; durum artık <b>İş kesinleşti</b>, İşlerim'deki kartta da öyle. <code>/takvimim</code>'e bir şey düşmez (ekip üyesi başına rezervasyon yok, tasarım gereği).</span></li>
-    <li data-n="26"><span class="role">müşteri</span> Sinan ile giriş yap. <code>/bildirimler</code>: "<b>Mavi Sahne rezervasyon oluşturdu: … (GG.AA.YYYY)</b>" (Rezervasyon etiketi). <span class="ui">Etkinliklerim</span> → "Yaklaşan" sekmesinde ajans teklifinden açılan rezervasyonun kartı. Teklif Sinan'ın talebinden açıldığı için baştan onun hesabına bağlıydı; rezervasyon da bu yüzden doğrudan listesine düştü. Bir müşteri olarak bunu nasıl buldun?</li>
+    <li data-n="26"><span class="role">müşteri</span> Sinan ile giriş yap. <code>/bildirimler</code>: "<b>Mavi Sahne rezervasyon oluşturdu: … (GG.AA.YYYY)</b>" (Rezervasyon etiketi). <span class="ui">Etkinliklerim</span> → "Yaklaşan" sekmesinde ajans teklifinden açılan rezervasyonun kartı. Teklif Sinan'ın talebinden açıldığı için baştan onun hesabına bağlıydı; rezervasyon da bu yüzden doğrudan listesine düştü. Sohbete dön: sağdaki <span class="ui">İşin durumu</span> kartı "Rezervasyon onaylı" der, altındaki panelde Mavi Sahne'nin telefonu ve e-postası açılmıştır (ajansın ekranında da Sinan'ınki). Bir müşteri olarak bunu nasıl buldun?</li>
   </ol>
 
   <div class="box shot" id="shot-2-merkez"><div class="label">Ekran görüntüsü · Ajansın "Etkinlikler" merkezi: etkinlik kartı (teklif ve ekip satırları) ve "RFP yanıtı" kartı</div><img src="shots/17-ajans-etkinlikler.jpg" alt=""></div>
@@ -845,7 +846,7 @@
     <li>Profil reddinde profesyonele e-posta gitmez; onay ve revizyonda gider.</li>
     <li>İlan başvurusundaki "Kısa listeye al" ile kurumun Kısa liste modülü farklı şeylerdir; adları aynı.</li>
     <li>Sahne verisi: Zeka sayfasındaki son 7 gün sayıları ve dönüşüm yüzdeleri sahte verinin yükleniş tarihinden etkilenir. Bazı eski kayıtlarda yer "İl / İlçe" biçiminde yazar.</li>
-    <li>Ajans teklifi onaylanıp rezervasyon doğsa da sohbetin sağındaki <span class="ui">İşin durumu</span> kartı ve iletişim kilidi bunu henüz saymaz: kart yalnız sohbetten verilen kısa teklife bakar ("Teklif bekleniyor" ya da eski kısa teklifin durumu yazar). Doğru durum teklif kartında, sohbetteki onay satırında ve rezervasyon sayfasındadır. Sıradaki pakette ele alınacak.</li>
+    <li>Ajans teklifinden doğan rezervasyonun sayfasında iletişim kutusu yok; telefon ve e-posta sohbetin sağ panelinde görünür.</li>
   </ol>
   </div>
 </section>
