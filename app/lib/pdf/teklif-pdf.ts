@@ -121,6 +121,8 @@ export type PazaryeriTeklifGirdisi = {
   musteriAdi: string;
   /** Sohbette birden fazla talep varsa talep numarasi; yoksa null. */
   talepNo: number | null;
+  /** 32-C: profesyonelin teklife ekledigi sozlesme dosyasinin adi; yoksa null. */
+  sozlesmeAdi: string | null;
   simdi: Date;
 };
 
@@ -201,6 +203,13 @@ export function pazaryeriTeklifBelgesi(g: PazaryeriTeklifGirdisi): PdfBelgesi {
         g.iptalKosulu?.trim() || 'Teklifte iptal politikası belirtilmedi.',
     },
   ];
+  if (g.sozlesmeAdi?.trim()) {
+    bolumler.push({
+      tur: 'metin',
+      baslik: 'Ek',
+      metin: `Hizmet verenin sözleşme dosyası: ${g.sozlesmeAdi.trim()}\nDosya bu belgenin parçası değildir; Kashe'deki teklif kartından indirilir.`,
+    });
+  }
 
   return {
     dosyaBasligi: `Teklif özeti ${belgeNo}`,

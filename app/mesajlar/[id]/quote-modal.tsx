@@ -1,13 +1,17 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   QUOTE_EXPIRY_OPTIONS,
   CANCELLATION_POLICY_TEMPLATES,
+  TEKLIF_SOZLESME_TURU,
+  TEKLIF_SOZLESME_UST_SINIR,
   type QuoteExpiryKey,
+  type TeklifSozlesmesi,
 } from '../quotes-data';
 import { createQuote } from '../quote-actions';
+import { createClient } from '@/app/lib/supabase-browser';
 import { getQuoteTemplates } from '@/app/lib/message-templates';
 import { istanbulGunu } from '@/app/lib/tarih';
 import { TarihSecici } from '@/app/components/ui/tarih-secici';
@@ -40,7 +44,19 @@ type Props = {
   varsayilan: TeklifVarsayilanlari;
   /** Duzeltme 18-B: 81 il - "Yer" il + ilce + mekan secicisi (bossa serbest metin). */
   iller: Il[];
+  /** Duzeltme 32-C: sozlesme dosyasi kullanicinin kendi depo klasorune yuklenir. */
+  currentUserId: string;
+  /** Teklif gitti ama soylenecek bir eksik var (ornek: sozlesme eklenemedi). */
+  onUyari?: (mesaj: string) => void;
 };
+
+/** "1,4 MB" / "320 KB" */
+function boyutMetni(bayt: number): string {
+  if (bayt >= 1024 * 1024) {
+    return `${(bayt / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+  }
+  return `${Math.max(1, Math.round(bayt / 1024))} KB`;
+}
 
 /** Sohbetteki tarih gecmisse formu doldurmaz (veritabani da reddeder). */
 function gelecekTarih(gun: string | null): string {
@@ -56,6 +72,8 @@ export function QuoteModal({
   onClose,
   varsayilan,
   iller,
+  currentUserId,
+  onUyari,
 }: Props) {
   const quoteTemplates = getQuoteTemplates(categorySlug);
   const router = useRouter();
@@ -75,8 +93,31 @@ export function QuoteModal({
   const [startTime, setStartTime] = useState(varsayilan.startTime?.slice(0, 5) ?? '');
   const [endTime, setEndTime] = useState(varsayilan.endTime?.slice(0, 5) ?? '');
   const [location, setLocation] = useState(varsayilan.location ?? '');
+  // Duzeltme 32-C: istege bagli sozlesme dosyasi (PDF)
+  const [sozlesme, setSozlesme] = useState<File | null>(null);
+  const sozlesmeGirdisi = useRef<HTMLInputElement>(null);
 
   if (!open) return null;
+
+  function sozlesmeSecildi(e: React.ChangeEvent<HTMLInputElement>) {
+    const dosya = e.target.files?.[0] ?? null;
+    // Ayni dosya yeniden secilebilsin diye girdi bosaltilir.
+    e.target.value = '';
+    if (!dosya) return;
+    setError(null);
+    const pdfMi =
+      dosya.type === TEKLIF_SOZLESME_TURU ||
+      (dosya.type === '' && dosya.name.toLowerCase().endsWith('.pdf'));
+    if (!pdfMi) {
+      setError('Sözleşme dosyası PDF olmalı.');
+      return;
+    }
+    if (dosya.size > TEKLIF_SOZLESME_UST_SINIR) {
+      setError("Sözleşme dosyası 10 MB'dan büyük olamaz.");
+      return;
+    }
+    setSozlesme(dosya);
+  }
 
   function resetForm() {
     setAmount('');
@@ -89,6 +130,7 @@ export function QuoteModal({
     setStartTime(varsayilan.startTime?.slice(0, 5) ?? '');
     setEndTime(varsayilan.endTime?.slice(0, 5) ?? '');
     setLocation(varsayilan.location ?? '');
+    setSozlesme(null);
     setError(null);
   }
 
@@ -120,6 +162,28 @@ export function QuoteModal({
       : CANCELLATION_POLICY_TEMPLATES.find((p) => p.key === policyKey)?.text ?? null;
 
     startTransition(async () => {
+      // Duzeltme 32-C: once dosya yuklenir (kullanicinin kendi klasoru), sonra
+      // teklif yazilir; sunucu dosyayi depodaki kayittan yeniden dogrular.
+      const depo = sozlesme
+        ? createClient().storage.from('message-attachments')
+        : null;
+      let yuklenen: TeklifSozlesmesi | null = null;
+      if (sozlesme && depo) {
+        const yol = `${currentUserId}/${conversationId}/${Date.now()}-${Math.random()
+          .toString(36)
+          .substring(2, 8)}.pdf`;
+        const { error: yuklemeHatasi } = await depo.upload(yol, sozlesme, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: TEKLIF_SOZLESME_TURU,
+        });
+        if (yuklemeHatasi) {
+          setError('Sözleşme yüklenemedi: ' + yuklemeHatasi.message);
+          return;
+        }
+        yuklenen = { path: yol, name: sozlesme.name };
+      }
+
       const result = await createQuote({
         conversationId,
         totalAmount: amountNum,
@@ -130,13 +194,18 @@ export function QuoteModal({
         startTime: startTime || null,
         endTime: endTime || null,
         location: location.trim() || null,
+        sozlesme: yuklenen,
       });
 
       if (result.success) {
         resetForm();
         onClose();
+        if (result.uyari) onUyari?.(result.uyari);
         router.refresh();
       } else {
+        // Teklif yazilamadiysa yuklenen dosya kalmasin (sunucu da siler;
+        // burasi sunucunun dosyaya hic ulasmadigi durumlar icin).
+        if (yuklenen && depo) await depo.remove([yuklenen.path]);
         setError(result.error);
       }
     });
@@ -398,6 +467,50 @@ export function QuoteModal({
                 </button>
               </>
             )}
+          </div>
+
+          {/* Sozlesme dosyasi (Duzeltme 32-C, Fahri "Sorular" 2 = C) */}
+          <div>
+            <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-72 block mb-2">
+              Sözleşme dosyası (opsiyonel)
+            </label>
+            <p className="text-xs text-ink-72 mb-2 leading-relaxed">
+              Kendi sözleşmeni PDF olarak ekleyebilirsin (en çok 10 MB). Müşteri
+              teklif kartından indirir.
+            </p>
+            {sozlesme ? (
+              <div className="flex items-center justify-between gap-3 bg-card border border-line rounded-lg px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-sm text-ink truncate">{sozlesme.name}</p>
+                  <p className="text-[11px] text-ink-50 font-mono">
+                    PDF · {boyutMetni(sozlesme.size)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSozlesme(null)}
+                  className="shrink-0 text-xs text-brand-ink hover:underline"
+                >
+                  Kaldır
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => sozlesmeGirdisi.current?.click()}
+                className="kashe-tap px-4 py-2.5 border border-line-strong text-ink rounded-lg font-display font-semibold text-sm hover:border-brand-ink hover:text-brand-ink transition-colors"
+              >
+                PDF seç
+              </button>
+            )}
+            <input
+              ref={sozlesmeGirdisi}
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={sozlesmeSecildi}
+              className="hidden"
+              aria-label="Sözleşme dosyası (PDF)"
+            />
           </div>
 
           {error && (

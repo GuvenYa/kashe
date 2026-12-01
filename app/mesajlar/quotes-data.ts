@@ -78,6 +78,16 @@ export const QUOTE_EXPIRY_OPTIONS = [
 export type QuoteExpiryKey = (typeof QUOTE_EXPIRY_OPTIONS)[number]['key'];
 
 /**
+ * Duzeltme 32-C (Fahri "Sorular" 2 = C): teklife eklenen sozlesme dosyasi
+ * (profesyonelin kendi sozlesmesi). Yalniz PDF, en cok 10 MB (soru 8'e
+ * onerimiz; yanit farkli gelirse burada degisir). Dosya ozel depoda, teklifin
+ * sohbetteki mesaj satirinda tasinir (yeni tablo / kolon yok).
+ */
+export const TEKLIF_SOZLESME_UST_SINIR = 10 * 1024 * 1024;
+export const TEKLIF_SOZLESME_TURU = 'application/pdf';
+export type TeklifSozlesmesi = { path: string; name: string };
+
+/**
  * Standart iptal politikası şablonları
  */
 export const CANCELLATION_POLICY_TEMPLATES = [

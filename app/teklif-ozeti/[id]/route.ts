@@ -182,6 +182,20 @@ export async function GET(
   );
   const saglayiciRolu = konusma.professional?.role ?? null;
 
+  // Duzeltme 32-C: teklife eklenen sozlesme dosyasinin adi (varsa). Dosya
+  // teklifin sohbetteki mesaj satirinda durur.
+  const { data: teklifMesaji } = await supabase
+    .from('messages')
+    .select('attachment_path, attachment_name')
+    .eq('conversation_id', konusma.id)
+    .eq('quote_id', teklif.id)
+    .eq('message_type', 'quote')
+    .maybeSingle();
+  const ek = teklifMesaji as {
+    attachment_path: string | null;
+    attachment_name: string | null;
+  } | null;
+
   const turler = await etkinlikTurleri({ hepsi: true });
   const simdi = new Date();
   // Gunluk is `expired` yazana kadar suresi gecmis teklif "Bekliyor" kalir;
@@ -218,6 +232,9 @@ export async function GET(
           : null,
     musteriAdi,
     talepNo: (konusma.request_count ?? 1) > 1 ? teklif.request_no : null,
+    sozlesmeAdi: ek?.attachment_path
+      ? ek.attachment_name || 'Sözleşme.pdf'
+      : null,
     simdi,
   });
 

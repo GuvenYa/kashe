@@ -143,8 +143,14 @@ export function TeklifBelgesi({
   const para = (v: BelgeSayisi) =>
     paraBirimliMetin(sayi(v), teklif.currency) || '—';
   const gecerlilikMetni = gunMetni(teklif.valid_until);
+  // Bulgu 188: sonuclanmis teklifte (onaylandi / kapatildi) "suresi doldu"
+  // uyarisi yazilmaz; onayli teklifin altinda yaniltiyordu. Tarih yine gorunur.
+  const sonuclandi =
+    teklif.status === 'approved' || teklif.status === 'declined';
   const gecerlilikGecti =
-    !!teklif.valid_until && new Date(teklif.valid_until) < new Date();
+    !sonuclandi &&
+    !!teklif.valid_until &&
+    new Date(teklif.valid_until) < new Date();
 
   return (
     <article className={KART}>

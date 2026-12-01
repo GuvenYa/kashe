@@ -14,6 +14,7 @@ import { getCrewContext } from '@/app/lib/org-context';
 import { musteriMerkeziAcik, MERKEZ_YOLU } from '@/app/lib/musteri-merkezi';
 import { saticiMerkeziAcik, ISLERIM_YOLU } from '@/app/lib/satici-merkezi';
 import { canOwnForBusiness } from '@/app/lib/business-write';
+import { SozlesmeBaglantisi } from '@/app/components/teklif/sozlesme-baglantisi';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -259,6 +260,29 @@ export default async function RezervasyonDetayPage({ params }: Props) {
 
   if (!isCustomer && !isProfessional && !isSellerOrg && !isBuyerOrg) {
     notFound();
+  }
+
+  // Duzeltme 32-C: profesyonelin teklife ekledigi sozlesme dosyasi teklifin
+  // sohbetteki mesaj satirinda durur (RLS: sohbeti gorebilen okur).
+  let sozlesme: { path: string; name: string } | null = null;
+  if (booking.quote_id && booking.conversation_id) {
+    const { data: teklifMesaji } = await supabase
+      .from('messages')
+      .select('attachment_path, attachment_name')
+      .eq('conversation_id', booking.conversation_id)
+      .eq('quote_id', booking.quote_id)
+      .eq('message_type', 'quote')
+      .maybeSingle();
+    const m = teklifMesaji as {
+      attachment_path: string | null;
+      attachment_name: string | null;
+    } | null;
+    if (m?.attachment_path) {
+      sozlesme = {
+        path: m.attachment_path,
+        name: m.attachment_name || 'Sözleşme.pdf',
+      };
+    }
   }
 
   const viewer = isCustomer ? 'customer' : 'professional';
@@ -778,16 +802,27 @@ export default async function RezervasyonDetayPage({ params }: Props) {
               onaylandı.
             </p>
             {/* Duzeltme 32-A: pazaryeri teklifinin ozeti (PDF). Ajans teklif
-                dosyasindan acilan rezervasyonda `quote_id` bos; cizilmez. */}
+                dosyasindan acilan rezervasyonda `quote_id` bos; cizilmez.
+                Duzeltme 32-C: yaninda profesyonelin sozlesme dosyasi (varsa). */}
             {booking.quote_id && (
-              <a
-                href={`/teklif-ozeti/${booking.quote_id}`}
-                download
-                className="kashe-tap inline-flex items-center gap-1.5 mt-3 text-sm font-display font-semibold text-brand-ink hover:underline"
-              >
-                Teklif özeti (PDF)
-                <span aria-hidden="true">↓</span>
-              </a>
+              <div className="mt-3 flex items-center gap-x-5 gap-y-2 flex-wrap">
+                <a
+                  href={`/teklif-ozeti/${booking.quote_id}`}
+                  download
+                  className="kashe-tap inline-flex items-center gap-1.5 text-sm font-display font-semibold text-brand-ink hover:underline"
+                >
+                  Teklif özeti (PDF)
+                  <span aria-hidden="true">↓</span>
+                </a>
+                {sozlesme && booking.conversation_id && (
+                  <SozlesmeBaglantisi
+                    conversationId={booking.conversation_id}
+                    path={sozlesme.path}
+                    name={sozlesme.name}
+                    className="kashe-tap inline-flex items-center gap-1.5 text-sm font-display font-semibold text-brand-ink hover:underline disabled:opacity-50"
+                  />
+                )}
+              </div>
             )}
           </div>
 

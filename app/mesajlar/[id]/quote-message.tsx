@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   type Quote,
+  type TeklifSozlesmesi,
   formatQuoteAmount,
   formatExpiresIn,
   canAcceptQuote,
@@ -16,6 +17,7 @@ import {
   teklifSaatiMetni,
 } from '../quotes-data';
 import { acceptQuote, declineQuote, withdrawQuote } from '../quote-actions';
+import { SozlesmeBaglantisi } from '@/app/components/teklif/sozlesme-baglantisi';
 
 type QuoteCardProps = {
   quote: Quote;
@@ -31,6 +33,10 @@ type QuoteCardProps = {
    * yazilir (tek talepli sohbette gereksiz gurultu olmasin).
    */
   talepNoGoster?: boolean;
+  /** Duzeltme 32-C: sozlesme baglantisi icin (imzali adres sohbet uzerinden uretilir). */
+  conversationId?: string;
+  /** Profesyonelin teklife ekledigi sozlesme dosyasi (yoksa null). */
+  sozlesme?: TeklifSozlesmesi | null;
 };
 
 export function QuoteCard({
@@ -39,6 +45,8 @@ export function QuoteCard({
   canAct = true,
   bookingId = null,
   talepNoGoster = false,
+  conversationId,
+  sozlesme = null,
 }: QuoteCardProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -249,7 +257,7 @@ export function QuoteCard({
         {/* Teklif ozeti PDF'i (Duzeltme 32-A): sunucuda uretilir
             (`app/teklif-ozeti/[id]/route.ts`); karti goren iki taraf da indirir.
             Duz `a`: dosya indirir, sayfa gecisi degildir. */}
-        <div className="px-5 pb-4">
+        <div className="px-5 pb-4 flex items-center gap-x-5 gap-y-2 flex-wrap">
           <a
             href={`/teklif-ozeti/${quote.id}`}
             download
@@ -258,6 +266,14 @@ export function QuoteCard({
             Teklif özeti (PDF)
             <span aria-hidden="true">↓</span>
           </a>
+          {/* Duzeltme 32-C: profesyonelin kendi sozlesme dosyasi (varsa). */}
+          {sozlesme && conversationId && (
+            <SozlesmeBaglantisi
+              conversationId={conversationId}
+              path={sozlesme.path}
+              name={sozlesme.name}
+            />
+          )}
         </div>
 
         {error && (

@@ -929,6 +929,16 @@ export function KonusmaDetay({
                     canAct={!isTeam || canWrite}
                     bookingId={bookingIdByQuoteId[quote.id] ?? null}
                     talepNoGoster={talepSayisi > 1}
+                    conversationId={conversationId}
+                    // Duzeltme 32-C: sozlesme eki teklifin mesaj satirinda tasinir.
+                    sozlesme={
+                      msg.attachment_path
+                        ? {
+                            path: msg.attachment_path,
+                            name: msg.attachment_name || 'Sözleşme.pdf',
+                          }
+                        : null
+                    }
                   />
                 </div>
               );
@@ -1269,6 +1279,8 @@ export function KonusmaDetay({
           onClose={() => setQuoteModalOpen(false)}
           varsayilan={teklifVarsayilanlari}
           iller={iller}
+          currentUserId={currentUserId}
+          onUyari={(mesaj) => setError(mesaj)}
         />
       )}
 

@@ -6,8 +6,11 @@ import { canWriteForBusiness } from '@/app/lib/business-write';
 import { istanbulGunu } from '@/app/lib/tarih';
 import {
   QUOTE_EXPIRY_OPTIONS,
+  TEKLIF_SOZLESME_TURU,
+  TEKLIF_SOZLESME_UST_SINIR,
   formatQuoteAmount,
   type QuoteExpiryKey,
+  type TeklifSozlesmesi,
 } from './quotes-data';
 import {
   sendNotificationEmail,
@@ -35,9 +38,100 @@ type CreateQuoteInput = {
   startTime?: string | null;
   endTime?: string | null;
   location?: string | null;
+  /**
+   * Duzeltme 32-C: istege bagli sozlesme dosyasi. Istemci dosyayi kendi
+   * klasorune yukler ve yolu verir; yol, tur ve boyut burada dogrulanir.
+   */
+  sozlesme?: TeklifSozlesmesi | null;
 };
 
-type ActionResult = { success: true } | { success: false; error: string };
+/** `uyari`: islem basarili ama kullaniciya soylenecek bir eksik var. */
+type ActionResult =
+  | { success: true; uyari?: string }
+  | { success: false; error: string };
+
+type SunucuIstemcisi = Awaited<ReturnType<typeof createClient>>;
+
+const SOZLESME_KOVASI = 'message-attachments';
+/** `<kullanici>/<sohbet>/<dosya>.pdf` — istemcinin urettigi bicim. */
+const SOZLESME_YOLU =
+  /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}\.pdf$/;
+
+/** Dosyanin ilk baytlari PDF imzasi mi ("%PDF-")? Tur beyanina guvenilmez. */
+async function pdfImzasiVar(adres: string): Promise<boolean> {
+  try {
+    const yanit = await fetch(adres, {
+      headers: { Range: 'bytes=0-7' },
+      cache: 'no-store',
+    });
+    if (!yanit.ok || !yanit.body) return false;
+    const okuyucu = yanit.body.getReader();
+    const { value } = await okuyucu.read();
+    await okuyucu.cancel().catch(() => {});
+    if (!value || value.length < 5) return false;
+    return String.fromCharCode(...value.slice(0, 5)) === '%PDF-';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sozlesme dosyasini DEPODAKI kayittan dogrular: yol kullanicinin bu sohbet
+ * klasorunde, tur PDF, boyut sinirin altinda ve icerik gercekten PDF. Uygun
+ * degilse dosya silinir (yol guvenilir degilse silinmez).
+ */
+async function sozlesmeyiDogrula(
+  supabase: SunucuIstemcisi,
+  kullaniciId: string,
+  sohbetId: string,
+  girdi: TeklifSozlesmesi
+): Promise<{ sozlesme: TeklifSozlesmesi } | { hata: string }> {
+  const yol = (girdi.path ?? '').trim();
+  const klasor = `${kullaniciId}/${sohbetId}`;
+  if (!SOZLESME_YOLU.test(yol) || !yol.startsWith(`${klasor}/`)) {
+    return { hata: 'Sözleşme dosyası geçersiz.' };
+  }
+  const depo = supabase.storage.from(SOZLESME_KOVASI);
+  const sil = async () => {
+    await depo.remove([yol]);
+  };
+
+  const dosyaAdi = yol.slice(klasor.length + 1);
+  const { data: liste, error } = await depo.list(klasor, {
+    limit: 5,
+    search: dosyaAdi,
+  });
+  const kayit = (liste ?? []).find((d) => d.name === dosyaAdi);
+  if (error || !kayit) {
+    return { hata: 'Sözleşme dosyası bulunamadı, tekrar yükle.' };
+  }
+  const ustVeri = (kayit.metadata ?? {}) as { size?: number; mimetype?: string };
+  if (ustVeri.mimetype !== TEKLIF_SOZLESME_TURU) {
+    await sil();
+    return { hata: 'Sözleşme dosyası PDF olmalı.' };
+  }
+  if (
+    typeof ustVeri.size !== 'number' ||
+    ustVeri.size <= 0 ||
+    ustVeri.size > TEKLIF_SOZLESME_UST_SINIR
+  ) {
+    await sil();
+    return { hata: "Sözleşme dosyası 10 MB'dan büyük olamaz." };
+  }
+  const { data: imzali } = await depo.createSignedUrl(yol, 60);
+  if (!imzali?.signedUrl || !(await pdfImzasiVar(imzali.signedUrl))) {
+    await sil();
+    return { hata: 'Sözleşme dosyası geçerli bir PDF değil.' };
+  }
+
+  const ad =
+    (girdi.name ?? '')
+      .replace(/[\\/]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120) || 'Sozlesme.pdf';
+  return { sozlesme: { path: yol, name: ad } };
+}
 
 /**
  * Profesyonel yeni teklif gönderir + messages tablosuna 'quote' tipinde
@@ -142,6 +236,19 @@ export async function createQuote(
     };
   }
 
+  // Duzeltme 32-C: sozlesme eki (istege bagli); teklif yazilmadan ONCE dogrulanir.
+  let sozlesme: TeklifSozlesmesi | null = null;
+  if (input.sozlesme) {
+    const dogrulama = await sozlesmeyiDogrula(
+      supabase,
+      user.id,
+      input.conversationId,
+      input.sozlesme
+    );
+    if ('hata' in dogrulama) return { success: false, error: dogrulama.hata };
+    sozlesme = dogrulama.sozlesme;
+  }
+
   const quoteSenderId = conv.professional_id;
 
   const expiresAt = new Date(
@@ -168,19 +275,46 @@ export async function createQuote(
 
   if (quoteError || !quote) {
     console.log('QUOTE INSERT ERROR FULL:', JSON.stringify(quoteError, null, 2));
+    if (sozlesme) {
+      await supabase.storage.from(SOZLESME_KOVASI).remove([sozlesme.path]);
+    }
     return {
       success: false,
       error: 'Teklif oluşturulamadı: ' + (quoteError?.message ?? 'bilinmeyen'),
     };
   }
 
-  const { error: msgError } = await supabase.from('messages').insert({
+  // Teklifin sohbetteki satiri. Sozlesme eki BU satirda tasinir (32-C): depo
+  // kurali "ekin yolunu tasiyan mesaji gorebilen okur" oldugu icin teklifi
+  // goren herkes dosyayi acabilir; ayri tablo ya da kural gerekmez.
+  const teklifMesaji: Record<string, unknown> = {
     conversation_id: input.conversationId,
     sender_id: user.id,
     body: 'Teklif gönderildi',
     message_type: 'quote',
     quote_id: quote.id,
-  });
+  };
+  const ekliMesaj: Record<string, unknown> = sozlesme
+    ? {
+        ...teklifMesaji,
+        attachment_path: sozlesme.path,
+        attachment_type: 'pdf',
+        attachment_name: sozlesme.name,
+      }
+    : teklifMesaji;
+  let uyari: string | undefined;
+  let { error: msgError } = await supabase.from('messages').insert(ekliMesaj);
+
+  if (msgError && sozlesme) {
+    // Ekli satir yazilamadiysa teklif sohbette gorunmez kalmasin: eksiz denenir.
+    console.error('Quote message insert failed (sozlesme ile):', msgError);
+    ({ error: msgError } = await supabase.from('messages').insert(teklifMesaji));
+    await supabase.storage.from(SOZLESME_KOVASI).remove([sozlesme.path]);
+    if (!msgError) {
+      uyari =
+        'Teklif gönderildi ama sözleşme dosyası eklenemedi. Dosyayı sohbetten ayrıca gönderebilirsin.';
+    }
+  }
 
   if (msgError) {
     console.error('Quote message insert failed:', msgError);
@@ -201,7 +335,7 @@ export async function createQuote(
   }
 
   revalidatePath(`/mesajlar/${input.conversationId}`);
-  return { success: true };
+  return uyari ? { success: true, uyari } : { success: true };
 }
 
 /**

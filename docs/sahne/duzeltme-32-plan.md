@@ -2,12 +2,13 @@
 
 Hazirlayan: Guven + Claude, 1 Aralik 2026. Kaynak: `docs/sahne/tur-4-plan.md` (Tur 4, altinci paket).
 
-Iki dal:
+Uc dal (1 Ara, inceleme sonrasi guncellendi: sozlesme eki goc GEREKTIRMIYOR, ayri dala alindi):
 
 | Dal | Icerik | Goc | Durum |
 |---|---|---|---|
-| `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | ONIZLEME TURU TAMAM (1 Ara); uretim adimlari Guven'de |
-| `duzeltme-32-ek` | 32-C sozlesme eki, 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim) | VAR | PLANLANDI (32-D'nin elle alici secimi Fahri soru 11'i bekler) |
+| `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | URETIMDE (1 Ara; main = sahne = 4f7f066) |
+| `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | YAZILDI (1 Ara); dal Guven'de, davranis onizlemede denenecek |
+| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim) | VAR | PLANLANDI (elle alici secimi Fahri soru 11'i bekler) |
 
 Fahri'ye sorular (tablo, "Sorular" sekmesi): soru 8 (belge alt notu, iptal metni, dosya siniri) ve soru 11 (alici:
 birden cok kisi mi, degistirme mi) YANITSIZ. Guven'in karari (1 Ara): beklemeden onerimizle ilerle. Alt not tek
@@ -49,6 +50,64 @@ YAPILDI:
 - `teklif-baslik.tsx`: devre disi "PDF indir" dugmesi gercek baglanti oldu (surum yoksa cizilmez).
 - KAPSAM DISI: musteri portalinda (`/portal/teklif/<jeton>`) PDF yok. Portalin her acilisi goruntuleme sayiyor ve
   baglantinin goruntuleme hakki sinirli olabiliyor; PDF icin ayri bir okuma yolu gerekir. Istenirse ayri is.
+
+## 32-C Sozlesme eki (bulgu 179; Sorular 2 = C)
+
+Inceleme (1 Ara): yeni tablo, kolon ya da depo kurali GEREKMEDI; mevcut mesaj eki yolu yetti.
+- Dosya `message-attachments` kovasina, yukleyenin kendi klasorune gider (mevcut yazma kurali).
+- Teklifin sohbetteki MESAJ SATIRI (`message_type = 'quote'`) eki tasir: `attachment_path / type / name` kolonlari
+  zaten var; `fn_guv05_mesaj_turu` teklif mesajinda eki yasaklamiyor; Guvenlik 03 tetikleyicisi yolun gonderenin
+  klasorunde olmasini zaten sart kosuyor.
+- Okuma: depo kurali "bu yolu tasiyan mesaji gorebilen okur" (taraf, atanan uye, kurum uyesi); `getAttachmentUrl`
+  aynen kullanildi.
+
+YAPILDI (1 Ara; dal `duzeltme-32-sozlesme`, goc yok):
+- `quote-modal.tsx`: "Sozlesme dosyasi (opsiyonel)" alani; istemcide tur (PDF) ve boyut (10 MB) kontrolu; gonderimde
+  once dosya yuklenir (`<kullanici>/<sohbet>/<zaman>-<rastgele>.pdf`), sonra teklif yazilir; teklif yazilamazsa dosya
+  silinir.
+- `quote-actions.ts` `createQuote`: `sozlesme { path, name }` girdisi. Sunucu istemciye GUVENMEZ: yol kalibi ve
+  klasoru, depodaki kayittan tur ve boyut, ayrica dosyanin ilk baytlarindan PDF imzasi ("%PDF-") dogrulanir; uygun
+  degilse dosya silinir, teklif yazilmaz. Teklif mesaji ekle birlikte yazilir; ekli satir yazilamazsa teklif eksiz
+  yazilir, dosya silinir ve kullaniciya uyari doner (teklif sohbette gorunmez kalmasin).
+- `app/components/teklif/sozlesme-baglantisi.tsx` (YENI): "Sozlesme (PDF)" dugmesi; her tiklamada imzali adres.
+  Teklif kartinda (PDF ozeti baglantisinin yaninda) ve rezervasyon sayfasinda ("Anlasilan tutar" kutusu).
+- Teklif ozeti PDF'i: ek varsa sonda "Ek" bolumu (dosya adi + "bu belgenin parcasi degildir").
+- Sinirlar tek yerde: `TEKLIF_SOZLESME_UST_SINIR` (10 MB), `TEKLIF_SOZLESME_TURU` (`quotes-data.ts`). Fahri soru 8'e
+  onerimiz; yanit farkli gelirse orada degisir.
+- Bilinen sinir: geri cekilen / suresi dolan teklifin dosyasi depoda kalir (mesaj ekleriyle ayni).
+
+Bulgu 188 (ayni dalda): `teklif-belgesi.tsx` onayli / kapatilmis teklifte "suresi doldu" uyarisi yazmaz (tarih
+yine gorunur). Portal ve editordeki "Musteri gorunumu" ayni bileseni kullanir.
+
+Dogrulama (dal oncesi): `tsc` ve `eslint` temiz; PDF'teki "Ek" bolumu ayri ortamda uretilip bakildi. Davranis
+(yukleme, sunucu dogrulamasi, indirme) ONIZLEMEDE denenecek.
+
+Onizleme turu (yapilacak):
+- Ilker Sezer -> Kaan Erol: PDF ekli teklif; kartta "Sozlesme (PDF)"; Kaan hesabiyla dosya aciliyor; teklif ozeti
+  PDF'inde "Ek" bolumu.
+- Eksiz teklif: eskisi gibi (baglanti yok).
+- PDF olmayan icerik (.pdf adli): sunucu reddeder, teklif yazilmaz. 10 MB ustu: istemci reddeder.
+- Onayli teklifte rezervasyon sayfasinda baglanti.
+- Bulgu 188: Lumen, onayli teklifte "Musteri gorunumu".
+
+## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - INCELEME NOTLARI, tasarim suruyor
+
+Bugun: gelen talep (sohbet) -> "Planla" (`talepPlanYolu`, sihirbaza yalniz METIN gider) -> etkinlik
+(`create_event_from_spec`) -> ekip -> teklif (`proposal_create`; uygulama `p_buyer_user_id`yi hep NULL veriyor) ->
+alici adi / e-postasi elle -> `proposal_send` portal baglantisi uretir (e-posta ya da kopyala). Sohbet ile etkinlik /
+teklif arasinda bag YOK; Fahri'nin "talepten geldiyse alici otomatik olsun, dogrudan mesaj gitsin" dedigi bosluk bu.
+
+Elde olanlar: `proposals.buyer_user_id` (alici taslak disi teklifi okur; `booking_from_proposal` rezervasyonu o
+hesaba baglar), portal sayfasi (jetonla goruntule / onayla / revizyon iste), `sistem_mesaji_ekle`.
+
+Dusunulen zincir (goc gerekir):
+1. "Planla" adresi sohbet kimligini de tasir; sihirbaz etkinligi kurarken kaynagi kaydeder (etkinlikte kaynak sohbet).
+2. O etkinlikten acilan teklifte alici otomatik: sohbetin musterisi (`buyer_user_id` + ad). Dogrulama veritabaninda:
+   sohbetin saglayicisi teklifi veren kurulus olmali (rastgele bir kullanici alici yapilamasin).
+3. Gonderimde teklif, sohbete bir mesaj olarak duser (musteri bildirimini ve e-postasini mevcut mesaj yolu atar);
+   musteri portal sayfasinda gorur / onaylar. Acik soru: mesajda portal jetonu duz metin durur (bugun yalniz ozeti
+   saklaniyor); alternatif, alicinin oturumuyla acilan uygulama ici teklif sayfasi (daha buyuk is).
+4. Elle alici (rehberden secme / degistirme / birden cok kisi): Fahri soru 11.
 
 ## PDF altyapisi
 
@@ -139,5 +198,13 @@ Tur sonrasi ucuncu commit (kucuk; yerelde testle dogrulandi, onizlemede yeniden 
 - `metin.ts` ve `teklif-pdf.ts`: duzenli ifadelerdeki gorunmez / birlesen karakterler kacis dizisine cevrildi
   (dosyalara duz karakter olarak girmisti; davranis ayni, kaynak okunur oldu).
 
-Uretim sonrasi bakilacak: Sahne adresinde (dal `sahne`) bir teklif ozeti ve bir ajans PDF'i; kashe.net'te yalniz
-girissiz yonlenme (uretimde giris yapilmaz).
+## Uretim (1 Ara; main = sahne = 4f7f066)
+
+- Sahne adresi (dal `sahne`), ucuncu commit dahil: iki teklif ozetinde belge no artik farkli (`KT-00000258`,
+  `KT-00000225`; dosya adlari da); onayli ajans teklifinin PDF'inde "suresi doldu" notu yok, revizyon istenen teklifte
+  duruyor; dosya adlari sozcuk sinirinda kesiliyor.
+- kashe.net (girissiz; uretimde giris yapilmadi): iki PDF adresi `/giris?redirect=...`a yonleniyor, bozuk kimlik 404.
+  Uretimde PDF'in kendisi indirilmedi; ayni commit Sahne adresinde calisiyor.
+- Fahri tablosu: K20 (teklif ozeti PDF'i yapildi; sozlesme eki sirada) ve K46 (PDF indir yapildi; alici sirada)
+  yazildi. Satirlar sari kaldi (soru 8, 11 acik). Tabloda yeni yanit yok.
+- Bekleyen: test rehberi (Bolum 12 ve ilgili perdeler) 32-ek dali bitince guncellenecek.
