@@ -184,18 +184,28 @@ export function QuoteModal({
         yuklenen = { path: yol, name: sozlesme.name };
       }
 
-      const result = await createQuote({
-        conversationId,
-        totalAmount: amountNum,
-        servicesDescription: description.trim(),
-        cancellationPolicy: policyText || null,
-        expiryKey,
-        eventDate: eventDate || null,
-        startTime: startTime || null,
-        endTime: endTime || null,
-        location: location.trim() || null,
-        sozlesme: yuklenen,
-      });
+      // Sunucu eylemi hata firlatirsa (ag kesintisi, zaman asimi) form asili
+      // kalmasin ve yuklenen dosya temizlensin.
+      let result: Awaited<ReturnType<typeof createQuote>>;
+      try {
+        result = await createQuote({
+          conversationId,
+          totalAmount: amountNum,
+          servicesDescription: description.trim(),
+          cancellationPolicy: policyText || null,
+          expiryKey,
+          eventDate: eventDate || null,
+          startTime: startTime || null,
+          endTime: endTime || null,
+          location: location.trim() || null,
+          sozlesme: yuklenen,
+        });
+      } catch {
+        result = {
+          success: false,
+          error: 'Teklif gönderilemedi, tekrar dene.',
+        };
+      }
 
       if (result.success) {
         resetForm();

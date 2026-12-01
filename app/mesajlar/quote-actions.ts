@@ -57,19 +57,26 @@ const SOZLESME_KOVASI = 'message-attachments';
 const SOZLESME_YOLU =
   /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}\.pdf$/;
 
-/** Dosyanin ilk baytlari PDF imzasi mi ("%PDF-")? Tur beyanina guvenilmez. */
+/**
+ * Dosyanin ilk baytlari PDF imzasi mi ("%PDF-")? Tur beyanina guvenilmez.
+ *
+ * Govde `arrayBuffer` ile okunur (aralik istegi: 8 bayt). Akis okuyucusuyla
+ * okuyup `cancel()` BEKLEMEK sunucu eyleminde hic donmuyordu: Next.js yaniti
+ * kopyaliyor ve kopyanin iptali, digeri de iptal edilene kadar cozulmuyor;
+ * teklif gonderimi "Gonderiliyor..."da asili kaliyordu (onizlemede goruldu,
+ * ayri ortamda yeniden uretildi). `signal` sure siniri koyar.
+ */
 async function pdfImzasiVar(adres: string): Promise<boolean> {
   try {
     const yanit = await fetch(adres, {
       headers: { Range: 'bytes=0-7' },
       cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
     });
-    if (!yanit.ok || !yanit.body) return false;
-    const okuyucu = yanit.body.getReader();
-    const { value } = await okuyucu.read();
-    await okuyucu.cancel().catch(() => {});
-    if (!value || value.length < 5) return false;
-    return String.fromCharCode(...value.slice(0, 5)) === '%PDF-';
+    if (!yanit.ok) return false;
+    const baytlar = new Uint8Array(await yanit.arrayBuffer());
+    if (baytlar.length < 5) return false;
+    return String.fromCharCode(...baytlar.slice(0, 5)) === '%PDF-';
   } catch {
     return false;
   }

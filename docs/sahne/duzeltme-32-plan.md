@@ -82,6 +82,15 @@ yine gorunur). Portal ve editordeki "Musteri gorunumu" ayni bileseni kullanir.
 Dogrulama (dal oncesi): `tsc` ve `eslint` temiz; PDF'teki "Ek" bolumu ayri ortamda uretilip bakildi. Davranis
 (yukleme, sunucu dogrulamasi, indirme) ONIZLEMEDE denenecek.
 
+ONIZLEMEDE BULUNAN HATA (1 Ara, ilk commit f6cfac4): sozlesme ekli teklif gonderimi "Gonderiliyor..."da asili kaldi
+(dosya yuklendi, sunucu eylemi hic donmedi). Neden: PDF imzasi okunurken yanit govdesi akis okuyucusuyla okunup
+`cancel()` BEKLENIYORDU; Next.js sunucu eyleminde `fetch` yanitini kopyaliyor ve bir kopyanin iptali digeri de iptal
+edilene kadar cozulmuyor. Ayri ortamda (standalone derleme + tarayicidan cagrilan gercek sunucu eylemi) birebir
+uretildi: eski kod asili kaliyor, `arrayBuffer()` + `AbortSignal.timeout` ile 206 / 8 bayt, birkac ms. Duzeltme
+ikinci commit'te; form ayrica sunucu eylemi hata firlatirsa asili kalmiyor (hata gosterir, dosyayi temizler).
+Not: asili kalan denemenin 25 baytlik deneme dosyasi Ilker Sezer'in depo klasorunde sahipsiz kaldi (Sahne).
+DERS: sunucu eyleminde `fetch` yanitinin akisini elle iptal etme; kisa govdeyi `arrayBuffer()` ile oku.
+
 Onizleme turu (yapilacak):
 - Ilker Sezer -> Kaan Erol: PDF ekli teklif; kartta "Sozlesme (PDF)"; Kaan hesabiyla dosya aciliyor; teklif ozeti
   PDF'inde "Ek" bolumu.
