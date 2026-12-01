@@ -93,6 +93,7 @@ export function TeklifEditoru({
   etkinlikOzeti,
   kurulusAdi,
   kisiBagi,
+  talepSohbeti,
   pazarKiyaslari,
 }: {
   teklif: TeklifSatiri;
@@ -130,6 +131,12 @@ export function TeklifEditoru({
   kurulusAdi: string | null;
   /** FAZ 8b: alici satirindaki CRM kisi bagi (RFP yanitinda null). */
   kisiBagi: KisiBagi;
+  /**
+   * Duzeltme 32-D: gelen talepten acilan teklifin sohbeti (yoksa null). Dolu
+   * ise teklif musteriye sohbetten iletilir; portal baglantisi yine uretilir
+   * (Kashe disinda paylasmak icin).
+   */
+  talepSohbeti: { id: string; erisim: boolean } | null;
   /**
    * FAZ 9b: rol basina yayinli pazar kiyasi (rol kimligi -> kiyas).
    * Yetki yoksa ya da yayinli hucre yoksa BOS nesne gelir ve ipucu cizilmez.
@@ -221,7 +228,20 @@ export function TeklifEditoru({
 
   const dondurulmus = !!gecerliSurum?.sent_at;
   const duzenlenebilir = canManage && !!gecerliSurum && !dondurulmus;
-  const aktifBaglanti = baglantilar.find((b) => !b.revoked_at) ?? null;
+  // Duzeltme 32-D: alicinin "Teklifi ac" ile kendi urettigi baglantilar ayri
+  // tutulur: ajans onlari iptal etmez (alici yenisini uretir), listede tek
+  // ozet satiri olur. Sayilar baglanti satirlarindan (uydurma yok).
+  const disBaglantilar = baglantilar.filter((b) => !b.buyer_user_id);
+  const icBaglantilar = baglantilar.filter((b) => !!b.buyer_user_id);
+  const icGoruntuleme = icBaglantilar.reduce((n, b) => n + b.view_count, 0);
+  const icSonGoruntuleme = icBaglantilar.reduce<string | null>(
+    (son, b) =>
+      b.last_viewed_at && (!son || b.last_viewed_at > son)
+        ? b.last_viewed_at
+        : son,
+    null
+  );
+  const aktifBaglanti = disBaglantilar.find((b) => !b.revoked_at) ?? null;
 
   function mesajlariTemizle() {
     setHata(null);
@@ -422,9 +442,11 @@ export function TeklifEditoru({
       setBilgi(
         res.data!.link === null
           ? 'Teklif alıcıya iletildi.'
-          : res.data!.mailSent
-            ? 'Teklif gönderildi; e-posta müşteriye ulaştı.'
-            : 'Teklif gönderildi.'
+          : talepSohbeti
+            ? 'Teklif gönderildi; müşteri sohbette görecek.'
+            : res.data!.mailSent
+              ? 'Teklif gönderildi; e-posta müşteriye ulaştı.'
+              : 'Teklif gönderildi.'
       );
     });
   }
@@ -511,6 +533,7 @@ export function TeklifEditoru({
         musteriGorunumu={musteriGorunumu}
         setMusteriGorunumu={setMusteriGorunumu}
         isPending={isPending}
+        talepSohbeti={talepSohbeti}
       />
 
       {/* Rezervasyon onayi — kritik islem, tek tikla gecilmez */}
@@ -835,7 +858,9 @@ export function TeklifEditoru({
                 <li>
                   {rfpBaglami
                     ? `Alıcı: ${rfpBaglami.buyerName ?? 'alıcı kuruluş'} (Kashe içinde görür)`
-                    : `Alıcı e-posta: ${teklif.client_email || 'yok — bağlantıyı elle iletmen gerekir'}`}
+                    : talepSohbeti
+                      ? `Alıcı: ${teklif.client_name ?? 'talebin müşterisi'} (Kashe içinde, sohbetten açar)`
+                      : `Alıcı e-posta: ${teklif.client_email || 'yok — bağlantıyı elle iletmen gerekir'}`}
                 </li>
               </ul>
               {/* Gecerlilik TEK YERDEN: tarih doluysa gun girdisi gosterilmez
@@ -916,6 +941,12 @@ export function TeklifEditoru({
                   {kopyalandi ? 'Kopyalandı' : 'Kopyala'}
                 </button>
               </div>
+              {talepSohbeti && (
+                <p className="text-xs text-ink-72">
+                  Müşteri teklifi sohbetten açar; bu bağlantı yalnızca teklifi
+                  Kashe dışında biriyle paylaşmak istersen gerekir.
+                </p>
+              )}
               <p className="text-xs text-ink-72">
                 Bu bağlantı bir daha gösterilmez. Yeniden göndermek için yeni
                 sürüm aç.
@@ -933,7 +964,24 @@ export function TeklifEditoru({
             Müşteri bağlantıları
           </p>
           <ul className="space-y-2">
-            {baglantilar.map((b) => (
+            {/* Duzeltme 32-D: alicinin Kashe icinden actigi (tek ozet satiri) */}
+            {icBaglantilar.length > 0 && (
+              <li className="border border-line rounded-lg p-3">
+                <p className="text-sm text-ink">
+                  Kashe içinden açıldı
+                  {teklif.client_name ? `: ${teklif.client_name}` : ''} ·{' '}
+                  {icGoruntuleme} görüntüleme
+                </p>
+                <p className="text-xs text-ink-72 mt-0.5">
+                  {icSonGoruntuleme
+                    ? `Son görüntüleme: ${zamanMetni(icSonGoruntuleme)} · `
+                    : ''}
+                  Müşteri sohbetteki teklif kartından açar; ayrı bağlantı
+                  gerekmez.
+                </p>
+              </li>
+            )}
+            {disBaglantilar.map((b) => (
               <li key={b.id} className="border border-line rounded-lg p-3">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="min-w-0">

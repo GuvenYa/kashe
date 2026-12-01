@@ -128,6 +128,15 @@ export default async function PortalTeklifPage({
           <p className="text-sm text-ink-72">Bu teklif kapatıldı.</p>
         </div>
       )}
+      {/* Bulgu 190: yeni surum hazirlanirken eski baglanti acik kalir. */}
+      {teklif.status === 'draft' && (
+        <div className="mb-4 px-4 py-3 bg-paper-2 border border-line rounded-lg">
+          <p className="text-sm text-ink-72">
+            Kuruluş teklifi güncelliyor. Aşağıda son gönderilen sürümü
+            görüyorsun; yeni sürüm ayrıca iletilecek.
+          </p>
+        </div>
+      )}
 
       {/* BELGE KARTI — ortak bilesen (app/components/teklif/teklif-belgesi.tsx).
           Ayni sunum teklif editorundeki "Musteri gorunumu" anahtarinda da

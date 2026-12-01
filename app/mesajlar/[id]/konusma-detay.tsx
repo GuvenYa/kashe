@@ -17,7 +17,12 @@ import { getBudgetRangeLabel } from '../data';
 import type { Quote } from '../quotes-data';
 import { QuoteModal, type TeklifVarsayilanlari } from './quote-modal';
 import type { Il } from '@/app/components/ui/il-secici';
-import { QuoteCard, SystemMessage } from './quote-message';
+import {
+  QuoteCard,
+  SystemMessage,
+  TeklifDosyasiKarti,
+} from './quote-message';
+import { TEKLIF_DURUM_ETIKETLERI } from '@/app/ajans/teklifler/teklif-data';
 import { createClient } from '@/app/lib/supabase-browser';
 import { MediaLightbox } from '@/app/components/media-lightbox';
 import type { Message } from '@/app/lib/types';
@@ -99,6 +104,14 @@ type Props = {
    * (talebi alan ajans + `events.manage`); `null` ise satir cizilmez.
    */
   planlaYolu?: string | null;
+  /**
+   * Duzeltme 32-D: bu talepten kurulan etkinlik ve teklif dosyasi (yalniz
+   * talebi alan ajans hesabinda; yoksa `null` ve satir cizilmez).
+   */
+  talepIsi?: {
+    etkinlik: { id: string; baslik: string | null } | null;
+    teklif: { id: string; durum: string } | null;
+  } | null;
 };
 
 type BekleyenDosya = {
@@ -212,6 +225,7 @@ export function KonusmaDetay({
   iller = [],
   durumOzeti = null,
   planlaYolu = null,
+  talepIsi = null,
 }: Props) {
   // FAZ 10b: etkinlik turu etiketi `event_types` tablosundan (saglayici).
   const turEtiketi = useEtkinlikTuruEtiketi();
@@ -863,6 +877,48 @@ export function KonusmaDetay({
         </div>
       )}
 
+      {/* BU TALEPTEN KURULAN IS (Duzeltme 32-D). Ajans ayni talep icin
+          ikinci etkinlik kurmasin ve teklif dosyasina buradan donebilsin. */}
+      {talepIsi && (talepIsi.etkinlik || talepIsi.teklif) && (
+        <div className="border-b border-line px-4 md:px-5 py-2 flex items-center justify-between gap-x-4 gap-y-1 flex-wrap">
+          <p className="text-[12px] text-ink-72 min-w-0 break-words">
+            {talepIsi.etkinlik ? (
+              <>
+                Bu talep için etkinlik kuruldu
+                {talepIsi.etkinlik.baslik ? (
+                  <>
+                    : <span className="text-ink">{talepIsi.etkinlik.baslik}</span>
+                  </>
+                ) : null}
+              </>
+            ) : (
+              'Bu talep için teklif dosyası açıldı'
+            )}
+          </p>
+          <div className="flex items-center gap-4 shrink-0">
+            {talepIsi.etkinlik && (
+              <Link
+                href={`/etkinliklerim/${talepIsi.etkinlik.id}`}
+                className="kashe-tap font-display font-semibold text-[12px] text-brand-ink hover:underline"
+              >
+                Etkinliğe git →
+              </Link>
+            )}
+            {talepIsi.teklif && (
+              <Link
+                href={`/ajans/teklifler/${talepIsi.teklif.id}`}
+                className="kashe-tap font-display font-semibold text-[12px] text-brand-ink hover:underline"
+              >
+                Teklif dosyası (
+                {TEKLIF_DURUM_ETIKETLERI[talepIsi.teklif.durum] ??
+                  talepIsi.teklif.durum}
+                ) →
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* KASHE AI'DA PLANLA (Duzeltme 30-A; Fahri satir 37). Talebin
           ayrintilari sihirbaza tasinir, ajans yeniden yazmaz. Talep
           ozetinin hemen altinda; dar ekranda yalniz dugme. */}
@@ -939,6 +995,32 @@ export function KonusmaDetay({
                           }
                         : null
                     }
+                  />
+                </div>
+              );
+            }
+
+            // Duzeltme 32-D: ajansin gonderdigi teklif dosyasi (sistem satiri,
+            // `proposal_id` dolu) kart olarak cizilir. Musteri tarafinda
+            // baglanti `/teklif-ac`; salt goruntuleyen kurum uyesinde ve atanan
+            // profesyonelde dugme yok (baglanti uretemez / editoru goremez).
+            if (msg.message_type === 'system' && msg.proposal_id) {
+              const musteriTarafi = viewerRole === 'customer';
+              const teklifAdresi = musteriTarafi
+                ? !isTeam || canWrite
+                  ? `/teklif-ac/${msg.proposal_id}`
+                  : null
+                : isOwnerAgency
+                  ? `/ajans/teklifler/${msg.proposal_id}`
+                  : null;
+              return (
+                <div key={msg.id}>
+                  {dayLabelEl}
+                  <TeklifDosyasiKarti
+                    body={msg.body}
+                    createdAt={msg.created_at}
+                    href={teklifAdresi}
+                    musteri={musteriTarafi}
                   />
                 </div>
               );

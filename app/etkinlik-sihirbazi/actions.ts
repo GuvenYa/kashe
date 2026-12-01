@@ -38,6 +38,12 @@ export type ConfirmEventInput = {
   roles: WizardRoleInput[];
   /** FAZ 7b/P1-ek: etkinligin atfedildigi kurulus (bos/undefined = kisisel). */
   organizationId?: string;
+  /**
+   * Duzeltme 32-D: sihirbaza gelen talebin sohbetinden gelindiyse o sohbet.
+   * Etkinlik kurulus adina acilirsa talebe baglanir (`event_link_conversation`;
+   * yetki ve "sohbet bu kurulusa gelmis mi" kontrolu veritabaninda).
+   */
+  sourceConversationId?: string;
 };
 
 export type ConfirmEventResult =
@@ -54,6 +60,9 @@ type TabanSurum = {
 };
 
 const MEKAN_DEGERLERI = ['confirmed', 'searching', 'not_needed'] as const;
+
+const UUID_KALIBI =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** YYYY-MM-DD bicimi + gercek takvim gunu (P1'deki ile ayni kural). */
 function gecerliGun(v: string): boolean {
@@ -464,5 +473,22 @@ export async function confirmEventFromWizard(
     };
   }
 
-  return { success: true, eventId: data as string, versionId };
+  const eventId = data as string;
+
+  // Duzeltme 32-D: gelen talepten kurulan etkinlik o talebe baglanir; bu
+  // etkinlikten acilan teklif dosyasinin alicisi talebin musterisi olur.
+  // Baglama basarisiz olursa etkinlik yine kurulmustur: akis kesilmez, teklifte
+  // alici elle girilir. Hata loglanir.
+  const sohbetId = input.sourceConversationId?.trim() || null;
+  if (orgId && sohbetId && UUID_KALIBI.test(sohbetId)) {
+    const { error: bagHatasi } = await supabase.rpc('event_link_conversation', {
+      p_event_id: eventId,
+      p_conversation_id: sohbetId,
+    });
+    if (bagHatasi) {
+      console.error('[eventspec] talep bagi', bagHatasi.code, bagHatasi.message);
+    }
+  }
+
+  return { success: true, eventId, versionId };
 }

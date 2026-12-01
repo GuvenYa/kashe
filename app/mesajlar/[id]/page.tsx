@@ -576,7 +576,7 @@ export default async function KonusmaPage({
             .slice(0, 8)
             .map((a) => `${a.etiket}: ${a.deger}`),
           talepNotu ? `Müşterinin notu: ${talepNotu}` : null,
-        ]);
+        ], conv.id);
       }
 
       teamMembers = ((membersData ?? []) as unknown as {
@@ -590,6 +590,44 @@ export default async function KonusmaPage({
             !!u && u.role === 'professional'
         )
         .map((u) => ({ id: u.id, full_name: u.full_name }));
+    }
+  }
+
+  /**
+   * BU TALEPTEN KURULAN IS (Duzeltme 32-D; Fahri satir 46). Talep sihirbazda
+   * planlaninca etkinlik bu sohbete baglanir; etkinlikten acilan teklif
+   * dosyasinin alicisi da bu sohbetin musterisi olur. Ajans hesabi buradan
+   * etkinlige ve teklif dosyasina doner. RLS kurulusun yetkisine gore suzer
+   * (yetki yoksa bos doner, satir cizilmez).
+   */
+  let talepIsi: {
+    etkinlik: { id: string; baslik: string | null } | null;
+    teklif: { id: string; durum: string } | null;
+  } | null = null;
+  if (isOwnerAgency) {
+    const [{ data: etkinlikSatiri }, { data: teklifSatiri }] = await Promise.all([
+      supabase
+        .from('events')
+        .select('id, title')
+        .eq('source_conversation_id', conv.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('proposals')
+        .select('id, status')
+        .eq('source_conversation_id', conv.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    const e = etkinlikSatiri as { id: string; title: string | null } | null;
+    const t = teklifSatiri as { id: string; status: string } | null;
+    if (e || t) {
+      talepIsi = {
+        etkinlik: e ? { id: e.id, baslik: e.title } : null,
+        teklif: t ? { id: t.id, durum: t.status } : null,
+      };
     }
   }
 
@@ -648,6 +686,7 @@ export default async function KonusmaPage({
                 talepSayisi={conv.request_count ?? 1}
                 iller={iller}
                 planlaYolu={planlaYolu}
+                talepIsi={talepIsi}
                 durumOzeti={{
                   baslik: durum.baslik,
                   tamam: durum.tamam,

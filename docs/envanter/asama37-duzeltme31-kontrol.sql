@@ -1,13 +1,15 @@
 -- =============================================================================
 -- ASAMA 37 - Duzeltme 31 kontrolu (YAPI, salt okuma) - dal ve uretim
 --
--- Migration 20261201120000_duzeltme_31_ekip_isleri_ve_donusum.sql sonrasi:
+-- Migration 20261201120000_duzeltme_31_ekip_isleri_ve_donusum.sql ve
+-- 20261202110000_duzeltme_31b_tekrar_engeli_yetkiden_sonra.sql sonrasi:
 --   K1  my_crew_jobs: SECURITY DEFINER + STABLE + search_path; oturumu soruyor;
 --       girissize kapali, uyelere acik
 --   K2  fn_duz31_kisa_ad: istemciye (anon / authenticated) kapali
---   K3  tekrar engeli tetikleyicisi: crew_members BEFORE INSERT
---   K4  tetikleyici sirasi: tekrar engeli, provider_id'yi tureten
---       trg_faz6_member_before_insert'ten SONRA calisir (ad sirasi)
+--   K3  tekrar engeli tetikleyicisi: crew_members AFTER INSERT (Duzeltme 31-B:
+--       yetki kontrolunden SONRA calisir; BEFORE iken yetkisiz cagirana
+--       "bu kisi ekipte var" bilgisi siziyordu, bulgu 189)
+--   K4  eski BEFORE INSERT tetikleyicisi kalmadi (0 beklenir)
 --   K5  tekrar engeli fonksiyonu: SECURITY DEFINER + search_path; istemciye kapali
 --   K6  ekip bildirimleri is ozeti sayfasina gidiyor (iki fonksiyon; govdede
 --       '/islerim/ekip/' var, '/profil' yok)
@@ -34,20 +36,17 @@ WITH k AS (
              AND NOT has_function_privilege('anon', oid, 'EXECUTE')
              AND NOT has_function_privilege('authenticated', oid, 'EXECUTE')), 1
   UNION ALL
-  SELECT 'K3 tekrar engeli tetikleyicisi',
+  SELECT 'K3 tekrar engeli tetikleyicisi (AFTER INSERT)',
          (SELECT count(*) FROM pg_trigger t
            WHERE t.tgrelid = 'public.crew_members'::regclass
-             AND t.tgname = 'trg_faz6_member_z_tekrar_engeli' AND NOT t.tgisinternal
+             AND t.tgname = 'trg_duz31_uye_tekrar_engeli' AND NOT t.tgisinternal
              AND t.tgenabled = 'O'
-             AND pg_get_triggerdef(t.oid) LIKE '%BEFORE INSERT ON public.crew_members FOR EACH ROW%'), 1
+             AND pg_get_triggerdef(t.oid) LIKE '%AFTER INSERT ON public.crew_members FOR EACH ROW%'), 1
   UNION ALL
-  SELECT 'K4 tetikleyici sirasi (turetmeden sonra)',
-         (SELECT count(*) FROM pg_trigger a
-            JOIN pg_trigger b ON b.tgrelid = a.tgrelid
-           WHERE a.tgrelid = 'public.crew_members'::regclass
-             AND a.tgname = 'trg_faz6_member_before_insert'
-             AND b.tgname = 'trg_faz6_member_z_tekrar_engeli'
-             AND a.tgname < b.tgname), 1
+  SELECT 'K4 eski BEFORE tetikleyicisi kalmadi',
+         (SELECT count(*) FROM pg_trigger t
+           WHERE t.tgrelid = 'public.crew_members'::regclass
+             AND t.tgname = 'trg_faz6_member_z_tekrar_engeli' AND NOT t.tgisinternal), 0
   UNION ALL
   SELECT 'K5 tekrar engeli fonksiyonu',
          (SELECT count(*) FROM pg_proc

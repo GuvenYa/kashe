@@ -38,6 +38,13 @@ export type TeklifSatiri = {
   rfp_id: string | null;
   /** FAZ 8b: teklifin bagli oldugu CRM kisisi (yoksa null). */
   buyer_contact_id: string | null;
+  /**
+   * Duzeltme 32-D: teklifin iletilecegi sohbet (gelen talepten acilan teklif);
+   * yoksa null. Yalniz `proposal_link_conversation` yazar.
+   */
+  source_conversation_id: string | null;
+  /** Alici Kashe hesabi (talebin musterisi ya da portal onayinda eslesen hesap). */
+  buyer_user_id: string | null;
   seller_organization_id: string;
   created_at: string;
   updated_at: string;
@@ -86,6 +93,11 @@ export type PortalBaglantisi = {
   last_viewed_at: string | null;
   revoked_at: string | null;
   created_at: string;
+  /**
+   * Duzeltme 32-D: baglantiyi kendi oturumuyla ureten alici ("Teklifi ac").
+   * Ajansin gonderimde urettigi baglantilarda null.
+   */
+  buyer_user_id: string | null;
 };
 
 /** `internal_proposal_items_list` satiri (gizli; yalniz RPC). */

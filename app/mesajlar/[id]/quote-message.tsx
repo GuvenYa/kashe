@@ -404,6 +404,81 @@ export function QuoteCard({
 }
 
 /**
+ * TEKLIF DOSYASI KARTI (Duzeltme 32-D; Fahri satir 46).
+ *
+ * Ajansin gonderdigi teklif dosyasi sohbete bir sistem satiri olarak duser
+ * (`messages.proposal_id` dolu; yalniz veritabani yazar). O satir pill yerine
+ * bu kartla cizilir. Metin veritabanindan geldigi gibi yazilir (ayristirilmaz).
+ *
+ * `href` cagirandan gelir: musteri tarafinda `/teklif-ac/<id>` (alici kendi
+ * oturumuyla portal baglantisi uretir), ajansin kendi hesabinda teklif editoru.
+ * `null` ise (salt goruntuleyen kurum uyesi, atanan profesyonel) dugme cizilmez.
+ *
+ * MUSTERI BAGLANTISI DUZ `a`: `Link` on yukleme yapar, on yukleme de her
+ * seferinde yeni baglanti uretirdi. Yeni sekmede acilir: portal ayri yuzey,
+ * sohbet acik kalir.
+ */
+export function TeklifDosyasiKarti({
+  body,
+  createdAt,
+  href,
+  musteri,
+}: {
+  body: string;
+  createdAt: string;
+  href: string | null;
+  /** Musteri tarafi mi (yeni sekme + aciklama satiri). */
+  musteri: boolean;
+}) {
+  const time = new Date(createdAt).toLocaleTimeString('tr-TR', {
+    timeZone: KASHE_SAAT_DILIMI,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const dugme =
+    'kashe-tap mt-3 inline-flex items-center gap-1.5 px-4 py-2 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:bg-brand-ink-deep transition-colors';
+
+  return (
+    <div className="my-4 mx-auto max-w-[480px]">
+      <div className="bg-card border border-line rounded-2xl overflow-hidden shadow-[0_4px_18px_-8px_rgba(26,18,14,0.15)]">
+        <div className="bg-brand-ink-08 border-b border-brand-ink/15 px-5 py-3 flex items-center justify-between gap-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-ink font-semibold">
+            Teklif
+          </p>
+          <span className="text-[10px] text-ink-50 font-mono">{time}</span>
+        </div>
+        <div className="px-5 py-4">
+          <p className="text-sm text-ink leading-relaxed break-words">{body}</p>
+          {href &&
+            (musteri ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={dugme}
+              >
+                Teklifi aç
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <Link href={href} className={dugme}>
+                Teklif dosyasını aç
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          {href && musteri && (
+            <p className="mt-2 text-xs text-ink-72 leading-relaxed">
+              Kalemleri ve toplamı görür; onaylayabilir ya da revizyon
+              isteyebilirsin.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Sistem mesajları — zarif pill, ortalı
  */
 type SystemMessageProps = {

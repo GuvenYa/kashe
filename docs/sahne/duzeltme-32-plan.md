@@ -7,8 +7,8 @@ Uc dal (1 Ara, inceleme sonrasi guncellendi: sozlesme eki goc GEREKTIRMIYOR, ayr
 | Dal | Icerik | Goc | Durum |
 |---|---|---|---|
 | `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | URETIMDE (1 Ara; main = sahne = 4f7f066) |
-| `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | ONIZLEME TURU TAMAM (1 Ara); uretim adimlari Guven'de |
-| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim) | VAR | PLANLANDI (elle alici secimi Fahri soru 11'i bekler) |
+| `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | URETIMDE (1 Ara; main = sahne = af1c8ae). Sahne adresinde: onayli teklif kartinda ve rezervasyon sayfasinda "Sozlesme (PDF)" var, dosya aciliyor. Uretimde giris yapilmadi. Fahri tablosunda K20 yazildi (satir sari; soru 8 acik) |
+| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim), bulgu 190; Duzeltme 31-B (bulgu 189) | VAR (iki dosya) | YAZILDI (1 Ara): yerelde gocler ve testler tamam, depoda `tsc` + `eslint` temiz; EKRANDA GORULMEDI (Sahne gocu + onizleme bekliyor). Elle alici secimi Fahri soru 11'i bekler |
 
 Fahri'ye sorular (tablo, "Sorular" sekmesi): soru 8 (belge alt notu, iptal metni, dosya siniri) ve soru 11 (alici:
 birden cok kisi mi, degistirme mi) YANITSIZ. Guven'in karari (1 Ara): beklemeden onerimizle ilerle. Alt not tek
@@ -115,24 +115,112 @@ Sahne'de kalan test verisi: Ilker Sezer - Kaan Erol sohbetinde onayli teklif (8.
 rezervasyonu (20 Aralik 2026); Lumen - Kaan sohbetinde geri cekilmis 6.400 TL teklif; asili kalan denemenin 25
 baytlik sahipsiz dosyasi.
 
-## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - INCELEME NOTLARI, tasarim suruyor
+## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - YAZILDI (1 Ara), dal `duzeltme-32-alici`
 
-Bugun: gelen talep (sohbet) -> "Planla" (`talepPlanYolu`, sihirbaza yalniz METIN gider) -> etkinlik
-(`create_event_from_spec`) -> ekip -> teklif (`proposal_create`; uygulama `p_buyer_user_id`yi hep NULL veriyor) ->
+Eskiden: gelen talep (sohbet) -> "Planla" (`talepPlanYolu`, sihirbaza yalniz METIN giderdi) -> etkinlik
+(`create_event_from_spec`) -> ekip -> teklif (`proposal_create`; uygulama `p_buyer_user_id`yi hep NULL veriyordu) ->
 alici adi / e-postasi elle -> `proposal_send` portal baglantisi uretir (e-posta ya da kopyala). Sohbet ile etkinlik /
-teklif arasinda bag YOK; Fahri'nin "talepten geldiyse alici otomatik olsun, dogrudan mesaj gitsin" dedigi bosluk bu.
+teklif arasinda bag YOKTU; Fahri'nin "talepten geldiyse alici otomatik olsun, dogrudan mesaj gitsin" dedigi bosluk bu.
 
-Elde olanlar: `proposals.buyer_user_id` (alici taslak disi teklifi okur; `booking_from_proposal` rezervasyonu o
-hesaba baglar), portal sayfasi (jetonla goruntule / onayla / revizyon iste), `sistem_mesaji_ekle`.
+KARAR: zincir kurulur; musteri teklifi MEVCUT portal sayfasinda gorur, ama jeton hicbir yerde duz metin saklanmaz
+(sohbet mesajina konmaz). Musteri sohbetteki karta basinca kendi oturumuyla kisa omurlu yeni bir baglanti uretilir
+ve portala yonlenir. Boylece portalin goruntuleme / onay / revizyon akisi aynen kullanilir (iki ayri ekran yok).
 
-Dusunulen zincir (goc gerekir):
-1. "Planla" adresi sohbet kimligini de tasir; sihirbaz etkinligi kurarken kaynagi kaydeder (etkinlikte kaynak sohbet).
-2. O etkinlikten acilan teklifte alici otomatik: sohbetin musterisi (`buyer_user_id` + ad). Dogrulama veritabaninda:
-   sohbetin saglayicisi teklifi veren kurulus olmali (rastgele bir kullanici alici yapilamasin).
-3. Gonderimde teklif, sohbete bir mesaj olarak duser (musteri bildirimini ve e-postasini mevcut mesaj yolu atar);
-   musteri portal sayfasinda gorur / onaylar. Acik soru: mesajda portal jetonu duz metin durur (bugun yalniz ozeti
-   saklaniyor); alternatif, alicinin oturumuyla acilan uygulama ici teklif sayfasi (daha buyuk is).
-4. Elle alici (rehberden secme / degistirme / birden cok kisi): Fahri soru 11.
+Goc `20261202120000_duzeltme_32d_teklif_alicisi.sql` (idempotan; mevcut satirlara dokunmaz):
+- Kolonlar: `events.source_conversation_id`, `proposals.source_conversation_id`, `messages.proposal_id`,
+  `portal_access_links.buyer_user_id` (hepsi bos gecilebilir, FK, silinince NULL).
+- `event_link_conversation(etkinlik, sohbet)`: `events.manage`; sohbetin saglayicisi o kurulusun pazaryeri profili
+  olmali. Bagli etkinlik baska talebe gecmez.
+- `proposal_link_conversation(teklif, sohbet)`: `proposals.manage`; teklif henuz gonderilmemis ve RFP yaniti degil;
+  sohbetin saglayicisi satici kurulus. `source_conversation_id`, `buyer_user_id` (sohbetin musterisi) ve
+  `client_name` (kurumda ticari unvan, kiside ad soyad) yazar. Sohbet NULL verilirse bag kaldirilir (taslakta).
+- Surum gonderilince (tetikleyici, `proposal_versions.sent_at`): kaynak sohbeti olan teklifte sohbete sistem satiri
+  ("Teklif dosyasi gonderildi: <baslik>" / "... guncellendi (surum N): <baslik>", `proposal_id` ile; gonderen
+  kurulusun profili) ve musteriye `proposal` turunde bildirim (sohbete goturur). `proposal_send`e DOKUNULMADI.
+- Durum satirlari (tetikleyici, `proposals.status`): onay ve revizyon istegi (gonderen musteri), kapatma ve sure
+  dolumu (gonderen kurulus) sohbete DUZ sistem satiri olarak duser (`proposal_id` yok: kart degil).
+- `proposal_buyer_link(teklif)`: cagiran teklifin alicisi (ya da alici kurumun yoneticisi) olmali; teklif
+  gonderilmis ve kapatilmamis olmali. 1 gun omurlu baglanti acar, jeton BIR KEZ doner. Cagiranin eski uygulama ici
+  baglantilari silinir ve goruntuleme sayaclari yeni satira tasinir (liste sismez); son 5 dakikada uretilen
+  silinmez (cift tiklamada ilk sekme gecersiz kalmasin).
+- Korumalar: `events.source_conversation_id` dogrudan yazilamaz (tabloda genel INSERT / UPDATE yetkisi var;
+  tetikleyici yalniz yetkili fonksiyona izin verir); kullanici `proposal_id` dolu mesaj ekleyemez (yalniz INSERT'te
+  bakilir: okundu isareti engellenmez); `proposals` yeni kolonu zaten kolon yetkisi disinda.
+
+Uygulama:
+- `app/lib/talep-plan.ts`: "Planla" adresi sohbet kimligini tasir (`sohbet` parametresi); sihirbaz
+  (`sihirbaz-client.tsx`, `actions.ts`) etkinligi kurulus adina kurunca `event_link_conversation` cagirir.
+  Basarisizlik etkinligi bozmaz (loglanir).
+- `teklif-actions.ts` `createProposal`: etkinligin kaynak sohbeti varsa `proposal_link_conversation` cagrilir: alici
+  otomatik. `sendProposal`: bagli teklifte "e-posta yok, elle ilet" uyarisi verilmez.
+- Teklif editoru (`[id]/page.tsx`, `teklif-baslik.tsx`, `teklif-editoru.tsx`): bagli teklifte "Alici gelen
+  talepten: teklif musteriye Kashe icinde, sohbet uzerinden iletilir" satiri (+ sohbeti gorebilen hesapta "Sohbete
+  git"), elle ad / e-posta alanlari gizli; gonderim ekraninda alici "Kashe icinde, sohbetten acar". Portal
+  baglantisi yine uretilir (Kashe disinda paylasmak icin; notu var). Baglanti listesinde alicinin Kashe icinden
+  actiklari TEK ozet satiri (goruntuleme sayisi, son goruntuleme); iptal dugmesi yok (alici yenisini uretir).
+  Alici `/ajans/teklifler/<id>` adresine gelirse `/teklif-ac/<id>`e yonlenir.
+- Sohbet (`konusma-detay.tsx`, `quote-message.tsx`): `proposal_id` tasiyan sistem satiri "Teklif" karti. Musteri
+  tarafinda "Teklifi ac" -> `/teklif-ac/<id>` (yeni sekme); ajansin kendi hesabinda "Teklif dosyasini ac" (editor).
+  Salt goruntuleyen kurum uyesinde ve atanan profesyonelde dugme yok. Ajans hesabinda sohbetin ustunde "Bu talep icin
+  etkinlik kuruldu: <baslik> / Etkinlige git / Teklif dosyasi (<durum>)" satiri (`mesajlar/[id]/page.tsx`).
+- `app/teklif-ac/[id]/route.ts` (YENI): oturum + askiya alma kontrolu, `proposal_buyer_link`, 303 ile
+  `/portal/teklif/<jeton>`. Jeton loglanmaz. Route handler: sayfa icindeki `redirect()` kok `loading.tsx` altinda
+  meta refresh uretirdi. Baglanti duz `a` ile verilir (`Link` on yuklemesi her seferinde baglanti uretirdi).
+- `app/teklif-ac/page.tsx` (YENI): baglanti uretilemezse durum sayfasi (bulunamadi / henuz gonderilmedi /
+  kapatildi / hata).
+- Bulgu 190 (ayni dalda): portalda yeni surum hazirlanirken rozet "Taslak" yaziyordu -> "Guncelleniyor" + aciklama
+  bandi (`portal-data.ts`, `portal/teklif/[token]/page.tsx`).
+- KAPSAM DISI: elle alici (rehberden secme / degistirme / birden cok kisi) Fahri soru 11'i bekler;
+  `proposal_link_conversation` bu is icin de hazir. Etkinlik sayfasinda "bu etkinlik su talepten kuruldu" satiri
+  yok (sohbetten ve teklif editorunden gidilir). Musterinin "Islerim" listesinde teklif dosyasi satiri yok
+  (bildirim + sohbet karti).
+
+### Ayni dalda: Duzeltme 31-B (bulgu 189)
+
+`20261202110000_duzeltme_31b_tekrar_engeli_yetkiden_sonra.sql`: Duzeltme 31'in "ayni kisi ayni rolde ikinci kez
+eklenemez" kontrolu BEFORE INSERT tetikleyicisiydi; satir guvenliginden ONCE calistigi icin ekibe ekleme yetkisi
+olmayan biri ekipteki kisiyi eklemeyi denediginde 42501 yerine 23505 aliyordu (yetkisize "bu kisi bu ekipte"
+bilgisi; asama4 T20 ve ona bagli testler kaliyordu). Kontrol AFTER INSERT'e tasindi: yetkisiz cagiran RLS'te durur,
+yetkili cagiranin ikinci eklemesi yine 23505 ile geri alinir. `asama37` K3 / K4 guncellendi.
+DUZELTME: `duzeltme-31-plan.md`deki "asama4 34 / 34" notu YANLISTI (44 testin 10'u kalmisti; 1 Ara'da fark
+edilmedi). 32-D gerilemesi sirasinda goruldu (1 Ara).
+
+### Dogrulama (yerel, 1 Ara)
+
+Yerel PG16 harness (`kashe_h31`; 112 migration + Duzeltme 31 + bu iki goc; Sahne 00-04, 08):
+- Iki goc ikiser kez uygulandi (idempotan).
+- `asama38` K1 - K10 ESIT. `asama38b` 31 / 31. Mutasyon denemesi: dort yeni tetikleyici kapatilinca 9 test kaliyor
+  (testler bos gecmiyor), acilinca 31 / 31.
+- `asama37` K1 - K7 ESIT, `asama37b` 23 / 23 (T23 yeni: yetkisiz ekleme 42501 alir).
+- Gerileme: asama4 44 / 44 (31-B'den once 34 GECTI + 10 HATA), asama30b 10 / 10, asama31b 33 / 33, asama32b 9 / 9,
+  asama34b 14 / 14, asama35b 13 / 13, asama36b 14 / 14.
+- Depoda `tsc --noEmit` ve `eslint` (16 dosya) temiz.
+- EKRANDA HENUZ GORULMEDI: uygulama degisiklikleri Sahne gocunden sonra onizlemede denenecek (asagida).
+
+### Dal ve uretim sirasi (`duzeltme-32-alici`)
+
+1. Dal -> Sahne veritabanina goc (`npx supabase@3 db push --remote`; iki dosya) -> SQL Editor'da `asama37`,
+   `asama38` (ESIT), `asama38b` (31 / 31), `asama37b` (23 / 23) (b testleri YALNIZ dal). asama4 (44 test, buyuk
+   dosya) yerelde 44 / 44; dalda kosulursa Guven kosar.
+2. Onizleme turu (asagida) -> uretim gocu -> `asama37`, `asama38` (salt okuma) -> main / sahne.
+
+### Onizleme turu (yapilacak)
+
+- Lumen (ajans): Kaan Erol sohbeti -> "Bu talebi Kashe AI'da planla" adresinde `sohbet` var -> sihirbaz ->
+  etkinlik kurulur -> sohbette "Bu talep icin etkinlik kuruldu" satiri.
+- Etkinlik -> Ekip -> "Teklif olustur": editorde "Alici: Kaan Erol", "Alici gelen talepten ..." satiri, elle alanlar
+  yok. Kalem + fiyat -> "Teklifi gonder": onay ekraninda "Kashe icinde, sohbetten acar"; kirmizi "elle ilet" uyarisi
+  yok; baglanti kutusunda not.
+- Kaan Erol (musteri): bildirim "Lumen ... sana bir teklif gonderdi" -> sohbet -> "Teklif" karti -> "Teklifi ac"
+  yeni sekmede portal. Revizyon iste -> sohbette "revizyon istendi" satiri; Lumen yeni surum gonderir -> ikinci kart
+  ("guncellendi (surum 2)"); arada portal rozeti "Guncelleniyor". Onayla -> sohbette "onaylandi" satiri.
+- Lumen: editorde "Kashe icinden acildi: Kaan Erol, N goruntuleme"; "Rezervasyon olustur" -> rezervasyon Kaan'in
+  listesinde.
+- Olumsuz: baska musteriyle `/teklif-ac/<id>` -> "Teklif bulunamadi"; girissiz -> giris -> donuste portal; Kaan
+  `/ajans/teklifler/<id>` -> portala yonlenir; kapatilan teklifte "Bu teklif kapatildi".
+- Bagsiz teklif ("Yeni teklif" ile acilan): elle alanlar duruyor, davranis eskisi gibi.
+- GORULEMEYEBILIR: alici kurumun yonetici uyesiyle acma (Sahne'de uygun sohbet yoksa yalniz `asama38b` T30);
+  e-posta bildirimi (dis adrese gonderim denenmez).
 
 ## PDF altyapisi
 

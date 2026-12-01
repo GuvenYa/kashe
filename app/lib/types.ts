@@ -292,6 +292,12 @@ export type Message = {
   attachment_type: string | null;
   attachment_name: string | null;
   quote_id: string | null;
+  /**
+   * Duzeltme 32-D: ajansin gonderdigi teklif dosyasinin sohbet satiri (sistem
+   * mesaji). Yalniz veritabani yazar; dolu ise satir "Teklif dosyasi" karti
+   * olarak cizilir.
+   */
+  proposal_id?: string | null;
 };
 
 // Konuşma listesi için: karşı tarafın bilgileriyle birlikte

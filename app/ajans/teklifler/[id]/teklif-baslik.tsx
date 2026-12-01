@@ -114,6 +114,7 @@ export function TeklifBaslik({
   setMusteriGorunumu,
   isPending,
   kisiBagi,
+  talepSohbeti,
 }: {
   teklif: TeklifSatiri;
   gecerliSurum: SurumSatiri | null;
@@ -140,6 +141,12 @@ export function TeklifBaslik({
   isPending: boolean;
   /** FAZ 8b: CRM kisi bagi; null ise satir cizilmez. */
   kisiBagi: KisiBagi;
+  /**
+   * Duzeltme 32-D: gelen talepten acilan teklifin sohbeti. Dolu ise alici
+   * talebin musterisidir (elle yazilmaz) ve teklif sohbetten iletilir.
+   * `erisim`: bu hesap sohbeti gorebiliyor mu ("Sohbete git" icin).
+   */
+  talepSohbeti: { id: string; erisim: boolean } | null;
 }) {
   // Alt satir: alici · etkinlik · son tarih — yalniz dolu parcalar.
   const aliciMetni = rfpBaglami
@@ -211,9 +218,30 @@ export function TeklifBaslik({
             )}
           </p>
 
+          {/* Duzeltme 32-D: gelen talepten acilan teklif. Alici talebin
+              musterisi; teklif gonderilince sohbete duser, musteri oradan acar. */}
+          {talepSohbeti && (
+            <p className="mt-2 text-sm text-ink-72">
+              Alıcı gelen talepten: teklif müşteriye Kashe içinde, sohbet
+              üzerinden iletilir.
+              {talepSohbeti.erisim && (
+                <>
+                  {' '}
+                  <Link
+                    href={`/mesajlar/${talepSohbeti.id}`}
+                    className="kashe-tap text-brand-ink hover:underline"
+                  >
+                    Sohbete git →
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
+
           {/* Musteri alanlari yalniz DOGRUDAN teklifte duzenlenir: RFP yanitinda
-              alici bir kurulustur, adi talepten gelir (FAZ 7b). */}
-          {canManage && !rfpBaglami && (
+              alici bir kurulustur, adi talepten gelir (FAZ 7b); talepten acilan
+              teklifte alici sohbetin musterisidir (Duzeltme 32-D). */}
+          {canManage && !rfpBaglami && !talepSohbeti && (
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-xl">
               <input
                 type="text"

@@ -12,6 +12,10 @@
  * turu, sehri, tarihi, kisi sayisini ve rolleri metinden cikarir; kullanici
  * hicbirini elle yazmaz ve cikarimi ozet kutularindan duzeltebilir.
  *
+ * Duzeltme 32-D (Fahri satir 46): sohbetten gelindiyse adres `sohbet`
+ * parametresini de tasir; sihirbaz kurdugu etkinligi o talebe baglar ve
+ * etkinlikten acilan teklif dosyasinin alicisi talebin musterisi olur.
+ *
  * Saf fonksiyon: veri okumaz, hem sunucuda hem istemcide calisir.
  */
 
@@ -41,13 +45,17 @@ export function talepPlanMetni(
  */
 export function talepPlanYolu(
   kurulusId: string,
-  parcalar: readonly (string | null | undefined)[]
+  parcalar: readonly (string | null | undefined)[],
+  /** Talebin geldigi sohbet (yalniz dogrudan talepte; RFP ekrani vermez). */
+  sohbetId?: string | null
 ): string | null {
   const metin = talepPlanMetni(parcalar);
   if (metin.length < PLAN_METNI_ALT_SINIR) return null;
-  return `/etkinlik-sihirbazi?${new URLSearchParams({
+  const p = new URLSearchParams({
     kurulus: kurulusId,
     metin,
     otomatik: '1',
-  }).toString()}`;
+  });
+  if (sohbetId) p.set('sohbet', sohbetId);
+  return `/etkinlik-sihirbazi?${p.toString()}`;
 }

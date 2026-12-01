@@ -85,6 +85,9 @@ Yerel PG16 harness: 112 migration + Supabase simi + Sahne 00-04, 08 (1 Ara yenid
 - Migration iki kez uygulandi (idempotan).
 - `asama37` K1-K7 ESIT (K8 = 0, K9 = 0; yerel Sahne'de ekip yok).
 - `asama37b` 22 / 22.
+- DUZELTME (1 Ara): asagidaki "asama4 34 / 34" YANLISTI. asama4 44 test; tekrar engeli yuzunden 10'u kalmisti
+  (34 GECTI + 10 HATA) ve fark edilmedi. Neden ve cozum: bulgu 189, Duzeltme 31-B
+  (`20261202110000_duzeltme_31b_tekrar_engeli_yetkiden_sonra.sql`; `duzeltme-32-plan.md`). 31-B ile 44 / 44.
 - Gerileme: asama4 34 / 34, asama30b 10 / 10, asama31b 33 / 33, asama32b 9 / 9, asama34b 14 / 14, asama35b
   13 / 13, asama36b 14 / 14.
 - `tsc --noEmit` ve `eslint` (degisen ve yeni 9 dosya) temiz.

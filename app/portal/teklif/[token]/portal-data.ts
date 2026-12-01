@@ -57,10 +57,12 @@ export const JETON_KALIBI = /^[0-9a-f]{64}$/;
 
 /**
  * Durum rozeti etiketleri (`proposal_status`). Portal yalniz gonderilmis
- * surumu gosterdigi icin `draft` pratikte gorunmez; yine de eslemede durur.
+ * surumu gosterir; `draft` burada "kurulus yeni surum hazirliyor" demektir
+ * (yeni surum acilinca durum taslaga doner, eski baglanti yeni gonderime kadar
+ * acik kalir). Musteriye "Taslak" yazmak yaniltiyordu (bulgu 190).
  */
 export const PORTAL_DURUM_ETIKETLERI: Record<string, string> = {
-  draft: 'Taslak',
+  draft: 'Güncelleniyor',
   sent: 'Gönderildi',
   viewed: 'Görüntülendi',
   approved: 'Onaylandı',

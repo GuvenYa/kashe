@@ -664,6 +664,9 @@ export function SihirbazClient({
           : undefined,
       roles: roller,
       organizationId: kurulus || undefined,
+      // Duzeltme 32-D: gelen talebin sohbetinden gelindiyse (`sohbet`) etkinlik
+      // o talebe baglanir. Yalniz kurulus adina acilirken; "Kendi adima"da yok.
+      sourceConversationId: (kurulus && params.get('sohbet')) || undefined,
     });
     if (res.success) {
       // D3: onaydan sonra dogrudan Adaylar sekmesi; `eslestir=1` paneli

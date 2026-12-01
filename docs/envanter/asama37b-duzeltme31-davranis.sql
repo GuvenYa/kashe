@@ -9,10 +9,12 @@
 --   - ayni kisi ayni rolde ikinci kez eklenemez (saglayici, havuz kaydi, havuz
 --     kaydindan turetilen saglayici)
 --   - admin_conversion_summary: yalniz yonetici; sayilar tanima uyuyor
+--   - Duzeltme 31-B: tekrar engeli yetki kontrolunden SONRA calisir (yetkisiz
+--     cagiran 42501 alir; "bu kisi ekipte" bilgisi sizmaz)
 -- Fikstur SABIT DEGIL: dalda bir ajans, havuzunda Kashe uyesine bagli bir kayit,
 -- ajansla ilgisi olmayan profesyoneller ve bir musteri secilir; etkinlik, ekip,
 -- teklif dosyasi, rezervasyon ve sohbetler islemin icinde eklenir.
--- Sonuc tablosunda hepsi GECTI olmali (22 test).
+-- Sonuc tablosunda hepsi GECTI olmali (23 test).
 -- =============================================================================
 
 BEGIN;
@@ -283,6 +285,13 @@ BEGIN
     pg_temp.dene(v_hesap, 'INSERT INTO public.crew_members (crew_id, role_id, provider_id, status) VALUES ('
       || quote_literal(v_ekip) || ', ' || v_r1 || ', ' || quote_literal(v_p1) || ', ''proposed'')'));
 
+  -- T23 (Duzeltme 31-B, bulgu 189) ekibe ekleme yetkisi olmayan biri, ekipteki
+  --     kisiyi ayni role eklemeyi denerse "yetkin yok" alir: tekrar engeli
+  --     yetki kontrolunden SONRA calisir (23505 gelseydi uyelik bilgisi sizardi)
+  INSERT INTO sonuc VALUES (23, 'yetkisiz ekleme tekrar engelinden once reddedilir', '42501',
+    pg_temp.dene(v_p4, 'INSERT INTO public.crew_members (crew_id, role_id, provider_id, status) VALUES ('
+      || quote_literal(v_ekip) || ', ' || v_r1 || ', ' || quote_literal(v_p1) || ', ''proposed'')'));
+
   -- T16 ayni kisi FARKLI rolde eklenebilir
   INSERT INTO sonuc VALUES (16, 'ayni kisi farkli rolde eklenebilir', 'TAMAM',
     pg_temp.dene(v_hesap, 'INSERT INTO public.crew_members (crew_id, role_id, provider_id, status) VALUES ('
@@ -366,7 +375,7 @@ SELECT sira, test, beklenen, gercek,
        CASE WHEN gercek = beklenen THEN 'GECTI' ELSE 'KALDI' END AS durum
   FROM sonuc
 UNION ALL
-SELECT 99, 'OZET', '22 GECTI / 22',
+SELECT 99, 'OZET', '23 GECTI / 23',
        (SELECT count(*) FILTER (WHERE gercek = beklenen) || ' GECTI / ' || count(*) FROM sonuc), ''
  ORDER BY 1;
 

@@ -125,8 +125,35 @@ export async function createProposal(input: {
     return { success: false, error: teklifHataMesaji(error ?? {}) };
   }
 
+  const id = data as string;
+
+  // Duzeltme 32-D (Fahri satir 46): etkinlik gelen bir talepten kurulduysa
+  // teklifin alicisi o talebin musterisidir; elle yazilmaz ve teklif
+  // gonderildiginde sohbete duser. Baglama basarisiz olursa teklif yine
+  // acilmistir: akis kesilmez (alici elle girilir), hata loglanir.
+  const { data: bag } = await supabase
+    .from('proposals')
+    .select('etkinlik:events!proposals_event_id_fkey(source_conversation_id)')
+    .eq('id', id)
+    .maybeSingle();
+  const sohbetId =
+    (
+      bag as unknown as {
+        etkinlik: { source_conversation_id: string | null } | null;
+      } | null
+    )?.etkinlik?.source_conversation_id ?? null;
+  if (sohbetId) {
+    const { error: bagHatasi } = await supabase.rpc(
+      'proposal_link_conversation',
+      { p_proposal_id: id, p_conversation_id: sohbetId }
+    );
+    if (bagHatasi) {
+      console.error('[teklif] talep bagi', bagHatasi.code, bagHatasi.message);
+    }
+  }
+
   revalidatePath('/ajans/teklifler');
-  return { success: true, data: { id: data as string } };
+  return { success: true, data: { id } };
 }
 
 /** Baslik / musteri bilgileri (dogrudan UPDATE; yalniz izinli sutunlar). */
@@ -457,7 +484,7 @@ export async function sendProposal(input: {
   const { data: teklifData } = await supabase
     .from('proposals')
     .select(
-      'title, client_name, client_email, seller_organization_id, current_version_id'
+      'title, client_name, client_email, seller_organization_id, current_version_id, source_conversation_id'
     )
     .eq('id', input.proposalId)
     .maybeSingle();
@@ -467,6 +494,7 @@ export async function sendProposal(input: {
     client_email: string | null;
     seller_organization_id: string;
     current_version_id: string | null;
+    source_conversation_id: string | null;
   } | null;
 
   let mailSent = false;
@@ -517,7 +545,10 @@ export async function sendProposal(input: {
       console.error('[teklif] e-posta gonderilemedi', sonuc.reason);
       mailReason = 'E-posta gönderilemedi, bağlantıyı elle ilet.';
     }
-  } else {
+  } else if (!teklif?.source_conversation_id) {
+    // Duzeltme 32-D: talepten acilan teklif musteriye sohbetten iletilir
+    // (veritabani sohbete satir ve bildirim yazar); "elle ilet" uyarisi yalniz
+    // sohbeti olmayan teklifte.
     mailReason = 'Kayıtta e-posta yok; bağlantıyı elle iletmen gerekir.';
   }
 

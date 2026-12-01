@@ -47,6 +47,7 @@ export default async function TeklifDetayPage({
     .select(
       `id, title, client_name, client_email, status, current_version_id,
        event_id, crew_id, rfp_id, seller_organization_id, buyer_contact_id,
+       source_conversation_id, buyer_user_id,
        created_at, updated_at,
        contacts(full_name)`
     )
@@ -63,6 +64,12 @@ export default async function TeklifDetayPage({
   const { orgs } = await getCrewContext();
   const kurulus =
     orgs.find((o) => o.id === teklif.seller_organization_id) ?? null;
+
+  // Duzeltme 32-D: gonderilmis teklifi alici da okuyabiliyor (RLS). Bu adrese
+  // gelirse satici editoru yerine kendi gorunumune (portal) gider.
+  if (!kurulus && teklif.buyer_user_id === user.id) {
+    redirect(`/teklif-ac/${id}`);
+  }
 
   const { data: surumData, error: surumHatasi } = await supabase
     .from('proposal_versions')
@@ -143,7 +150,7 @@ export default async function TeklifDetayPage({
     .from('portal_access_links')
     .select(
       `id, scope, recipient_email, expires_at, max_views, view_count,
-       first_viewed_at, last_viewed_at, revoked_at, created_at`
+       first_viewed_at, last_viewed_at, revoked_at, created_at, buyer_user_id`
     )
     .eq('resource_type', 'proposal')
     .eq('resource_id', id)
@@ -246,6 +253,22 @@ export default async function TeklifDetayPage({
           ? { tur: 'eklenebilir', organizationId: kurulus.id }
           : null;
 
+  /**
+   * Duzeltme 32-D — gelen talepten acilan teklif: alici talebin musterisidir,
+   * teklif ona sohbetten iletilir. "Sohbete git" yalniz sohbeti gorebilen
+   * hesaba cizilir (kurulusun kendi hesabi ya da sohbete atanan uye); sohbet
+   * okumasi RLS'e birakilir.
+   */
+  let talepSohbeti: { id: string; erisim: boolean } | null = null;
+  if (teklif.source_conversation_id) {
+    const { data: sohbet } = await supabase
+      .from('conversations')
+      .select('id')
+      .eq('id', teklif.source_conversation_id)
+      .maybeSingle();
+    talepSohbeti = { id: teklif.source_conversation_id, erisim: !!sohbet };
+  }
+
   const kabuk = await panelKabukProps(kurulus?.id);
 
   return (
@@ -273,6 +296,7 @@ export default async function TeklifDetayPage({
               etkinlikOzeti={etkinlikOzeti}
               kurulusAdi={kurulus?.name ?? null}
               kisiBagi={kisiBagi}
+              talepSohbeti={talepSohbeti}
               rezervasyon={rezervasyon}
               silinebilir={
                 !!kurulus?.canManageProposals &&
