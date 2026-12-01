@@ -8,7 +8,7 @@ Uc dal (1 Ara, inceleme sonrasi guncellendi: sozlesme eki goc GEREKTIRMIYOR, ayr
 |---|---|---|---|
 | `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | URETIMDE (1 Ara; main = sahne = 4f7f066) |
 | `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | URETIMDE (1 Ara; main = sahne = af1c8ae). Sahne adresinde: onayli teklif kartinda ve rezervasyon sayfasinda "Sozlesme (PDF)" var, dosya aciliyor. Uretimde giris yapilmadi. Fahri tablosunda K20 yazildi (satir sari; soru 8 acik) |
-| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim), bulgu 190; Duzeltme 31-B (bulgu 189) | VAR (iki dosya) | ONIZLEMEDE DOGRULANDI (1 Ara): Sahne'de gocler uygulandi, `asama37` / `asama38` ESIT, `asama37b` 23 / 23, `asama38b` 31 / 31; onizleme turu gecti (asagida). Uretim bekliyor. Elle alici secimi Fahri soru 11'i bekler |
+| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim), bulgu 190; Duzeltme 31-B (bulgu 189) | VAR (iki dosya) | URETIMDE (1 Ara; main = sahne = 21dc9f1): Sahne'de `asama37` / `asama38` ESIT, `asama37b` 23 / 23, `asama38b` 31 / 31, asama4 44 / 44; onizleme turu gecti; uretimde `asama37` / `asama38` ESIT (salt okuma). Fahri tablosunda K46 yazildi. Elle alici secimi Fahri soru 11'i bekler |
 
 Fahri'ye sorular (tablo, "Sorular" sekmesi): soru 8 (belge alt notu, iptal metni, dosya siniri) ve soru 11 (alici:
 birden cok kisi mi, degistirme mi) YANITSIZ. Guven'in karari (1 Ara): beklemeden onerimizle ilerle. Alt not tek
@@ -115,7 +115,7 @@ Sahne'de kalan test verisi: Ilker Sezer - Kaan Erol sohbetinde onayli teklif (8.
 rezervasyonu (20 Aralik 2026); Lumen - Kaan sohbetinde geri cekilmis 6.400 TL teklif; asili kalan denemenin 25
 baytlik sahipsiz dosyasi.
 
-## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - ONIZLEMEDE DOGRULANDI (1 Ara), dal `duzeltme-32-alici`
+## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - URETIMDE (1 Ara; main = sahne = 21dc9f1), dal `duzeltme-32-alici`
 
 Eskiden: gelen talep (sohbet) -> "Planla" (`talepPlanYolu`, sihirbaza yalniz METIN giderdi) -> etkinlik
 (`create_event_from_spec`) -> ekip -> teklif (`proposal_create`; uygulama `p_buyer_user_id`yi hep NULL veriyordu) ->
@@ -210,7 +210,7 @@ Yerel PG16 harness (`kashe_h31`; 112 migration + Duzeltme 31 + bu iki goc; Sahne
 - `asama37` K1 - K7 ESIT (K8 = 6 eski mukerrer uye, K9 = 42); `asama38` K1 - K10 ESIT.
 - `asama37b` 23 / 23, `asama38b` 31 / 31. Panelde calistirilan metin depodaki dosyayla AYNI (SHA-256 karsilastirildi).
   Testten sonra kalinti yok (Asama38 teklif / etkinlik / bildirim sayisi 0).
-- asama4 (44 test): Guven panelden kosuyor; sonuc buraya yazilacak.
+- asama4 (44 test): Guven panelden kosturdu, hepsi GECTI (1 Ara).
 
 ### Onizleme turu (1 Ara, `kashe-git-duzeltme-32-alici`; Claude, panel tarayicisi; 1280 x 900 ve 375 px)
 
@@ -255,6 +255,82 @@ GORULMEDI:
 SAHNE'DE KALAN VERI: Lumen etkinligi `b1a3da5b` (ekip: Ilker Sezer), teklif `e71c7350` (onayli, 2 surum),
 rezervasyon `f12fd0c7` (Kaan Erol, 57.600 TL); Kaan - Lumen sohbetinde 2 kart + 2 durum satiri; Kaan'da 2 teklif
 bildirimi, Ilker'de ekip bildirimi.
+
+### Uretim (1 Ara; main = sahne = 21dc9f1)
+
+- Uretim veritabani: iki goc uygulandi (Guven). Panelde salt okuma: `asama37` K1 - K7 ESIT (K8 = 0, K9 = 8),
+  `asama38` K1 - K10 ESIT (K11 - K14 = 0: henuz bagli kayit yok). Calistirilan metin depodaki dosyayla ayni.
+- Sahne adresi (ayni commit): Kaan'in sohbetinde iki "Teklif" karti yeni aciklamayla; Lumen editorunde "Kashe
+  icinden acildi: Kaan Erol" satiri SAYISIZ, son goruntuleme zamaniyla (ikinci commit'in degisiklikleri goruldu).
+- kashe.net (girissiz, salt okuma): `/teklif-ac?neden=taslak` durum sayfasi ciziliyor; `/teklif-ac/<kimlik>` giris
+  sayfasina yonleniyor. Uretimde giris yapilmadi.
+- Fahri tablosu: K46 yeniden yazildi (PDF + alici yapildi; nasil denenecegi; soru 11 ve 8 bekleniyor). Satir sari
+  kaldi. Tabloda yeni yanit yok (Sorular 5 - 11 bos, 54 satir).
+- Portalin "baglanti iptal edilmis" yeni metni ekranda gorulmedi (iptal edilmis baglanti acilmadi); kod ayni commit.
+- Test rehberi 4.2 (1 Ara; 51 sayfa): degisiklik tablosuna uc satir, Hikaye 1 Perde 2 - 3 (sozlesme dosyasi, teklif
+  ozeti PDF'i), Hikaye 2 Perde 2 ve 5 - 7 (alici talepten, teklif sohbetten), Bolum 12; iki yeni ekran goruntusu
+  (`shots/31-teklif-alici.jpg`, `shots/32-sohbet-teklif-karti.jpg`; Sahne adresinden, Lumen ve Kaan Erol).
+- Rehber goruntusu alinirken goruldu (bulgu 191): sohbetin sagindaki "Isin durumu" karti ve iletisim kilidi yalniz
+  kisa teklife ve `conversation_id` tasiyan rezervasyona bakiyor; teklif dosyasi onaylanip rezervasyon dogsa da
+  kart degismiyor (`booking_from_proposal` rezervasyona sohbet yazmiyor). Gerileme degil; 32-D ile gorunur oldu.
+  Rehberde "Bilinen kucuk eksikler" madde 21. Siradaki dalda 32-E olarak ele alinacak.
+
+## 32-E Teklif dosyasi sohbetin "Isin durumu"na ve iletisim kilidine katilir (bulgu 191) - YAZILDI (1 Ara), dal `duzeltme-32e-durum`
+
+Sorun: 32-D ile ajansin teklif dosyasi sohbetten gidiyor; sohbet sayfasi ise yalniz kisa teklife ve
+`conversation_id` tasiyan rezervasyona bakiyordu. Teklif dosyasi onaylanip rezervasyon dogsa da kart degismiyor,
+iletisim kilidi kapali kaliyor (`get_contact_info` ayni kurali veritabaninda uyguluyor), ayni sohbetten gelen
+yeni talep de numara almiyordu.
+
+Karar (Fahri'nin "telefon ve e-posta rezervasyon onayinda acilir, iptalde kapanir" kararinin teklif dosyasina
+uygulanmasi; Sorular 3 = A):
+
+- Rezervasyona `conversation_id` YAZILMADI. Rezervasyon akislari (iptal / tamamlama sistem satirlari, is
+  merkezleri) "sohbetli rezervasyon = kisa teklif" ayrimina dayaniyor; kolon doldurulsaydi bircok yol birden
+  etkilenirdi. Bunun yerine sohbet sayfasi teklif dosyasini AYRI bir ozetle okur.
+- Goc `20261203110000`:
+  - `proposals.source_request_no`: teklif dosyasi sohbetin kacinci talebine yanit. `proposal_link_conversation`
+    yazar / siler; uyeler dogrudan yazamaz. Mevcut bagli teklifler sohbetin bugunku numarasini alir.
+  - `fn_duz12_talep_yanitlandi`: guncel talebe gonderilmis teklif dosyasi da yanit sayilir (kurulusun kapattigi
+    sayilmaz; geri cekilen kisa teklifle ayni mantik). Ayni sohbetten gelen yeni talep boylece "Yeni talep #n" alir.
+  - `get_contact_info`: ikinci kol - sohbete bagli teklif dosyasinin onayli / tamamlanmis rezervasyonu
+    (rezervasyonun musterisi sohbetin musterisi; bakan sohbeti okuyabilen biri). Ilk kol aynen duruyor.
+  - `conversation_proposal_state(sohbet)` (SECURITY DEFINER, STABLE, yalniz authenticated): sohbeti okuyabilene
+    guncel talebin EN SON GONDERILEN teklif dosyasinin ozeti (durum, guncelleniyor mu, son GONDERILEN surumun
+    numarasi / tutari / gecerliligi, rezervasyon) ve iletisim kilidi. Hic gonderilmemis taslak yok sayilir;
+    taslak surumun tutari, kalemler, ic maliyet donmez. Tutar yalniz musteri tarafina ve kurulusta teklif
+    gorebilene; atanan ekip uyesi yetkisi yoksa tutarsiz ozet alir.
+    Neden RPC: musteri taslak durumdaki teklifi RLS ile okuyamaz (yeni surum hazirlanirken satir gorunmez olur);
+    kart o arada "guncelleniyor" diyebilmeli.
+- Uygulama:
+  - `app/lib/sohbet-durumu.ts`: `teklifDosyasi` girdisi + `dosyaDurumu` (ayni dort adim dosyadan okunur) +
+    `teklifDosyasiOzeti` (RPC yanitini okur; bos / bozuk yanitta "dosya yok"). Ayni talepte kisa teklif de varsa
+    EN YENI hareket anlatilir (son gonderim zamani, en yeni kisa teklif / rezervasyon zamaniyla karsilastirilir).
+  - `app/mesajlar/[id]/page.tsx`: rezervasyon sorgusuyla birlikte RPC; iletisim kilidi = sohbetin onayli
+    rezervasyonu YA DA teklif dosyasininki. Goc uygulanmamis ortamda RPC hata verir, sayfa eskisi gibi calisir
+    (uygulama goctan once de sonra da yayina cikabilir).
+- Kapsam disi (bilerek): rezervasyon sayfasindaki iletisim kutusu (teklif seklinde "kurulus iletisimi teklif
+  ekranindadir" notu duruyor), is merkezleri (Islerim / Etkinliklerim) ve yorum hakki. Ajans tarafindaki "Bu
+  talep icin etkinlik kuruldu" seridi talep numarasina bakmaz (en son etkinlik / teklif).
+
+### Dogrulama (yerel, 1 Ara)
+
+- Harness (`kashe_h31` + 32-E): goc iki kez sorunsuz; `asama39` K1 - K8 ESIT; `asama39b` 22 / 22.
+- Bos test degil: iki fonksiyon eski govdesine dondurulunce `asama39b` 15 / 22 (5, 11, 14, 17, 18, 19, 20 kaldi);
+  goc yeniden uygulaninca 22 / 22.
+- Gerileme: `asama4` 44 / 44 (once de 44), `asama31b` 33 / 33, `asama35b` 13 / 13, `asama37b` 23 / 23, `asama38b`
+  31 / 31, `asama28b` 32 / 32, `asama25b` 25 / 25; `asama31` ve `asama38` kontrolleri ESIT.
+- Kart metinleri: `sohbetDurumu` derlenip 25 durumda (yedi teklif durumu x iki taraf, suresi gecmis teklif, bes
+  rezervasyon durumu, eski kisa teklif + yeni dosya, dosyadan sonra kisa teklif, gizli tutar) cikti gozle okundu.
+- `tsc` temiz; degisen iki dosyada `eslint` temiz.
+- Ekranda HENUZ GORULMEDI: onizleme turu Sahne gocunden sonra (Kaan - Lumen sohbetinde kart "Rezervasyon onayli",
+  iletisim acik olmali).
+
+### Dal ve uretim sirasi (`duzeltme-32e-durum`)
+
+1. Dal + push; Sahne'ye goc.
+2. Sahne panelinde `asama39` (ESIT) + `asama39b` (22 / 22) + `asama4`; onizleme turu.
+3. Uretime goc + `asama39`; main + sahne. Sonra rehberden Bolum 12 madde 21 kalkar.
 
 ## PDF altyapisi
 
@@ -354,4 +430,5 @@ Tur sonrasi ucuncu commit (kucuk; yerelde testle dogrulandi, onizlemede yeniden 
   Uretimde PDF'in kendisi indirilmedi; ayni commit Sahne adresinde calisiyor.
 - Fahri tablosu: K20 (teklif ozeti PDF'i yapildi; sozlesme eki sirada) ve K46 (PDF indir yapildi; alici sirada)
   yazildi. Satirlar sari kaldi (soru 8, 11 acik). Tabloda yeni yanit yok.
-- Bekleyen: test rehberi (Bolum 12 ve ilgili perdeler) 32-ek dali bitince guncellenecek.
+- Test rehberi 32'nin uc parcasiyla birlikte 4.2 olarak guncellendi (1 Ara; yukarida "Uretim (1 Ara; main = sahne =
+  21dc9f1)" basligi).

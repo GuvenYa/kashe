@@ -24,6 +24,7 @@ import { getBudgetRangeLabel } from '../data';
 import { VurguEtiketi } from '@/app/components/ui/vurgu-etiketi';
 import {
   sohbetDurumu,
+  teklifDosyasiOzeti,
   type SohbetRezervasyonu,
 } from '@/app/lib/sohbet-durumu';
 
@@ -366,16 +367,27 @@ export default async function KonusmaPage({
   // Bu konuşmadaki tüm rezervasyonlar (id + quote_id + status):
   //  - contactUnlocked (iletişim gate): confirmed/completed varsa açılır
   //  - bookingIdByQuoteId (köprü): kabul edilmiş teklif kartından /rezervasyon/[id]
-  const { data: convBookings } = await supabase
-    .from('bookings')
-    .select(
-      'id, quote_id, status, completed_at, cancelled_at, cancelled_by, customer_id, professional_id, completion_requested_at, created_at, event_date'
-    )
-    .eq('conversation_id', id);
+  // Duzeltme 32-E: ajansin teklif dosyasi (sohbetin guncel talebine bagli) ve
+  // ondan dogan rezervasyon RPC'den gelir: musteri taslak surumu RLS ile
+  // okuyamaz, RPC son GONDERILEN surumun ozetini doner. Goc uygulanmamis
+  // ortamda RPC hata verir; ozet bos kalir, sayfa eskisi gibi davranir.
+  const [{ data: convBookings }, { data: dosyaVerisi }] = await Promise.all([
+    supabase
+      .from('bookings')
+      .select(
+        'id, quote_id, status, completed_at, cancelled_at, cancelled_by, customer_id, professional_id, completion_requested_at, created_at, event_date'
+      )
+      .eq('conversation_id', id),
+    supabase.rpc('conversation_proposal_state', { p_conversation_id: id }),
+  ]);
+  const dosyaOzeti = teklifDosyasiOzeti(dosyaVerisi);
 
-  const contactUnlocked = (convBookings ?? []).some(
-    (b) => b.status === 'confirmed' || b.status === 'completed'
-  );
+  // Teklif dosyasinin onayli / tamamlanmis rezervasyonu da iletisimi acar
+  // (`get_contact_info` ayni kurali veritabaninda uygular).
+  const contactUnlocked =
+    (convBookings ?? []).some(
+      (b) => b.status === 'confirmed' || b.status === 'completed'
+    ) || dosyaOzeti.iletisimAcik;
   /**
    * Duzeltme 05-E: tam ad ayni kapiyla acilir. Rezervasyon yoksa bireysel
    * profesyonel "Ad S." gorunur (panel basligi, sohbet basligi, avatar alt
@@ -492,6 +504,7 @@ export default async function KonusmaPage({
     yorum: yorumDurumu,
     simdi: simdiMs(),
     bugun: istanbulGunu(),
+    teklifDosyasi: dosyaOzeti.dosya,
   });
 
   // Profesyonel mi tespit et (teklif gönderme yetkisi — owner kalıyor)
