@@ -153,10 +153,14 @@ export function portalDurumMesaji(error: {
 
   if (kod === 'P0002') return 'Bu bağlantı geçersiz.';
   if (kod === '22023') {
+    // Duzeltme 32-D: teklif Kashe icinden geldiyse (sohbetteki kart) alici
+    // yeni baglantiyi kendi uretir; yeni surum gonderilince eskisi iptal olur.
     if (mesaj.includes('iptal')) {
-      return 'Bu bağlantı iptal edilmiş; kuruluştan yeni bağlantı iste.';
+      return 'Bu bağlantı artık geçerli değil. Teklif sana Kashe içinden geldiyse sohbetteki karttan yeniden aç; değilse kuruluştan yeni bağlantı iste.';
     }
-    if (mesaj.includes('suresi dolmus')) return 'Bağlantının süresi dolmuş.';
+    if (mesaj.includes('suresi dolmus')) {
+      return 'Bağlantının süresi dolmuş. Teklif sana Kashe içinden geldiyse sohbetteki karttan yeniden aç.';
+    }
     if (mesaj.includes('goruntuleme hakki')) {
       return 'Bağlantının görüntüleme hakkı bitmiş.';
     }

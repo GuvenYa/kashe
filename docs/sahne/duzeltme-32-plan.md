@@ -8,7 +8,7 @@ Uc dal (1 Ara, inceleme sonrasi guncellendi: sozlesme eki goc GEREKTIRMIYOR, ayr
 |---|---|---|---|
 | `duzeltme-32-pdf` | 32-A teklif ozeti PDF'i, 32-B ajans teklifinde "PDF indir", kucuk duzeltmeler (bulgu 185, 186, 187) | YOK; yeni bagimlilik `pdfkit` | URETIMDE (1 Ara; main = sahne = 4f7f066) |
 | `duzeltme-32-sozlesme` | 32-C sozlesme eki, bulgu 188 | YOK | URETIMDE (1 Ara; main = sahne = af1c8ae). Sahne adresinde: onayli teklif kartinda ve rezervasyon sayfasinda "Sozlesme (PDF)" var, dosya aciliyor. Uretimde giris yapilmadi. Fahri tablosunda K20 yazildi (satir sari; soru 8 acik) |
-| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim), bulgu 190; Duzeltme 31-B (bulgu 189) | VAR (iki dosya) | YAZILDI (1 Ara): yerelde gocler ve testler tamam, depoda `tsc` + `eslint` temiz; EKRANDA GORULMEDI (Sahne gocu + onizleme bekliyor). Elle alici secimi Fahri soru 11'i bekler |
+| `duzeltme-32-alici` | 32-D alici (talepten acilan teklifte otomatik + uygulama ici iletim), bulgu 190; Duzeltme 31-B (bulgu 189) | VAR (iki dosya) | ONIZLEMEDE DOGRULANDI (1 Ara): Sahne'de gocler uygulandi, `asama37` / `asama38` ESIT, `asama37b` 23 / 23, `asama38b` 31 / 31; onizleme turu gecti (asagida). Uretim bekliyor. Elle alici secimi Fahri soru 11'i bekler |
 
 Fahri'ye sorular (tablo, "Sorular" sekmesi): soru 8 (belge alt notu, iptal metni, dosya siniri) ve soru 11 (alici:
 birden cok kisi mi, degistirme mi) YANITSIZ. Guven'in karari (1 Ara): beklemeden onerimizle ilerle. Alt not tek
@@ -115,7 +115,7 @@ Sahne'de kalan test verisi: Ilker Sezer - Kaan Erol sohbetinde onayli teklif (8.
 rezervasyonu (20 Aralik 2026); Lumen - Kaan sohbetinde geri cekilmis 6.400 TL teklif; asili kalan denemenin 25
 baytlik sahipsiz dosyasi.
 
-## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - YAZILDI (1 Ara), dal `duzeltme-32-alici`
+## 32-D Ajans teklifinin alicisi (bulgu 169; Fahri satir 46) - ONIZLEMEDE DOGRULANDI (1 Ara), dal `duzeltme-32-alici`
 
 Eskiden: gelen talep (sohbet) -> "Planla" (`talepPlanYolu`, sihirbaza yalniz METIN giderdi) -> etkinlik
 (`create_event_from_spec`) -> ekip -> teklif (`proposal_create`; uygulama `p_buyer_user_id`yi hep NULL veriyordu) ->
@@ -157,7 +157,8 @@ Uygulama:
   talepten: teklif musteriye Kashe icinde, sohbet uzerinden iletilir" satiri (+ sohbeti gorebilen hesapta "Sohbete
   git"), elle ad / e-posta alanlari gizli; gonderim ekraninda alici "Kashe icinde, sohbetten acar". Portal
   baglantisi yine uretilir (Kashe disinda paylasmak icin; notu var). Baglanti listesinde alicinin Kashe icinden
-  actiklari TEK ozet satiri (goruntuleme sayisi, son goruntuleme); iptal dugmesi yok (alici yenisini uretir).
+  actiklari TEK ozet satiri (son goruntuleme zamani; sayi yazilmaz, portal her cizimde saydigi icin sisiyor); iptal
+  dugmesi yok (alici yenisini uretir).
   Alici `/ajans/teklifler/<id>` adresine gelirse `/teklif-ac/<id>`e yonlenir.
 - Sohbet (`konusma-detay.tsx`, `quote-message.tsx`): `proposal_id` tasiyan sistem satiri "Teklif" karti. Musteri
   tarafinda "Teklifi ac" -> `/teklif-ac/<id>` (yeni sekme); ajansin kendi hesabinda "Teklif dosyasini ac" (editor).
@@ -195,7 +196,7 @@ Yerel PG16 harness (`kashe_h31`; 112 migration + Duzeltme 31 + bu iki goc; Sahne
 - Gerileme: asama4 44 / 44 (31-B'den once 34 GECTI + 10 HATA), asama30b 10 / 10, asama31b 33 / 33, asama32b 9 / 9,
   asama34b 14 / 14, asama35b 13 / 13, asama36b 14 / 14.
 - Depoda `tsc --noEmit` ve `eslint` (16 dosya) temiz.
-- EKRANDA HENUZ GORULMEDI: uygulama degisiklikleri Sahne gocunden sonra onizlemede denenecek (asagida).
+- Uygulama degisiklikleri Sahne gocunden sonra onizlemede denendi (asagida).
 
 ### Dal ve uretim sirasi (`duzeltme-32-alici`)
 
@@ -204,23 +205,56 @@ Yerel PG16 harness (`kashe_h31`; 112 migration + Duzeltme 31 + bu iki goc; Sahne
    dosya) yerelde 44 / 44; dalda kosulursa Guven kosar.
 2. Onizleme turu (asagida) -> uretim gocu -> `asama37`, `asama38` (salt okuma) -> main / sahne.
 
-### Onizleme turu (yapilacak)
+### Sahne veritabani (1 Ara; dal commit 4a88536, iki goc)
 
-- Lumen (ajans): Kaan Erol sohbeti -> "Bu talebi Kashe AI'da planla" adresinde `sohbet` var -> sihirbaz ->
-  etkinlik kurulur -> sohbette "Bu talep icin etkinlik kuruldu" satiri.
-- Etkinlik -> Ekip -> "Teklif olustur": editorde "Alici: Kaan Erol", "Alici gelen talepten ..." satiri, elle alanlar
-  yok. Kalem + fiyat -> "Teklifi gonder": onay ekraninda "Kashe icinde, sohbetten acar"; kirmizi "elle ilet" uyarisi
-  yok; baglanti kutusunda not.
-- Kaan Erol (musteri): bildirim "Lumen ... sana bir teklif gonderdi" -> sohbet -> "Teklif" karti -> "Teklifi ac"
-  yeni sekmede portal. Revizyon iste -> sohbette "revizyon istendi" satiri; Lumen yeni surum gonderir -> ikinci kart
-  ("guncellendi (surum 2)"); arada portal rozeti "Guncelleniyor". Onayla -> sohbette "onaylandi" satiri.
-- Lumen: editorde "Kashe icinden acildi: Kaan Erol, N goruntuleme"; "Rezervasyon olustur" -> rezervasyon Kaan'in
-  listesinde.
-- Olumsuz: baska musteriyle `/teklif-ac/<id>` -> "Teklif bulunamadi"; girissiz -> giris -> donuste portal; Kaan
-  `/ajans/teklifler/<id>` -> portala yonlenir; kapatilan teklifte "Bu teklif kapatildi".
-- Bagsiz teklif ("Yeni teklif" ile acilan): elle alanlar duruyor, davranis eskisi gibi.
-- GORULEMEYEBILIR: alici kurumun yonetici uyesiyle acma (Sahne'de uygun sohbet yoksa yalniz `asama38b` T30);
-  e-posta bildirimi (dis adrese gonderim denenmez).
+- `asama37` K1 - K7 ESIT (K8 = 6 eski mukerrer uye, K9 = 42); `asama38` K1 - K10 ESIT.
+- `asama37b` 23 / 23, `asama38b` 31 / 31. Panelde calistirilan metin depodaki dosyayla AYNI (SHA-256 karsilastirildi).
+  Testten sonra kalinti yok (Asama38 teklif / etkinlik / bildirim sayisi 0).
+- asama4 (44 test): Guven panelden kosuyor; sonuc buraya yazilacak.
+
+### Onizleme turu (1 Ara, `kashe-git-duzeltme-32-alici`; Claude, panel tarayicisi; 1280 x 900 ve 375 px)
+
+GORULDU:
+- Lumen, Kaan Erol sohbeti: "Bu talebi Kashe AI'da planla" adresinde `sohbet` var; sihirbaz analizden onaya kadar
+  parametreyi tasidi; etkinlik kuruldu ve talebe baglandi (veritabaninda `source_conversation_id` dolu).
+- Ekip -> "Ekip kur" -> uye ekle (Ilker Sezer; 31-B sonrasi ekleme calisiyor) -> "Teklif olustur": editorde "Alici:
+  Kaan Erol", "Alici gelen talepten ..." satiri ve "Sohbete git"; elle ad / e-posta alanlari yok.
+- Gonderim: onay ekraninda "Alici: Kaan Erol (Kashe icinde, sohbetten acar)"; "Teklif gonderildi; musteri sohbette
+  gorecek."; kirmizi "elle ilet" uyarisi yok; baglanti kutusunda not var.
+- Lumen sohbeti: "Bu talep icin etkinlik kuruldu: ... / Etkinlige git / Teklif dosyasi (Gonderildi)" satiri;
+  "Teklif" kartinda "Teklif dosyasini ac" (editore gider).
+- Kaan: bildirim "Lumen Produksiyon sana bir teklif gonderdi: ..."; sohbette kart ve "Teklifi ac" (yeni sekme);
+  `/teklif-ac/<id>` portala yonlendi (kalemler, 54.000 TL, "Teklifi onayla" / "Revizyon iste").
+- Revizyon: portalda "Revizyon talebin iletildi"; sohbette "... revizyon istendi" satiri; Lumen editorunde
+  "Revizyon istendi".
+- Yeni surum: Lumen "Yeni surum" acinca portal "Guncelleniyor" rozeti + aciklama bandi, islem dugmesi yok (bulgu
+  190). Surum 2 gonderilince sohbette ikinci kart ("guncellendi (surum 2)"); eski baglanti gecersiz.
+- Onay: Kaan girissiz adresten giris yapip dondu (giris -> `/teklif-ac` -> portal), surum 2'yi (57.600 TL) onayladi;
+  sohbette "... onaylandi" satiri; Lumen editorunde "Onaylandi - Kaan Erol".
+- Rezervasyon: Lumen "Rezervasyon olustur"; rezervasyon Kaan'in `/rezervasyonlarim` listesinde (Lumen Produksiyon,
+  teklif surumu 2, 57.600 TL).
+- Olumsuz: ajans hesabiyla `/teklif-ac/<id>` -> "Teklif bulunamadi"; olmayan kimlik -> ayni sayfa; Kaan
+  `/ajans/teklifler/<id>` -> portala yonlendi; girissiz -> giris sayfasi.
+- Bagsiz teklif ("Yeni teklif"): "Alici girilmedi", elle alanlar duruyor (deneme taslagi silindi).
+- 375 px: kart duzgun, yatay tasma yok; uzun durum satiri uc satira sariyor (okunuyor).
+
+TURDA CIKAN, IKINCI COMMIT (yalniz metin / sunum):
+- Editorde "Kashe icinden acildi" satirindan goruntuleme SAYISI kaldirildi: portal her cizimde saydigi icin uc
+  acilis 10 goruntuleme gorundu. Yalniz son goruntuleme zamani yaziliyor.
+- Kartin aciklamasi onaydan sonra da dogru kalacak sekilde degisti ("Kalemleri, toplami ve teklifin durumunu
+  gorursun; onay ve revizyon istegi de oradan.").
+- Portalin "baglanti iptal edilmis / suresi dolmus" metni, teklif Kashe icinden geldiyse sohbetteki karti gosteriyor.
+
+GORULMEDI:
+- Kapatilan teklif uctan uca (ayni ekipten ikinci teklif acilamadigi icin): `/teklif-ac?neden=kapali` sayfasi ve
+  `asama38b` T25 ayri ayri goruldu, ikisi birlikte ekranda denenmedi.
+- Alici kurumun yonetici uyesi, salt goruntuleyen kurum uyesi, sohbete atanan profesyonel (kartta dugme yok): yalniz
+  kod + `asama38b` T30.
+- E-posta bildirimi. Ikinci commit'in onizlemesi (yalniz metin).
+
+SAHNE'DE KALAN VERI: Lumen etkinligi `b1a3da5b` (ekip: Ilker Sezer), teklif `e71c7350` (onayli, 2 surum),
+rezervasyon `f12fd0c7` (Kaan Erol, 57.600 TL); Kaan - Lumen sohbetinde 2 kart + 2 durum satiri; Kaan'da 2 teklif
+bildirimi, Ilker'de ekip bildirimi.
 
 ## PDF altyapisi
 

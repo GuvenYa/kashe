@@ -468,8 +468,8 @@ export function TeklifDosyasiKarti({
             ))}
           {href && musteri && (
             <p className="mt-2 text-xs text-ink-72 leading-relaxed">
-              Kalemleri ve toplamı görür; onaylayabilir ya da revizyon
-              isteyebilirsin.
+              Kalemleri, toplamı ve teklifin durumunu görürsün; onay ve
+              revizyon isteği de oradan.
             </p>
           )}
         </div>

@@ -230,10 +230,11 @@ export function TeklifEditoru({
   const duzenlenebilir = canManage && !!gecerliSurum && !dondurulmus;
   // Duzeltme 32-D: alicinin "Teklifi ac" ile kendi urettigi baglantilar ayri
   // tutulur: ajans onlari iptal etmez (alici yenisini uretir), listede tek
-  // ozet satiri olur. Sayilar baglanti satirlarindan (uydurma yok).
+  // ozet satiri olur. Goruntuleme SAYISI yazilmaz: portal her cizimde sayar
+  // (onay / revizyon sonrasi yenileme dahil) ve onizleme turunda uc acilis 10
+  // goruntuleme gorundu; yaniltmasin diye yalniz son goruntuleme zamani.
   const disBaglantilar = baglantilar.filter((b) => !b.buyer_user_id);
   const icBaglantilar = baglantilar.filter((b) => !!b.buyer_user_id);
-  const icGoruntuleme = icBaglantilar.reduce((n, b) => n + b.view_count, 0);
   const icSonGoruntuleme = icBaglantilar.reduce<string | null>(
     (son, b) =>
       b.last_viewed_at && (!son || b.last_viewed_at > son)
@@ -969,8 +970,7 @@ export function TeklifEditoru({
               <li className="border border-line rounded-lg p-3">
                 <p className="text-sm text-ink">
                   Kashe içinden açıldı
-                  {teklif.client_name ? `: ${teklif.client_name}` : ''} ·{' '}
-                  {icGoruntuleme} görüntüleme
+                  {teklif.client_name ? `: ${teklif.client_name}` : ''}
                 </p>
                 <p className="text-xs text-ink-72 mt-0.5">
                   {icSonGoruntuleme
