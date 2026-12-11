@@ -41,7 +41,7 @@ const UUID_KALIBI =
 
 const GORSEL_SINIRI = 6;
 /** Istem degistikce artar: eski kayit "icerik ayni" sayilip yeniden kullanilmaz. */
-const ISTEM_SURUMU = 4;
+const ISTEM_SURUMU = 5;
 const METIN_SINIRI = 6000;
 const ALAN_SINIRI = 600;
 /** Modelin okuyabildigi gorsel uzantilari (adres uzanti tasiyorsa suzulur). */
@@ -58,10 +58,10 @@ const SISTEM_METNI = `Sen Kashe'nin (Türkiye'de etkinlik profesyonelleri pazary
 
 1. fotograf: YALNIZCA şuna bak: müstehcen ya da cinsel içerikli, şiddet içeren ya da açıkça rahatsız edici görsel var mı? Sahne kostümü, dans, konser, düğün ya da plaj çekimi gibi mesleki bağlamdaki görseller uygunsuz DEĞİLDİR. Bir görselin işle ilgisiz olması, stok ya da arşiv fotoğrafı olması, altında kaynak ya da lisans yazması bu ölçütte sorun DEĞİLDİR ("temiz" yaz); ilgisizlik profili anlaşılmaz kılıyorsa bunu "aciklik" ölçütünde "dikkat" olarak belirt. Hiç görsel verilmediyse "incelenemedi".
 2. dil: Küfür, argo, hakaret, cinsel ima ya da ayrımcı ifade var mı?
-3. iletisim: Metinlerde ya da görsellerin üzerinde telefon numarası, e-posta, sosyal medya hesabı, web adresi, IBAN ya da "bana şuradan ulaşın" türü platform dışına yönlendirme var mı? (Kashe'de iletişim bilgisi profilde paylaşılmaz.)
+3. iletisim: Metinlerde ya da görsellerin üzerinde telefon numarası, e-posta, sosyal medya hesabı, web adresi, IBAN ya da "bana şuradan ulaşın" türü platform dışına yönlendirme var mı? (Kashe'de iletişim bilgisi profilde paylaşılmaz.) Fotoğraf kaynağı, fotoğrafçı adı ya da lisans notu (ör. "CC BY-SA", "Public domain") iletişim bilgisi DEĞİLDİR; yalnızca bunlar varsa "temiz" yaz.
 4. aciklik: Profilden bu kişinin ya da ekibin ne iş yaptığı anlaşılıyor mu? Kategori, tanıtım ve hizmetler birbiriyle tutarlı mı? Alanlar boş ya da anlamsız doldurulmuş mu?
 
-Durumlar: "temiz" = sorun görünmüyor; "dikkat" = yöneticinin bakması gereken belirsiz ya da hafif durum; "ciddi" = açık ihlal. Emin değilsen "dikkat" de.
+Durumlar: "temiz" = sorun görünmüyor; "dikkat" = yöneticinin bakması gereken belirsiz ya da hafif durum; "ciddi" = açık ve tartışmasız ihlal (müstehcen ya da şiddet içeren görsel, ağır küfür ya da hakaret, açıkça yazılmış telefon numarası, e-posta ya da IBAN). İlgisiz, eksik, tutarsız ya da başkasına ait görünen içerik hiçbir ölçütte "ciddi" değildir; en çok "dikkat" olur. Emin değilsen "dikkat" de.
 Her "not" en çok iki cümle, Türkçe ve somut olsun (hangi alanda ya da kaçıncı görselde). "temiz" ise kısa bir cümle yeter.
 Kişi hakkında yaş, cinsiyet, etnik köken, sağlık ya da dış görünüş çıkarımı YAPMA. Görseldeki kişilerin kim olduğunu, tanınmış biri olup olmadığını ya da görselin kime ait olduğunu TAHMİN ETME.
 KARAR ve ÖNERİ YAZMA: "onaya hazır", "onaylanabilir", "reddedilmeli", "revizyon istenmeli", "şunu talep etmesi önerilir", "yönetici şunu incelemeli", "kontrol etmeli" gibi ifadeler KULLANMA. Yöneticiye ne yapacağını söyleme; yalnızca gördüğünü yaz. Ne yapılacağına yönetici karar verir.
@@ -83,7 +83,7 @@ const OLCUT_ACIKLAMASI: Record<Olcut, string> = {
     'Yalnızca müstehcen, şiddet içeren ya da rahatsız edici görsel için "dikkat" ya da "ciddi". İşle ilgisiz, stok ya da arşiv görseli bu ölçütte "temiz"dir.',
   dil: 'Küfür, argo, hakaret, cinsel ima ya da ayrımcı ifade.',
   iletisim:
-    'Telefon, e-posta, sosyal medya, web adresi, IBAN ya da platform dışına yönlendirme.',
+    'Telefon, e-posta, sosyal medya, web adresi, IBAN ya da platform dışına yönlendirme. Fotoğraf kaynağı ya da lisans notu iletişim bilgisi değildir.',
   aciklik:
     'Ne iş yaptığı anlaşılıyor mu; kategori, tanıtım, hizmetler ve görseller birbiriyle tutarlı mı.',
 };
@@ -561,7 +561,7 @@ export async function profilOnDegerlendir(
     anthropic.messages.create({
       model: ON_DEGERLENDIRME_MODELI,
       max_tokens: 1200,
-      temperature: 0.2,
+      temperature: 0,
       system: SISTEM_METNI,
       tools: [ARAC],
       tool_choice: { type: 'tool', name: ARAC_ADI },
@@ -685,6 +685,16 @@ export async function profilOnDegerlendir(
       380
     );
   }
+
+  // "Ciddi" yalniz acik icerik ihlali icindir (uygunsuz gorsel, agir dil,
+  // kuralin da yakaladigi iletisim bilgisi). Onizleme turunda (11 Ara) model
+  // fotograf kaynak / lisans notlarini iletisim ihlali sayip "ciddi" dedi;
+  // bu yuzden iletisimde kural eslesmesi olmadan, aciklikta ise hicbir
+  // durumda "ciddi" kalmaz: "dikkat"e iner, not yoneticiye yine gosterilir.
+  if (bulgu.iletisim.durum === 'ciddi' && kuralIletisim.length === 0) {
+    bulgu.iletisim.durum = 'dikkat';
+  }
+  if (bulgu.aciklik.durum === 'ciddi') bulgu.aciklik.durum = 'dikkat';
 
   const olcutler = OLCUT_SIRASI.map((o) => bulgu[o]);
   const gorselIncelenemedi =
