@@ -389,3 +389,33 @@ degismedi. Menude "Pazaryeri > Kashe AI" asistanin adi olarak kaldi; `category-c
 ### Dogrulama
 
 tsc exit 0; eslint (degisen 27 dosya) temiz.
+
+### Sahne ve onizleme (11 Ara, dal `tur5-kucuk`, commit e20a20f)
+
+Veritabani (Sahne, panelden; dosyalar sha256 ile depodakiyle karsilastirilarak aktarildi):
+
+- `asama41` K1 - K8 ESIT; K9 = 11 (son 12 ayda musteri tarafinin iptali), K10 = 8 musteri.
+- `asama41b` 30 / 30; kalinti yok (son 15 dakikada yeni sohbet 0, yeni iptal 0). Panel, gecici tablolar icin "RLS'siz
+  calistir" onayi sordu (tablolar islemle birlikte siliniyor).
+
+Onizleme (`kashe-git-tur5-kucuk-...vercel.app`, 1280 ve 375 px):
+
+- Girissiz: `/kvkk` "Rezervasyon iptalleri" paragrafi, tarih "Aralik 2026"; `/gizlilik` "Rezervasyon iptal sayisi",
+  tarih "11 Aralik 2026"; `/kullanim-kosullari` tarihi degismedi (31 Mayis 2026). Ana sayfa, Hakkimizda ve sihirbaz
+  sayfasinda eski adlar yok; sekme basligi "Etkinligini planla - Kashe".
+- Profesyonel (Berk Sari): Islerim "Yanit bekleyen" kartinda "Iptal yok" (Anadolu Ilac); "Anlasilan" kartlarinda
+  rozet yok. Sohbet panelinde Kaan Erol "Son 12 ayda 4 iptal", Efe Kilic ve Derya Celik "Son 12 ayda 1 iptal" +
+  "Yalniz sen gorursun" notu. Teklif talepleri kartinda rozet var. 375 px'te kart duzgun, yatay tasma yok.
+- Musteri (Kaan Erol): sohbet panelinde "Iptal gecmisi" satiri YOK. Etkinliklerim'de "Etkinligini planla" + "Teklif
+  topla". Rezervasyon iptal penceresinde yeni not ve aydinlatma metni baglantisi goruluyor (pencere "Vazgec" ile
+  kapatildi; rezervasyon onayli kaldi).
+- Ajans (Lumen): gosterge kartinin basligi ve menu maddesi "Etkinligini planla", "Pazaryeri > Kashe AI" yerinde.
+  Kaan Erol sohbetinde ve Islerim'in uc "Yanit bekleyen" kartinda rozet (4 iptal / iptal yok / 4 iptal).
+- 34-H (Lumen, yeni taslak teklif "Tur 5 alici denemesi (silinecek)", `020a903f-...`): rehberden kisi secildi (ad,
+  e-posta ve "Kisi:" satiri doldu); baska kisi secilince alici degisti ve sunucuda kalici; yalniz ad degisince bag
+  korundu; e-posta baska adrese cevrilince bag dustu, "Kisi olarak ekle" yeniden cikti; "Rehber bagini kaldir" bagi
+  kaldirdi, ad / e-posta kaldi. Teklif GONDERILMEDI (e-posta cikmadi). Taslak, uretim sonrasi Sahne adresinde ayni
+  kontrol icin birakildi.
+
+Bakilmayanlar: kurum hesabinin menusu (ayni kod yolu), atanan profesyonelin sohbet gorunumu ve kurum uyesinin iptali
+(yalniz `asama41b` T20 - T26), daha once baska adrese gonderilmis teklifte "onceki alici" notu (kod incelemesi).
