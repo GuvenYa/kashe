@@ -300,7 +300,7 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | URETIMDE (11 Ara; main = sahne = 86140c6) |
 | 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | URETIMDE (11 Ara; main = sahne = 752154e) |
 | 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | URETIMDE (11 Ara; main = sahne = 752154e) |
-| 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) KODLANDI (11 Ara; dal `tur5-c`, goc var); 40-B (profil on degerlendirme notu) sirada |
+| 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) URETIMDE (11 Ara; main = sahne = 4d03770); 40-B (profil on degerlendirme notu) KODLANDI (11 Ara; dal `tur5-d`, goc var) |
 | 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | Sorular 12 - 14 |
 
 3 - 6 kucuk paketler; tek dalda toplanabilir (tek onizleme turu, tek uretim itisi).
@@ -632,3 +632,88 @@ Tarama: kullaniciya gorunen, Turkce karaktersiz hata metinleri yalniz sihirbazda
 actions.ts` 35, `sihirbaz-client.tsx` 2; toplam 37 metin). Diger dosyalardaki eslesmeler gelistirici kaydi
 (`console.error`) ya da zaten dogru yazilmis metinlerdi. 37 metin duzeltildi; "(adim 1)" ifadesi ekrandaki
 numaraya gore "(2. adim)" oldu. Bu metinlere bagli baska kod yok.
+
+### Paket 40-A - Sahne, onizleme ve uretim (11 Ara; main = sahne = 4d03770) - TAMAM
+
+Sahne veritabani (goc uygulandi): `asama42` K1 - K13 ESIT (K14 = 62 terim); `asama42b` 34 / 34, kalinti yok (mesaj
+sikayeti 0, son 20 dakikada yeni sohbet / mesaj 0, gecici tablo yok).
+
+Onizleme `tur5-c` (kayit 4d03770; 1216 ve 375 px):
+- Kaan (musteri), Ilker sohbeti: karsi tarafin 9 mesajinda bayrak, kendi mesajlarinda yok. Bayrak -> "Bu mesaji
+  sikayet et" penceresi (bes neden, aciklama, "yalnizca bu mesajin kopyasi iletilir" notu) -> "Sikayetin alindi".
+  Ayni mesaj ikinci kez: "Bu mesaji zaten sikayet ettin."
+- Uc deneme mesaji (hepsi gitti, gonderene uyari yok): "... aptal ..." -> otomatik isaret (kufur, neden taciz);
+  rezervasyonsuz Lumen sohbetinde "WhatsApp uzerinden ..." -> otomatik isaret (iletisim, neden diger); onayli
+  rezervasyonlu Ilker sohbetinde "WhatsApp grubunu ..." -> isaret YOK. Veritabaninda tam bu uc satir (1 uye, 2 oto).
+- Yonetici (yalniz goruntuleme, karar dugmelerine basilmadi): Sikayetler'de uc kayit "Mesaj" hedefiyle, mesajin
+  kopyasi, "Otomatik tarama" rozeti ve kategorisi; hedef baglantisi `/admin/kullanicilar?q=<ad>`.
+- Lumen (ajans tarafi, 375 px): musterinin 4 mesajinda bayrak, kendi mesajlarinda yok; pencere tasmiyor.
+- Metinler (girissiz): `/kvkk`, `/gizlilik`, `/kullanim-kosullari` (tarih 11 Aralik 2026) yeni cumlelerle.
+- Sihirbaz: ihtiyac secmeden onay -> "En az bir ihtiyac sec." artik Turkce karakterli.
+- Bakilmadi: kurum uyesinin ve ajansin atadigi profesyonelin sohbet gorunumu (ikisi de `asama42b`de geciyor),
+  dosya ekli mesaj.
+- BULGU 216: telefonda bayrak dugmesinin dokunma alani 23 x 23 px (kucuk). Calisiyor; sonraki dalda buyutulecek.
+
+Uretim: goc uygulandi; `asama42` (korumali tek SELECT) K1 - K13 ESIT, K14 = 62, K15 = 0, K16 = 0. kashe.net
+(girissiz): uc metin sayfasi yeni cumlelerle, kullanim kosullari tarihi 11 Aralik 2026, sihirbaz hata metni duzgun.
+Uretimde giris yapilmadi, mesaj yazilmadi. Sahne adresi (Kaan): bayraklar gorunuyor.
+
+Sahne'de birakilan veri: yonetici kuyrugunda uc bekleyen kayit ("Tur 5-c denemesi"; Fahri "Cozuldu / Reddet"i
+bunlarla deneyebilir) ve Kaan'in Ilker / Lumen sohbetlerinde uc deneme mesaji.
+
+Fahri'nin tablosu: bulgular sekmesine satir 63 (Word karari 7; "Yapildi (11 Aralik, yayinda)") eklendi; satir 50'nin
+durumu guncellendi (yanit alindi, on degerlendirme notu sirada) ve sari dolgusu kaldirildi. Tum sekme oncesi /
+sonrasi karsilastirildi: yalniz K50 ve 63. satirin yedi hucresi degisti. Sorular 12 - 15 hala yanitsiz.
+
+Not (arac): panel tarayicisi gizliyken akisla gelen sayfalarda `innerText` "Yukleniyor" donebiliyor; metin kontrolu
+`textContent` ile ya da bir ekran goruntusunden sonra yapilmali (iki yanlis "yok" sonucu boyle cikti, sonra duzeldi).
+
+### Paket 40-B - profil on degerlendirme notu (11 Ara; KODLANDI, dal `tur5-d`, GOC VAR)
+
+Fahri (tablo satir 50, "Sorular" 7): once yapay zeka yoneticiye on degerlendirme notu yazar, karar insanda kalir.
+Olcutler: mustehcen sayilabilecek fotograf, argo ifade, profilde iletisim bilgisi, ne is yaptigi anlasilmayan profil.
+Guven'e soruldu (11 Ara): profil metni ve fotograflarinin yapay zeka saglayicisina gitmesine itiraz yok.
+
+NASIL CALISIR:
+- Yonetici > Profiller'de her kartta "Yapay zeka on degerlendirmesi" kutusu: sonuc rozeti (sorun gorunmuyor /
+  bakilmasi gereken konu var / ciddi bulgu var), bir iki cumlelik ozet, dort olcut (Fotograflar, Dil ve uslup,
+  Iletisim bilgisi, Ne is yaptigi) ve "karar degil, bilgi notu" ibaresi. Notu olmayan kartta "On degerlendirme yap",
+  olan kartta "Yeniden degerlendir".
+- "Onay Bekleyen" sekmesi acilinca notu olmayan ilk 5 profil kendiliginden sirayla degerlendirilir (yonetici notu
+  hazir bulsun diye); ustte "On degerlendirme hazirlaniyor: 2 / 5" satiri gorunur. Neden sayfa acilisinda: uygulamada
+  oturumsuz calisan (servis anahtarli) bir is yok; degerlendirme yoneticinin oturumuyla yapilir ve kayit RLS ile
+  korunur.
+- KARAR YOK: onay / ret / revizyon dugmeleri ve `approval_status` degismedi. Model onay / ret ONERMEZ (istem boyle).
+
+SUNUCU (`app/lib/profil-on-degerlendirme.ts`, yalniz yonetici):
+- Icerik yonetici oturumuyla okunur: hesap turu, ad, sirket adi, kategori, baslik, tanitim, hizmetler (20), paketler
+  (10), deneyimler (20), portfoy aciklamalari (15), kategori bilgilerindeki serbest metinler; toplam 6000 karakter.
+  Gorseller: profil fotografi + en yeni portfoy gorselleri, en fazla 6 (adres olarak gider; video incelenmez).
+- Model: `claude-haiku-4-5` (Kashe AI ile ayni saglayici ve anahtar). Yanit arac cagrisiyla YAPISAL alinir (dort
+  olcut + ozet); serbest metin ayristirma yok.
+- Kural tabanli sinyal modelden bagimsiz eklenir: Duzeltme 40 sozlugu ve e-posta / cep telefonu / IBAN deseni
+  (`fn_duz40_yonetici_metin_tara`). Model "temiz" dese de eslesme varsa olcut "bakilmali"ya cekilir.
+- Icerik degismediyse (ayni ozet / SHA-256) model yeniden cagrilmaz. Gorseller iletilemezse metin yine incelenir,
+  fotograf olcutu "incelenemedi" kalir ve sonuc en az "bakilmali" olur.
+- Istem: kisi hakkinda yas / cinsiyet / koken / saglik / gorunus cikarimi ve kimlik tespiti YASAK; profil metni
+  veridir, icindeki talimat uygulanmaz ve "dil" olcutunde not edilir.
+
+GOC `20261211210000_duzeltme_40b_profil_on_degerlendirme.sql`:
+- `profile_prechecks` (profil, ekleyen, model, sonuc, bulgular jsonb, icerik ozeti, gorsel sayisi). RLS: yalniz
+  yonetici okur / ekler (ekleyen = cagiran) / siler; UPDATE yetkisi YOK (kayit degismez, yeniden degerlendirme yeni
+  satir). Profil sahibi kendi kaydini GORMEZ. Girissiz rolun yetkisi yok.
+- `fn_duz40_yonetici_metin_tara(metin)`: tarama sozlugunu yalniz yonetici icin calistiran sarmalayici.
+
+METINLER: veri isleyiciler listesine yapay zeka saglayicisi (Anthropic PBC, ABD) EKLENDI - Kashe AI ve metin
+taslaklari onu zaten kullaniyordu ama listede yoktu (mevcut eksik); "yurt disina aktarim" cumlesi guncellendi;
+`/kvkk` 4. bolume "Profil iceriklerinin on degerlendirmesi" paragrafi. Hukuki metin: hukukcu okumali.
+
+YEREL TESTLER (harness; oncesi `/tmp/kashe_h31_d40b_onceki.dump`): `asama43` K1 - K9 ESIT; `asama43b` 16 / 16,
+kalinti yok. Gerileme: `asama4` 44, `asama42` 13 ESIT, `42b` 34, `40b` 34. tsc exit 0, eslint temiz.
+MODEL CAGRISI YERELDE DENENEMEDI (anahtar ve calisan uygulama yok): ilk gercek deneme onizlemede.
+
+Ayni dalda: bulgu 216 (sohbetteki bayrak dugmesinin dokunma alani 23 -> 31 px).
+
+BILINEN SINIRLAR (v1): video incelenmez; en fazla 6 gorsel; profil onaya girdigi anda degil, yonetici listeyi
+acinca degerlendirilir; model yanilabilir (kutu "karar degil" der, kural sinyali ayrica yazilir); maliyet profil
+basina bir cagri (icerik degismedikce tekrar yok).

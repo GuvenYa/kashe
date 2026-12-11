@@ -46,6 +46,15 @@ export const THIRD_PARTY_PROCESSORS = [
     location: 'ABD',
     privacyUrl: 'https://resend.com/legal/privacy-policy',
   },
+  // Duzeltme 40-B: yapay zeka saglayicisi listede yoktu (Kashe AI ve metin
+  // taslaklari zaten kullaniyordu); profil on degerlendirmesiyle eklendi.
+  {
+    name: 'Anthropic PBC',
+    purpose:
+      'Yapay zeka destekli özellikler: etkinlik planlama asistanı, metin taslakları, onay bekleyen profillerin ön değerlendirmesi',
+    location: 'ABD',
+    privacyUrl: 'https://www.anthropic.com/legal/privacy',
+  },
 ];
 
 // Son güncelleme tarihi — yasal metinler değişince güncelle

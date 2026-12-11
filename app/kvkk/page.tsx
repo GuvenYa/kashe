@@ -111,6 +111,15 @@ export default function KvkkPage() {
             şikayet ettiği mesajlar yalnızca yetkili Kashe ekibi tarafından
             incelenir.
           </p>
+          {/* Duzeltme 40-B: profil on degerlendirmesi (Fahri, Sorular 7). */}
+          <p>
+            <strong>Profil içeriklerinin ön değerlendirmesi:</strong> Onaya
+            sunduğunuz profildeki metinler ve görseller, kullanım koşullarına
+            uygunluğun ön değerlendirmesi amacıyla, hizmet aldığımız yapay zeka
+            sağlayıcısı aracılığıyla otomatik olarak incelenebilir. Bu inceleme
+            yalnızca yetkili Kashe ekibine bilgi notu üretir; profilin onayı,
+            reddi ya da düzeltme istenmesi kararını Kashe ekibi verir.
+          </p>
 
           <h2>5. Kişisel Verilerin Toplanma Yöntemi ve Hukuki Sebebi</h2>
           <p>

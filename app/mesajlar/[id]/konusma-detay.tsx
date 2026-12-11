@@ -1152,7 +1152,9 @@ export function KonusmaDetay({
                         {formatMessageTime(msg.created_at)}
                       </p>
                       {!isMine && msg.sender_id !== currentUserId && (
-                        <span className="-my-1 -mr-1.5">
+                        // Bulgu 216: dokunma alani 23 px idi; dugme 8 px
+                        // ic boslukla 31 px olur, balon yuksekligi degismez.
+                        <span className="-my-2 -mr-2 [&>button]:p-2">
                           <SikayetButton
                             targetType="message"
                             targetId={msg.id}

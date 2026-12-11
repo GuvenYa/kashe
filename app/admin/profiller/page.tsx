@@ -6,6 +6,17 @@ import { ProfilOnayAksiyonlari } from './profil-onay-aksiyonlari';
 import { ProfilArama } from './profil-arama';
 import { AdminProfilOnizle } from './admin-profil-onizle';
 import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
+import { sonOnDegerlendirmeler } from '@/app/lib/on-degerlendirme-data';
+import { OnDegerlendirme, OnDegerlendirmeOtomatik } from './on-degerlendirme';
+
+/**
+ * Duzeltme 40-B: on degerlendirme eylemi bu sayfadan cagrilir ve gorselli
+ * model cagrisi birkac saniye surebilir; islev suresi buna gore uzatilir.
+ */
+export const maxDuration = 60;
+
+/** Sayfa acilisinda kendiliginden degerlendirilecek en fazla profil. */
+const OTOMATIK_ON_DEGERLENDIRME_SINIRI = 5;
 
 const ROLE_LABELS: Record<string, string> = {
   professional: 'Profesyonel',
@@ -172,6 +183,24 @@ export default async function AdminProfillerPage({
   const total = totalCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  /**
+   * Duzeltme 40-B (Fahri satir 50, "Sorular" 7): yapay zeka on degerlendirme
+   * notlari. Onay bekleyen sekmesinde notu OLMAYAN ilk birkac profil sayfa
+   * acilinca kendiliginden degerlendirilir (yonetici notu hazir bulsun);
+   * digerlerinde kartin dugmesi var. Karar yoneticide kalir.
+   */
+  const onDegerlendirmeler = await sonOnDegerlendirmeler(
+    supabase,
+    list.map((p) => p.id)
+  );
+  const otomatikIdler =
+    durum === 'pending' && !q
+      ? list
+          .filter((p) => !onDegerlendirmeler.has(p.id))
+          .slice(0, OTOMATIK_ON_DEGERLENDIRME_SINIRI)
+          .map((p) => p.id)
+      : [];
+
   function pageHref(n: number): string {
     const p = new URLSearchParams();
     if (durum !== 'pending') p.set('durum', durum);
@@ -259,6 +288,10 @@ export default async function AdminProfillerPage({
         </div>
       ) : (
         <>
+          <OnDegerlendirmeOtomatik
+            key={`${durum}-${page}`}
+            idler={otomatikIdler}
+          />
           <div className="space-y-4">
             {list.map((p) => {
               const displayName =
@@ -359,6 +392,11 @@ export default async function AdminProfillerPage({
                             Askıya al →
                           </Link>
                         </div>
+
+                        <OnDegerlendirme
+                          profilId={p.id}
+                          kayit={onDegerlendirmeler.get(p.id) ?? null}
+                        />
                       </div>
                     </div>
 

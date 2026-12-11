@@ -146,8 +146,9 @@ export default function GizlilikPage() {
 
         <LegalSubsection title="Yurt dışına aktarım">
           <p>
-            Yukarıda belirtilen Resend ve Vercel hizmetleri sebebiyle bazı
-            verilerin Amerika Birleşik Devletleri&apos;nde işlenmekte, Supabase
+            Yukarıda belirtilen Resend, Vercel ve Anthropic hizmetleri
+            sebebiyle bazı verilerin Amerika Birleşik Devletleri&apos;nde
+            işlenmekte, Supabase
             hizmeti üzerinden ise Avrupa Birliği (Frankfurt) sınırları içinde
             saklanmaktadır. Bu aktarımlar, KVKK madde 9 kapsamında ve
             hizmetin sunulması için gerekli olduğu ölçüde gerçekleştirilir.
