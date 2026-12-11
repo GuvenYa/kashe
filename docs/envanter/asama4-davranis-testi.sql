@@ -475,11 +475,16 @@ DO $$
 DECLARE
   n int; n2 int;
 BEGIN
-  -- anon: profiller herkese acik (uretim davranisi: "Profiles are viewable by everyone")
+  -- anon: profiles tablosunu sorgulayabilir (GRANT), ama Guvenlik 10'dan (11 Aralik 2026) beri yayinda OLMAYAN
+  -- profesyonel profili girissize kapalidir (eskiden "Profiles are viewable by everyone"); yayindakiler acik kalir.
+  -- pro1 bu noktada onayli ama yayinda degil.
   EXECUTE 'SET LOCAL ROLE anon';
   SELECT count(*) INTO n FROM public.profiles WHERE id = 'a0000000-0000-4000-8000-000000000002';
+  SELECT count(*) INTO n2 FROM public.profiles WHERE is_published = true;
   EXECUTE 'RESET ROLE';
-  IF n <> 1 THEN RAISE EXCEPTION 'anon profili goremedi (n=%)', n; END IF;
+  IF n <> 0 THEN RAISE EXCEPTION 'anon yayinda olmayan profili gordu (n=%)', n; END IF;
+  IF n2 <> (SELECT count(*) FROM public.profiles WHERE is_published = true) THEN
+    RAISE EXCEPTION 'anon yayindaki profilleri eksik gordu (%)', n2; END IF;
 
   -- authenticated (musteri): yalniz kendi sohbetleri (T2 + T4 = 2), baskasinin degil
   PERFORM set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000001', true);
@@ -506,7 +511,7 @@ BEGIN
   EXECUTE 'RESET ROLE';
   PERFORM set_config('request.jwt.claim.sub', '', true);
 
-  INSERT INTO t_sonuc VALUES (6, 'T6 GRANT + RLS', 'GECTI', 'anon profil okudu; musteri 2 sohbet/1 rezervasyon; pro2 0 sohbet; RPC cagrisi gecti');
+  INSERT INTO t_sonuc VALUES (6, 'T6 GRANT + RLS', 'GECTI', 'anon: yayinda olmayan profil kapali, yayindakiler acik; musteri 2 sohbet/1 rezervasyon; pro2 0 sohbet; RPC cagrisi gecti');
 EXCEPTION WHEN OTHERS THEN
   EXECUTE 'RESET ROLE';
   PERFORM set_config('request.jwt.claim.sub', '', true);

@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase-server';
 
 /**
- * Yonetici kapisi (Guvenlik 05, 11 Aralik 2026).
+ * Yonetici kapisi (Guvenlik 09, 11 Aralik 2026; ilk commit iletisinde "Guvenlik 05"
+ * diye gecer - o ad 6 Kasim paketine aitti).
  *
  * NEDEN: yetki kontrolu yalniz `app/admin/layout.tsx` icindeydi. Next.js
  * layout ile sayfayi AYNI ANDA cizer; layout `redirect()` dese bile sayfanin

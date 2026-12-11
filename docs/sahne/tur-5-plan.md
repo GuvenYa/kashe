@@ -28,7 +28,7 @@ Alti satirin ikisi gercek (biri beklenenden agir), dordu yanlis alarm.
 | 55 | Ana sayfadaki guven kartlari ile SSS celisiyor (iyzico / PCI-DSS var gibi; SSS "yakinda" diyor) | kashe.net'te goruldu. Dort kartin dordu de bugunku urunle uyusmuyor: e-Devlet dogrulamasi, iyzico / PCI-DSS, "is bitince odeme transferi", "7/24 destek" | DOGRU -> Duzeltme 36 |
 | 56 | 375 x 812'de mobil menude "Giris yap / Kayit ol" yok | kashe.net, 375 x 812, girissiz: menu acilinca "Giris yap" (y 554 - 604) ve "Uye ol" (y 616 - 664) kaydirmadan gorunuyor | YANLIS ALARM |
 | 57 | `/ajans/yetenek-havuzu` bos perde | Adres yok (404). Menudeki "Yetenek havuzu" `/ajans/havuz` adresine gider | YANLIS ALARM |
-| 58 | Kerem Oz'un /profil sayfasinda "Admin paneli" baglantisi var; /admin gercek Dashboard'u yukluyor | Kerem Oz ile bakildi: /profil'de admin baglantisi YOK ("Yonetim" profesyonel menusunun bolum basligi). /admin'in bir an gorunmesi ise GERCEK ve daha genis: Bolum 3 | KISMEN -> Guvenlik 05 |
+| 58 | Kerem Oz'un /profil sayfasinda "Admin paneli" baglantisi var; /admin gercek Dashboard'u yukluyor | Kerem Oz ile bakildi: /profil'de admin baglantisi YOK ("Yonetim" profesyonel menusunun bolum basligi). /admin'in bir an gorunmesi ise GERCEK ve daha genis: Bolum 3 | KISMEN -> Guvenlik 09 |
 | 59 | `/ajans/ekip` bos perde | Adres yok (404). Gercek adres `/ajans/ekipler` (menude "Ekip yonetimi") | YANLIS ALARM |
 | 60 | `/ajans/kazanc` bos perde | Adres yok (404). Menudeki "Kazanclar" `/kazanclarim` adresine gider | YANLIS ALARM |
 
@@ -38,7 +38,11 @@ Yanlis alarmlarin ortak nedeni: arac menu maddesine tiklamak yerine baslik adind
 Fahri'ye oneri (tabloya YAZILMADI; Guven iletecek): arac satirlari icin (1) "Durum" sutunu bos kalsin, (2) ekran goruntuleri
 Drive'a yuklenip baglantisi yazilsin, (3) arac adres yazmasin, menuden tiklasin, (4) satirda "arac" notu olsun.
 
-## 3. Guvenlik 05 - /admin sayfalari yonetici olmayana icerik gonderiyordu
+## 3. Guvenlik 09 - /admin sayfalari yonetici olmayana icerik gonderiyordu
+
+ADLANDIRMA NOTU: bu paket ilk yazildiginda "Guvenlik 05" denmisti; o ad 6 Kasim'daki dosya deposu paketine ait
+(`20261106140000_guvenlik_05_...`). Dogru sira: bu paket Guvenlik 09, veritabani devami Guvenlik 10. Dal adi
+(`guvenlik-05-admin-kapisi`) ve iki commit iletisi (e45c448, 6afd8b1) eski adla kaldi.
 
 ### Bulgu
 
@@ -100,28 +104,64 @@ icin Vercel adresi kisaltti (alt alan adi 63 karakteri asamaz): `kashe-git-<dal>
 Denenmeyen: sayfa katmaninin (ikinci katman) TEK BASINA calistigi; onizlemede proxy her istegi once karsiladigi icin
 ayri gorulemez. Kod incelemesiyle kapsaniyor (14 sayfanin ilk satiri `await yoneticiKapisi();`).
 
-### Guvenlik 05-B (ACIK, ayri paket): `profiles` okuma kurallari
+### Uretim (11 Ara; main = sahne = 6afd8b1) - TAMAM
 
-Sayfa kapaninca ayni liste genel (anon) anahtarla REST uzerinden hala okunabilir, cunku kok neden veritabaninda:
+Uretim sonrasi kontrol, kashe.net, girissiz, yalniz GET: `/admin` + 13 alt sayfa + `/admin/rapor` + 5 yol cesitlemesi
++ 2 RSC istegi = 22 istek, hepsi gercek yonlendirme (govde bos); izlenince `/`. (Duzeltme oncesi `/admin/kullanicilar`
+200, 182 139 bayt, 43 `tr`.) Ana sayfada yeni dort kart var, eski metinler yok. Sahne adresi de ayni commit'te:
+girissiz dort adres yonlendirme.
 
-- `profiles_okuma_guv04`: rolu profesyonel / ajans olan HER satir herkese acik (yayinda olmayan, onay bekleyen,
-  askidaki dahil).
-- `profiles_read_published`: `is_published = true` olan her satir (rol ne olursa olsun) herkese acik.
-- anon ve authenticated sutun yetkisinde `is_admin`, `suspended_at`, `approval_status`, `premium_tier`,
-  `premium_until` var.
+Uretimde DENENMEYEN: yonetici hesabiyla giris (uretimde parola yazilmiyor). Guven kendi yonetici hesabiyla
+kashe.net/admin'i acip bakacak. Fahri'nin tablosunda K55 ve K58 "Yapildi" olarak guncellendi.
 
-Yapilacak (goc + harness davranis testi + asama4 gerilemesi; uygulama taramasi gerekir):
+### Guvenlik 10 - yayinda olmayan saglayici kaydi yabanciya kapanir (YAZILDI, 11 Ara; dal ve uretim bekliyor)
 
-1. `is_admin`, `suspended_at`, `approval_status`, `premium_until` sutunlarini anon'dan (mumkunse authenticated'dan da)
-   geri al; uygulamanin bu sutunlari baskasinin satirinda okudugu yerleri RPC'ye / kendi satirina cevir.
-2. Yayinda olmayan profesyonel / ajans satirini yalniz sahibi, yonetici ve iliskili taraf (sohbet, rezervasyon,
-   ekip, teklif) gorsun: `profiles_okuma_guv04` ilk dalina `is_published` kosulu + `fn_guv04_profil_gorunur`
-   genisletmesi.
-3. Musteri satirlarinda `is_published` neden `true` (Sahne'de 26 musteri girissiz gorunuyor; uretimde 1): kayit
-   akisi mi, eski veri mi? Salt okunur sorguyla bakilacak.
+Kok neden incelemesi (yerel test veritabani; politika + sutun yetkisi + gorunum taramasi) bulguyu genisletti: liste
+yalniz `profiles`tan degil, dort tablodan okunabiliyordu.
 
-Not: 11 Ara'da Supabase panel oturumu kapaliydi; Sahne / uretim veritabani sorgusu yapilmadi (politikalar yerel
-harness'ten okundu, goc zinciri ayni). 05-B'ye baslarken panelde oturum acilmasi gerekiyor.
+| Tablo | Eski kural | Yabancinin okuyabildigi (yayinda OLMAYAN kayit icin) |
+|---|---|---|
+| `providers` | `providers_select_all` (USING true) | gorunen ad, slug, sehir, onay durumu, askiya alinma zamani, guven puani |
+| `professional_profiles` | `..._select_all` (USING true) | baslik, tanitim yazisi, deneyim, fiyat araligi |
+| `organization_profiles` | `..._select_all` (USING true) | hakkinda, ekip buyuklugu, asgari butce |
+| `profiles` | `profiles_okuma_guv04`: rolu profesyonel / ajans olan her satir | ad, fotograf, is_admin, onay / askiya alinma, premium, son gorulme |
+
+Zaten kapali olanlar (yalniz yayindaki profil icin acik): portfoy, hizmet, paket, deneyim, takvim, rol listesi.
+
+Yeni kural (`20261211120000_guvenlik_10_saglayici_gorunurlugu.sql`): saglayici kaydi (1) yayindaysa herkese, (2)
+sahibine, (3) yoneticiye, (4) iliskisi olana gorunur. Iliski `fn_guv10_saglayici_iliskili` ile sorulur: ayni kurulus,
+kurulus daveti, yetenek havuzu kaydi, sohbet (karsi taraf / atanan / mesaj yazari), rezervasyon (kisi ya da alici
+kurulus), teklif talebi, ilan basvurusu / daveti (iki yon), gonderilmis teklif dosyasi, ekip, aday listesi, RFP
+daveti, yorum. Alt tablolar `providers` satirinin gorunurlugune baglandi. `profiles`ta iki politika tek politikada
+sirali birlesti (yayinda -> kendi -> Guvenlik 04 iliskisi -> Guvenlik 10 iliskisi); boylece iliski fonksiyonu yayindaki
+satirlarda hic calismaz.
+
+Bilerek DISARIDA: favori, kisa liste, tedarikci baglantisi (tek tarafli kurulabildigi icin iliski sayilmaz; gizli
+saglayici bu listelerde adsiz / eksik gorunur). Uygulama taramasi: `providers` 6 dosyada, `v_providers_public` 19
+dosyada okunuyor; hepsi ya gorunurluk suzgeciyle (Kesfet, kategori, site haritasi, Kashe AI, Teklif Topla) ya da
+sahip / yonetici / iliski baglaminda. Uygulama kodu DEGISMEDI.
+
+Yerel test (11 Ara):
+
+- `asama40` (yapi): K1 - K10 ESIT. Eski politikalarla 7 FARKLI (kontrol calisiyor).
+- `asama40b` (davranis, 34 test): 34 / 34. Eski politikalarla 22 / 34 (beklenen 12 test kaliyor: girissiz 18 yayinda
+  olmayan kaydi okuyordu).
+- Gerileme: `asama4` 44 / 44 (T6 guncellendi: "girissiz her profili okur" beklentisi artik "yayinda olmayani okumaz,
+  yayindakileri okur"), `asama25b` 25, `26b` 26, `27b` 24, `28b` 32, `29b` 32, `30b` 10, `31b` 33, `32b` 9, `34b` 14,
+  `35b` 13, `36b` 14, `37b` 23, `38b` 31, `39b` 25: hepsi gecti.
+
+Kalan / bilinen:
+
+1. Sohbet ve teklif talebi musteri tarafindan tek tarafli acilabiliyor: kimligini (uuid) bilen biri yayinda olmayan
+   saglayiciya sohbet acip adini gorebilir. Kimlikler artik listelenemiyor; Guvenlik 04'teki musteri kuraliyla ayni
+   kabul. Istenirse sohbet acma kuralina "saglayici yayinda" kosulu eklenir (ayri is).
+2. Sutun yetkileri degismedi: yayindaki profilde `is_admin`, `premium_until`, `last_seen_at` hala okunabilir.
+   `is_admin` 33, `suspended_at` 57 dosyada (cogu kullanicinin KENDI satiri) okundugu icin sutunu kapatmak uygulama
+   degisikligi ister; ayri paket. Gecici kural: yonetici hesaplari yayinda profil ve yayinda ilan sahibi olmasin
+   (`asama40` K14 bunu sayar; uretimde 0 olmali).
+3. `service_addons_read_all` (USING true): yayinda olmayan profilin ek hizmet adlari / fiyatlari okunabiliyor;
+   `agency_members` (eski tablo) herkese acik. Dusuk; ayri is.
+4. Sahne ve uretim olcumu (kac kayit kapandi) panel oturumu acilinca `asama40` K11 - K14 ile alinacak.
 
 ## 4. Fahri'nin kararlari ve dogurdugu isler
 
@@ -181,8 +221,8 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 
 | Sira | Paket | Icerik | Engel |
 |---|---|---|---|
-| 1 | Guvenlik 05 + Duzeltme 36 | /admin kapisi; ana sayfa guven kartlari | Yok. YAZILDI, onizleme bekliyor |
-| 2 | Guvenlik 05-B | `profiles` okuma kurallari (goc) | Supabase paneli oturumu |
+| 1 | Guvenlik 09 + Duzeltme 36 | /admin kapisi; ana sayfa guven kartlari | URETIMDE (11 Ara; main = sahne = 6afd8b1) |
+| 2 | Guvenlik 10 | Yayinda olmayan saglayici kaydi yabanciya kapanir (goc, 4 tablo) | Yok. YAZILDI, Sahne + onizleme bekliyor |
 | 3 | 33 | Iptal gecmisi rozeti + KVKK cumlesi | Yok (Sorular 9 = A) |
 | 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | Yok (Sorular 11 = B) |
 | 5 | 35 | Duvar: 24 gorsel, kategori basina bir, tekrar yok; onay sayfasi | Yok (Sorular 10) |

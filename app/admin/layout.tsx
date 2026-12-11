@@ -14,7 +14,7 @@ export const metadata = {
 /**
  * Admin layout — panel kabuğu ve menü.
  *
- * DIKKAT (Guvenlik 05): buradaki is_admin kontrolu TEK BASINA koruma DEGILDIR.
+ * DIKKAT (Guvenlik 09): buradaki is_admin kontrolu TEK BASINA koruma DEGILDIR.
  * Next.js layout ile sayfayi ayni anda cizer; buradaki redirect() sayfanin
  * ciktisini durdurmaz. Asil kapi iki yerdedir:
  *   1. app/lib/supabase-middleware.ts (proxy): /admin istekleri cizimden once

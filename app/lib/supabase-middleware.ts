@@ -67,7 +67,7 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Guvenlik 05: /admin kapisi BURADA, sayfa cizilmeden once ve gercek bir
+  // Guvenlik 09: /admin kapisi BURADA, sayfa cizilmeden once ve gercek bir
   // 307 ile. Layout'taki redirect() sayfanin ciktisini durdurmuyordu (layout
   // ve sayfa ayni anda cizilir, akis 200 ile baslar); yonetici olmayan biri
   // admin sayfalarinin icerigini yanitin icinde okuyabiliyordu. Ikinci katman
