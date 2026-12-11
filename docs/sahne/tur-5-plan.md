@@ -80,6 +80,26 @@ Dogrulama: tsc temiz, eslint 0 hata. Onizlemede bakilacaklar:
 - Yonetici hesabi (`sahne+admin`, yalniz goruntuleme): Dashboard, Profiller, Kullanicilar, Itirazlar, Zeka aciliyor;
   hicbir karar dugmesine basilmaz.
 
+### Onizleme turu (11 Ara, commit e45c448) - TAMAM
+
+Onizleme adresi: `kashe-git-guvenlik-05-adm-ff1cc4-guvenyapicioglu-8124s-projects.vercel.app`. Dal adi uzun oldugu
+icin Vercel adresi kisaltti (alt alan adi 63 karakteri asamaz): `kashe-git-<dal>` 25 karaktere kesilir, araya
+`sha256("git-" + dal + proje)` degerinin ilk 6 hanesi girer. Kisa dal adi bu hesabi gerektirmez.
+
+| Kim | Ne denendi | Sonuc |
+|---|---|---|
+| Girissiz | 15 adres: `/admin` + 13 alt sayfa + `/admin/rapor` | Hepsi gercek yonlendirme (govde yok); izlenince `/` |
+| Girissiz | RSC / on-getirme basliklariyla `/admin/kullanicilar`, `/admin/profiller` | Yonlendirme, govde yok |
+| Girissiz | Yol cesitlemeleri: sonda `/`, cift `/`, `;x`, `.rsc`, `.segments/...`, `.txt`, `%20`, `/x/../` | Yonlendirme ya da 404; admin icerigi yok |
+| Girissiz | Buyuk harf (`/ADMIN`) | 404 |
+| Girissiz | Yuzde kodlu ilk harf (`/%61dmin/...`, `/admin%2F...`) | 500 "This page couldn't load", admin icerigi yok. Genel davranis: `/%66iyatlandirma` da 500, uretimde (eski kod) de ayni |
+| Yonetici olmayan (Kaan Erol) | Ayni 15 adres + RSC | Hepsi yonlendirme; `/mesajlar`, `/etkinliklerim`, `/profil` 200. Adres cubuguna `/admin/kullanicilar` yazinca ana sayfaya dusuyor |
+| Yonetici (`sahne+admin`, yalniz goruntuleme) | 14 sayfa | Hepsi 200, panel kabugu var; Kullanicilar 171 satir; Dashboard sayaclari ve "Talepten anlasmaya" karti dolu. Hicbir dugmeye basilmadi |
+| Girissiz | Ana sayfa guven kartlari (Duzeltme 36) | Dort yeni kart; 1024 px'te dort sutun, 375 px'te iki sutun, tasma yok |
+
+Denenmeyen: sayfa katmaninin (ikinci katman) TEK BASINA calistigi; onizlemede proxy her istegi once karsiladigi icin
+ayri gorulemez. Kod incelemesiyle kapsaniyor (14 sayfanin ilk satiri `await yoneticiKapisi();`).
+
 ### Guvenlik 05-B (ACIK, ayri paket): `profiles` okuma kurallari
 
 Sayfa kapaninca ayni liste genel (anon) anahtarla REST uzerinden hala okunabilir, cunku kok neden veritabaninda:
