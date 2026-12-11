@@ -74,7 +74,8 @@ export default function GizlilikPage() {
         <LegalSubsection title="Platform kullanım verileri">
           <LegalList
             items={[
-              { label: 'Mesajlaşma içerikleri', description: 'Diğer kullanıcılarla yaptığın yazışmalar; uyuşmazlık durumunda inceleme için saklanır.' },
+              // Duzeltme 40: mesaj denetimi (Fahri Word yaniti 7).
+              { label: 'Mesajlaşma içerikleri', description: 'Diğer kullanıcılarla yaptığın yazışmalar; uyuşmazlık durumunda inceleme için saklanır. Hakaret, tehdit ve iletişim bilgisi paylaşımı gibi kurallara aykırı içerikler için otomatik olarak taranabilir; işaretlenen ya da şikayet edilen mesajları yalnızca yetkili Kashe ekibi inceler.' },
               { label: 'Teklif ve rezervasyon kayıtları', description: 'Verdiğin/aldığın teklifler, rezervasyon bilgileri.' },
               { label: 'Değerlendirmeler', description: 'Bıraktığın ve aldığın yorum ile puanlamalar.' },
               // Duzeltme 33: iptal gecmisi rozeti (Fahri, Sorular 9).

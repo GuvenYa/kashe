@@ -298,9 +298,9 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | URETIMDE (11 Ara; main = sahne = 86140c6) |
 | 5 | 35 | Duvar: 24 gorsel, kategori basina bir, tekrar yok; onay sayfasi | Yok (Sorular 10) |
 | 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | URETIMDE (11 Ara; main = sahne = 86140c6) |
-| 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | KODLANDI (11 Ara; 38 ile ayni dalda) |
-| 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | KODLANDI (11 Ara; 37 ile ayni dal `tur5-b`) |
-| 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | Yok (metin taslagi hazir) |
+| 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | URETIMDE (11 Ara; main = sahne = 752154e) |
+| 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | URETIMDE (11 Ara; main = sahne = 752154e) |
+| 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) KODLANDI (11 Ara; dal `tur5-c`, goc var); 40-B (profil on degerlendirme notu) sirada |
 | 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | Sorular 12 - 14 |
 
 3 - 6 kucuk paketler; tek dalda toplanabilir (tek onizleme turu, tek uretim itisi).
@@ -545,4 +545,90 @@ Paket 37 (Kaan, musteri):
 - Bakilmadi: girissiz kullanicinin yaniti giris yonlendirmesinden sonra korunuyor mu (adres parametresi tasiniyor,
   kodda `girisBaglantisi`); kurum hesabi.
 
-Sahne'de birakilan veri: Kaan Erol'da "Tur 5-b denemesi (silinecek)" etkinligi (ikinci onizleme icin duruyor).
+Sahne'de birakilan veri: Kaan Erol'da "Tur 5-b denemesi (silinecek)" etkinligi (ikinci onizlemeden sonra IPTAL
+edildi; "Sonuclanmayan" sekmesinde durur).
+
+### Ikinci onizleme - `tur5-b` (11 Ara, kayit 752154e)
+
+- Ajans kamu profili (Lumen): "Hakkimda" altinda "Yaptigi etkinlik turleri" 6 cip. Turu olan baska ajansta (Beyaz
+  Guvercin) da var; profesyonel profili (Mert S.) eskisi gibi, ajans blogu yok. Hic tur isaretlememis ajansin
+  profiline bakilmadi (kosul `length > 0`).
+- Not: acilis yolunda gorunuyor, Tekil / Hibrit'e gecince kalkiyor, geri donunce geliyor.
+- Rozet: "Tum isi ajansa ver"de 5 ajans kartinda (Lumen, Zirve, Ritim, Pusula, Ekim); Nova ve Beyaz Guvercin'de yok;
+  Tekil yolda 0.
+
+### Uretim (11 Ara; main = sahne = 752154e) - TAMAM
+
+- Goc yok. kashe.net, girissiz: `/etkinlik-sihirbazi` soruyu uc secenekle gosteriyor; `kiminle=ajans` ile son adimda
+  ayni yanit secili. Uretimde profil sayfasi ACILMADI (goruntulenme sayaci), giris yapilmadi.
+- Sahne adresi: girissiz onay -> `/giris?redirect=...kiminle=ajans...` (yanit giris yonlendirmesinde korunuyor);
+  Lumen: formda 6 tur secili, kamu profilinde cipler, `/ajans`ta hatirlatma karti yok (turleri dolu).
+- Fahri'nin tablosu: bu iki karar Word belgesinden geldigi icin tabloda satiri yoktu; bulgular sekmesine 61 ve 62
+  eklendi (A, B, C, D, E, J, K sutunlari; "karar" turu, durum "Yapildi (11 Aralik, yayinda)"). Onceki 60 satirda
+  degisiklik yok (tum sekme oncesi / sonrasi karsilastirildi: 14 hucre, hepsi yeni satirlarda).
+- Yeni kucuk bulgular: 214 (mekan "Belirtilmedi" -> "Mekan araniyor"), 215 (hata metinlerinde Turkce karakter yok).
+
+### Paket 40-A - mesaj denetimi (11 Ara; KODLANDI, dal `tur5-c`, GOC VAR)
+
+Fahri'nin onayladigi uc adim (oneri belgesi madde 12, Word yaniti 7): (1) sohbette "Bu mesaji sikayet et"; sikayet
+yonetici kuyruguna duser, (2) gonderimde otomatik tarama; isaretlenen mesaj kuyruga duser, karari insan verir,
+(3) aydinlatma metni ve kullanim kosullarina cumle. Profil on degerlendirme notu (Sorular 7, satir 50) AYRI paket
+(40-B): goruntu incelemesi ve yapay zeka cagrisi gerektiriyor.
+
+BUGUNKU DURUM (inceleme):
+- `reports` yalniz ilan / profil / yorum tasiyordu. Yonetici `messages` satirlarini OKUYAMIYOR (RLS: yalniz sohbetin
+  taraflari); bu korundu.
+- Telefon / IBAN / e-posta zaten gonderimde ENGELLENIYOR (`app/lib/message-validation.ts`, uygulama katmani);
+  denemeler `message_violations` tablosuna yaziliyor ama hicbir ekranda okunmuyor (yonetici icin okuma politikasi
+  yok). Kufur / tehdit taramasi yoktu.
+- `reports_insert_own` politikasi uyeye `status`, `admin_note`, `resolved_*` alanlarini da doldurma izni veriyordu
+  (kendi sikayetini "cozuldu" diye ekleyebilirdi). Bu gocle kapandi.
+
+GOC `20261211190000_duzeltme_40_mesaj_denetimi.sql`:
+- `reports`: hedef turu `message`; `source` ('user' | 'auto'); `snapshot` (mesajin o anki kopyasi: govde, gonderen,
+  sohbet, tarih, tur, ek adi; otomatikte kategoriler ve terimler). Otomatik isarette `reporter_id` bos. Uc tutarlilik
+  kisiti, otomatik isaret icin mesaj basina tek satir (kismi benzersiz indeks).
+- `reports_insert_own` daraltildi: uye dogrudan yalniz kendi adina, bekleyen durumda, kopyasiz ve mesaj DISI sikayet
+  ekler. Mesaj sikayeti yalniz RPC ile.
+- `fn_duz40_mesaj_sikayet(mesaj, neden, aciklama)`: cagiran mesaji okuyabiliyorsa (taraf, atanan profesyonel, kurum
+  uyesi), mesaj kendisinin degilse ve sistem / teklif mesaji degilse sikayet acar; kopya gercek mesajdan alinir.
+- `moderation_terms` (62 terim; kufur, tehdit, iletisim): yalniz yonetici okur / yazar. Eslesme uc bicim: tam sozcuk,
+  kok (sozcuk bununla baslar), ifade. Metin `tr_katla` ile katlanir.
+- `fn_duz40_metin_tara(metin)`: sozluk + uc desen (e-posta, cep telefonu, IBAN). Kimseye EXECUTE yok.
+- `trg_duz40_mesaj_tara` (AFTER INSERT ON messages): eslesme varsa `source = 'auto'` satiri. Mesaji ENGELLEMEZ,
+  gonderene bir sey gostermez; tarama hatasi mesaji dusurmez. "iletisim" kategorisi, sohbette onayli / tamamlanmis
+  rezervasyon varsa isaretlenmez.
+- Tarama veritabaninda ve kural tabanli: mesaj icerigi platform disina (yapay zeka saglayicisina) GITMEZ.
+
+UYGULAMA:
+- `app/sikayet/actions.ts` `reportMessage` (RPC); `sikayet-button.tsx` mesaj hedefini tanir (baslik "Bu mesaji
+  sikayet et", "yalnizca bu mesajin kopyasi iletilir; karsi tarafa bildirim gitmez" notu).
+- `app/mesajlar/[id]/konusma-detay.tsx`: karsi tarafin mesaj balonunda saatin yaninda bayrak dugmesi. Kendi
+  mesajinda ve kurum gorunumunde kurum tarafinin mesajlarinda yok.
+- `app/admin/sikayetler/page.tsx`: "Mesaj" hedefi, "Otomatik tarama" rozeti ve kategorileri, "Mesajin kopyasi"
+  kutusu; hedef baglantisi gondereni Kullanicilar sayfasinda arar (askiya alma oradan). Sohbet acilmaz.
+- Metinler: `/kvkk` 4. bolume "Mesajlarin taranmasi" paragrafi; `/gizlilik` "Mesajlasma icerikleri" satiri;
+  `/kullanim-kosullari` 05. bolume paragraf (tarih 11 Aralik 2026). Hukuki metin: bir hukukcunun okumasi onerilir.
+
+YEREL TESTLER (harness `kashe_h31`, goc uygulandi; oncesi `/tmp/kashe_h31_d40_onceki.dump`):
+- `asama42` (yapi): K1 - K13 ESIT (K14 = 62 terim).
+- `asama42b` (davranis, 34 test): 34 / 34; kalinti yok. Bilerek zayiflatilmis kopyada (eski ekleme politikasi,
+  tetikleyici kapali, tarama fonksiyonu ve sozluk herkese acik) 19 / 34: test ayirt ediyor.
+- Gerileme: `asama4` 44, `asama40` 11 ESIT, `40b` 34, `asama41` 8 ESIT, `41b` 30, `31b` 33, `38b` 31, `39b` 25.
+- tsc exit 0, eslint temiz. Ekranda denenmedi (onizleme turu `tur5-c`).
+
+BILINEN SINIRLAR (v1):
+- Sozluk kural tabanli: aralara nokta / bosluk koyarak yazilan kufur ("a.q") ve dolayli hakaret yakalanmaz; bunun
+  icin sikayet dugmesi var. Yanlis isaret olabilir (karar insanda; yonetici "Reddet" der).
+- Yonetici yalniz isaretlenen mesaji gorur, oncesini / sonrasini gormez.
+- Sozlugu yonetmek icin ekran yok (tablo; yonetici yetkisiyle yazilabilir). Gerekirse sonraki pakete.
+- `message_violations` (engellenen telefon / IBAN / e-posta denemeleri) hala hicbir ekranda gorunmuyor.
+- Telefon / IBAN / e-posta engeli uygulama katmaninda; API'den dogrudan yazilan mesaj engeli asar ama artik
+  tetikleyici onu ISARETLER (rezervasyon oncesinde).
+
+### Bulgu 215 - hata metinlerinde Turkce karakter (11 Ara; DUZELTILDI, dal `tur5-c`)
+
+Tarama: kullaniciya gorunen, Turkce karaktersiz hata metinleri yalniz sihirbazda cikti (`app/etkinlik-sihirbazi/
+actions.ts` 35, `sihirbaz-client.tsx` 2; toplam 37 metin). Diger dosyalardaki eslesmeler gelistirici kaydi
+(`console.error`) ya da zaten dogru yazilmis metinlerdi. 37 metin duzeltildi; "(adim 1)" ifadesi ekrandaki
+numaraya gore "(2. adim)" oldu. Bu metinlere bagli baska kod yok.

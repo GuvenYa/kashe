@@ -103,7 +103,7 @@ export async function confirmEventFromWizard(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: 'Giris yapmalisin.' };
+  if (!user) return { success: false, error: 'Giriş yapmalısın.' };
 
   const { data: profil } = await supabase
     .from('profiles')
@@ -111,7 +111,7 @@ export async function confirmEventFromWizard(
     .eq('id', user.id)
     .single();
   if (profil?.suspended_at) {
-    return { success: false, error: 'Hesabin askida, etkinlik olusturamazsin.' };
+    return { success: false, error: 'Hesabın askıda, etkinlik oluşturamazsın.' };
   }
 
   // 1b) Kurulus atfi — yetki RLS'e birakilmaz, acik kontrol (anlasilir mesaj).
@@ -135,49 +135,49 @@ export async function confirmEventFromWizard(
   }).format(new Date());
 
   const eventType = (input.eventType || '').trim();
-  if (!eventType) return { success: false, error: 'Once etkinlik turunu sec.' };
+  if (!eventType) return { success: false, error: 'Önce etkinlik türünü seç.' };
 
   // FAZ 10b: gecerlilik TEK KAYNAK katmanindan. Varsayilan liste YALNIZ AKTIF
   // turler — yeni etkinlik kapatilmis bir turle acilamaz (eski davranis).
   const aktifTurler = await etkinlikTurleri();
   if (!aktifTurler.some((t) => t.key === eventType)) {
-    return { success: false, error: 'Etkinlik turu gecersiz.' };
+    return { success: false, error: 'Etkinlik türü geçersiz.' };
   }
 
   if (input.cityId != null) {
     if (!Number.isInteger(input.cityId) || input.cityId <= 0) {
-      return { success: false, error: 'Sehir gecersiz.' };
+      return { success: false, error: 'Şehir geçersiz.' };
     }
     const { data: sehirSatiri } = await supabase
       .from('turkish_cities')
       .select('id')
       .eq('id', input.cityId)
       .maybeSingle();
-    if (!sehirSatiri) return { success: false, error: 'Sehir gecersiz.' };
+    if (!sehirSatiri) return { success: false, error: 'Şehir geçersiz.' };
   }
 
   const baslangic = input.startDate?.trim() || undefined;
   const bitis = input.endDate?.trim() || undefined;
   if (baslangic) {
     if (!gecerliGun(baslangic)) {
-      return { success: false, error: 'Baslangic tarihi gecersiz.' };
+      return { success: false, error: 'Başlangıç tarihi geçersiz.' };
     }
     if (baslangic < bugun) {
-      return { success: false, error: 'Baslangic tarihi bugunden once olamaz.' };
+      return { success: false, error: 'Başlangıç tarihi bugünden önce olamaz.' };
     }
   }
   if (bitis) {
     if (!gecerliGun(bitis)) {
-      return { success: false, error: 'Bitis tarihi gecersiz.' };
+      return { success: false, error: 'Bitiş tarihi geçersiz.' };
     }
     if (baslangic && bitis < baslangic) {
       return {
         success: false,
-        error: 'Bitis tarihi baslangictan once olamaz.',
+        error: 'Bitiş tarihi başlangıçtan önce olamaz.',
       };
     }
     if (!baslangic && bitis < bugun) {
-      return { success: false, error: 'Bitis tarihi bugunden once olamaz.' };
+      return { success: false, error: 'Bitiş tarihi bugünden önce olamaz.' };
     }
   }
 
@@ -187,55 +187,55 @@ export async function confirmEventFromWizard(
       input.participantCount < 1 ||
       input.participantCount > 100000
     ) {
-      return { success: false, error: 'Katilimci sayisi gecersiz (1-100000).' };
+      return { success: false, error: 'Katılımcı sayısı geçersiz (1-100000).' };
     }
   }
 
   const butceMin = input.budgetMin;
   const butceMax = input.budgetMax;
   if (butceMin != null && (!Number.isFinite(butceMin) || butceMin < 0)) {
-    return { success: false, error: 'Butce alt siniri gecersiz.' };
+    return { success: false, error: 'Bütçe alt sınırı geçersiz.' };
   }
   if (butceMax != null && (!Number.isFinite(butceMax) || butceMax < 0)) {
-    return { success: false, error: 'Butce ust siniri gecersiz.' };
+    return { success: false, error: 'Bütçe üst sınırı geçersiz.' };
   }
   if (butceMin != null && butceMax != null && butceMin > butceMax) {
     return {
       success: false,
-      error: 'Butce alt siniri ust sinirdan buyuk olamaz.',
+      error: 'Bütçe alt sınırı üst sınırdan büyük olamaz.',
     };
   }
 
   const baslik = input.title?.trim() || undefined;
   if (baslik && baslik.length > 200) {
-    return { success: false, error: 'Baslik en fazla 200 karakter olabilir.' };
+    return { success: false, error: 'Başlık en fazla 200 karakter olabilir.' };
   }
   const ilce = input.district?.trim() || undefined;
   if (ilce && ilce.length > 100) {
-    return { success: false, error: 'Ilce en fazla 100 karakter olabilir.' };
+    return { success: false, error: 'İlçe en fazla 100 karakter olabilir.' };
   }
 
   if (
     input.venueStatus != null &&
     !MEKAN_DEGERLERI.includes(input.venueStatus)
   ) {
-    return { success: false, error: 'Mekan durumu gecersiz.' };
+    return { success: false, error: 'Mekan durumu geçersiz.' };
   }
 
   const roller = input.roles ?? [];
   if (roller.length === 0) {
-    return { success: false, error: 'En az bir ihtiyac sec.' };
+    return { success: false, error: 'En az bir ihtiyaç seç.' };
   }
   const slugKumesi = new Set<string>();
   for (const r of roller) {
     const slug = (r.slug || '').trim();
-    if (!slug) return { success: false, error: 'Ihtiyac listesi gecersiz.' };
+    if (!slug) return { success: false, error: 'İhtiyaç listesi geçersiz.' };
     if (slugKumesi.has(slug)) {
-      return { success: false, error: 'Ayni ihtiyac iki kez secilemez.' };
+      return { success: false, error: 'Aynı ihtiyaç iki kez seçilemez.' };
     }
     slugKumesi.add(slug);
     if (!Number.isInteger(r.quantity) || r.quantity < 1 || r.quantity > 50) {
-      return { success: false, error: 'Ihtiyac adedi 1-50 arasinda olmali.' };
+      return { success: false, error: 'İhtiyaç adedi 1-50 arasında olmalı.' };
     }
   }
   const { data: rolSatirlari } = await supabase
@@ -248,7 +248,7 @@ export async function confirmEventFromWizard(
   );
   const eksik = [...slugKumesi].filter((s) => !gecerliSluglar.has(s));
   if (eksik.length > 0) {
-    return { success: false, error: 'Secilen ihtiyaclardan biri gecersiz.' };
+    return { success: false, error: 'Seçilen ihtiyaçlardan biri geçersiz.' };
   }
 
   // 3) Taban surum (Anlat adimindan geldiyse)
@@ -260,14 +260,14 @@ export async function confirmEventFromWizard(
       .eq('id', input.baseVersionId)
       .maybeSingle();
     if (error || !data) {
-      return { success: false, error: 'Analiz bulunamadi, yeniden anlat.' };
+      return { success: false, error: 'Analiz bulunamadı, yeniden anlat.' };
     }
     taban = data as unknown as TabanSurum;
     if (!taban.is_current) {
-      return { success: false, error: 'Analiz bulunamadi, yeniden anlat.' };
+      return { success: false, error: 'Analiz bulunamadı, yeniden anlat.' };
     }
     if (input.briefId && input.briefId !== taban.brief_id) {
-      return { success: false, error: 'Analiz bulunamadi, yeniden anlat.' };
+      return { success: false, error: 'Analiz bulunamadı, yeniden anlat.' };
     }
   }
 
@@ -313,7 +313,7 @@ export async function confirmEventFromWizard(
       if (briefErr?.code === '42501' && orgId) {
         return { success: false, error: YETKI_HATASI };
       }
-      return { success: false, error: 'Kayit yapilamadi, tekrar dene.' };
+      return { success: false, error: 'Kayıt yapılamadı, tekrar dene.' };
     }
     briefId = (yeniBrief as { id: string }).id;
   } else if (orgId) {
@@ -327,7 +327,7 @@ export async function confirmEventFromWizard(
       .maybeSingle();
     if (briefOkuErr || !briefSatiri) {
       console.error('[eventspec] brief okuma', briefOkuErr);
-      return { success: false, error: 'Analiz bulunamadi, yeniden anlat.' };
+      return { success: false, error: 'Analiz bulunamadı, yeniden anlat.' };
     }
     const mevcutOrg = (briefSatiri as { organization_id: string | null })
       .organization_id;
@@ -344,7 +344,7 @@ export async function confirmEventFromWizard(
     } else if (mevcutOrg !== orgId) {
       return {
         success: false,
-        error: 'Bu analiz baska bir kurulusa bagli; yeniden anlat.',
+        error: 'Bu analiz başka bir kuruluşa bağlı; yeniden anlat.',
       };
     }
   }
@@ -465,7 +465,7 @@ export async function confirmEventFromWizard(
     .single();
   if (surumErr || !yeniSurum) {
     console.error('[eventspec] surum kaydi', surumErr);
-    return { success: false, error: 'Kayit yapilamadi, tekrar dene.' };
+    return { success: false, error: 'Kayıt yapılamadı, tekrar dene.' };
   }
   const versionId = (yeniSurum as { id: string }).id;
 
@@ -477,23 +477,23 @@ export async function confirmEventFromWizard(
     console.error('[eventspec] onay', error);
     const kod = error.code;
     if (kod === '23505') {
-      return { success: false, error: 'Bu analiz zaten onaylanmis.' };
+      return { success: false, error: 'Bu analiz zaten onaylanmış.' };
     }
     if (kod === '42501') {
-      return { success: false, error: 'Bu etkinligi onaylama yetkin yok.' };
+      return { success: false, error: 'Bu etkinliği onaylama yetkin yok.' };
     }
     if (kod === '22023') {
       return {
         success: false,
-        error: 'Etkinlik bilgileri gecersiz: ' + error.message,
+        error: 'Etkinlik bilgileri geçersiz: ' + error.message,
       };
     }
     if (kod === '23514') {
-      return { success: false, error: 'Tarih veya butce araligi gecersiz.' };
+      return { success: false, error: 'Tarih veya bütçe aralığı geçersiz.' };
     }
     return {
       success: false,
-      error: 'Onay sirasinda bir sorun oldu, tekrar dene.',
+      error: 'Onay sırasında bir sorun oldu, tekrar dene.',
     };
   }
 

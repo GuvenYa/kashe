@@ -102,6 +102,15 @@ export default function KvkkPage() {
             sağlayıcılara gösterilir. İptal nedeni, karşı taraf ve diğer
             ayrıntılar paylaşılmaz.
           </p>
+          {/* Duzeltme 40: mesaj denetimi (Fahri Word yaniti 7). */}
+          <p>
+            <strong>Mesajların taranması:</strong> Platform içi mesajlar;
+            hakaret, tehdit ve iletişim bilgisi paylaşımı gibi kullanım
+            koşullarına aykırı içeriklerin tespiti amacıyla otomatik olarak
+            taranabilir. Otomatik taramanın işaretlediği ya da bir kullanıcının
+            şikayet ettiği mesajlar yalnızca yetkili Kashe ekibi tarafından
+            incelenir.
+          </p>
 
           <h2>5. Kişisel Verilerin Toplanma Yöntemi ve Hukuki Sebebi</h2>
           <p>

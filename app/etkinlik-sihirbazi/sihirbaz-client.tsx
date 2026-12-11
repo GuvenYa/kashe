@@ -703,11 +703,11 @@ export function SihirbazClient({
   async function onayla() {
     setOnayHatasi(null);
     if (!tur) {
-      setOnayHatasi('Once etkinlik turunu sec (adim 1).');
+      setOnayHatasi('Önce etkinlik türünü seç (2. adım).');
       return;
     }
     if (secilenKategoriler.length === 0) {
-      setOnayHatasi('En az bir ihtiyac sec.');
+      setOnayHatasi('En az bir ihtiyaç seç.');
       return;
     }
     if (!oturumVar) {

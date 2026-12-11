@@ -373,7 +373,24 @@ export type BlogPost = {
   created_at: string;
   updated_at: string;
 };
-export type ReportTargetType = 'listing' | 'profile' | 'review';
+export type ReportTargetType = 'listing' | 'profile' | 'review' | 'message';
+/** Duzeltme 40: `user` = uye sikayeti, `auto` = gonderim anindaki otomatik tarama. */
+export type ReportSource = 'user' | 'auto';
+/**
+ * Mesaj sikayetinde mesajin O ANKI kopyasi (Duzeltme 40). Yonetici sohbeti
+ * okuyamaz; kuyrukta yalniz bu kopyayi gorur. `kategoriler` / `terimler`
+ * yalniz otomatik isarette dolar.
+ */
+export type ReportMessageSnapshot = {
+  govde?: string | null;
+  gonderen?: string | null;
+  sohbet?: string | null;
+  tarih?: string | null;
+  tur?: string | null;
+  ek_adi?: string | null;
+  kategoriler?: string[];
+  terimler?: string[];
+};
 export type ReportReason =
   | 'spam'
   | 'inappropriate'
@@ -384,7 +401,8 @@ export type ReportStatus = 'pending' | 'reviewing' | 'resolved' | 'dismissed';
 
 export type Report = {
   id: string;
-  reporter_id: string;
+  /** Otomatik isarette (`source = 'auto'`) sikayet eden yoktur. */
+  reporter_id: string | null;
   target_type: ReportTargetType;
   target_id: string;
   reason: ReportReason;
@@ -394,4 +412,6 @@ export type Report = {
   resolved_at: string | null;
   admin_note: string | null;
   created_at: string;
+  source: ReportSource;
+  snapshot: ReportMessageSnapshot | null;
 };

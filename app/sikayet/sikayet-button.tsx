@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useTransition } from 'react';
 import { createPortal } from 'react-dom';
-import { reportContent, type ReportResult } from './actions';
+import { reportContent, reportMessage, type ReportResult } from './actions';
 import type { ReportReason, ReportTargetType } from '@/app/lib/types';
 
 type Props = {
@@ -71,12 +71,16 @@ export function SikayetButton({
       return;
     }
     startTransition(async () => {
-      const result: ReportResult = await reportContent({
-        targetType,
-        targetId,
-        reason,
-        details,
-      });
+      // Duzeltme 40: mesaj sikayeti ayri yoldan gider (kopya DB'de alinir).
+      const result: ReportResult =
+        targetType === 'message'
+          ? await reportMessage({ messageId: targetId, reason, details })
+          : await reportContent({
+              targetType,
+              targetId,
+              reason,
+              details,
+            });
       if (result.success) {
         setDone(true);
       } else {
@@ -102,8 +106,8 @@ export function SikayetButton({
       <button
         type="button"
         onClick={handleOpen}
-        aria-label="Şikayet et"
-        title="Şikayet et"
+        aria-label={label}
+        title={label}
         className="text-ink-32 hover:text-danger transition-colors p-1"
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg">
@@ -144,7 +148,9 @@ export function SikayetButton({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="border-b border-line px-6 py-4 flex items-center justify-between">
-              <h2 className="font-display text-lg text-ink">Şikayet et</h2>
+              <h2 className="font-display text-lg text-ink">
+                {targetType === 'message' ? 'Bu mesajı şikayet et' : 'Şikayet et'}
+              </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -239,6 +245,13 @@ export function SikayetButton({
                     placeholder="Durumu kısaca açıkla..."
                   />
                 </div>
+
+                {targetType === 'message' && (
+                  <p className="text-xs text-ink-72 leading-relaxed">
+                    Kashe ekibine yalnızca bu mesajın bir kopyası iletilir;
+                    sohbetin geri kalanı açılmaz. Karşı tarafa bildirim gitmez.
+                  </p>
+                )}
 
                 {error && (
                   <div className="px-4 py-3 bg-danger-08 border border-danger/30 rounded-lg text-sm text-danger">

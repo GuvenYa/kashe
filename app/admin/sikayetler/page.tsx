@@ -32,6 +32,14 @@ const TARGET_LABEL: Record<ReportTargetType, string> = {
   listing: 'İlan',
   profile: 'Profil',
   review: 'Yorum',
+  message: 'Mesaj',
+};
+
+/** Duzeltme 40: otomatik taramanin kategorileri (`reports.snapshot.kategoriler`). */
+const TARAMA_KATEGORISI: Record<string, string> = {
+  kufur: 'Küfür / hakaret',
+  tehdit: 'Tehdit',
+  iletisim: 'İletişim bilgisi',
 };
 
 function formatRelative(iso: string): string {
@@ -86,9 +94,25 @@ export default async function AdminReportsPage({
 
   // Hedef detaylarını topla — target_type'a göre id'leri ayır, toplu çek
   const listingIds = reports.filter((r) => r.target_type === 'listing').map((r) => r.target_id);
-  const profileIds = reports.filter((r) => r.target_type === 'profile').map((r) => r.target_id);
+  // Duzeltme 40: mesaj sikayetinde gonderen, mesajin kopyasindan okunur
+  // (yonetici sohbeti acamaz; `messages` satirlari ona kapali).
+  const mesajGonderenIdleri = reports
+    .filter((r) => r.target_type === 'message')
+    .map((r) => r.snapshot?.gonderen)
+    .filter((v): v is string => typeof v === 'string' && v.length > 0);
+  const profileIds = [
+    ...new Set([
+      ...reports.filter((r) => r.target_type === 'profile').map((r) => r.target_id),
+      ...mesajGonderenIdleri,
+    ]),
+  ];
   const reviewIds = reports.filter((r) => r.target_type === 'review').map((r) => r.target_id);
-  const reporterIds = reports.map((r) => r.reporter_id);
+  // Otomatik isarette sikayet eden yok (`reporter_id` bos).
+  const reporterIds = [
+    ...new Set(
+      reports.map((r) => r.reporter_id).filter((v): v is string => !!v)
+    ),
+  ];
 
   const [listingsRes, profilesRes, reviewsRes, reportersRes] = await Promise.all([
     listingIds.length
@@ -116,7 +140,8 @@ export default async function AdminReportsPage({
     )
   );
 
-  function reporterName(id: string): string {
+  function reporterName(id: string | null): string {
+    if (!id) return 'Otomatik tarama';
     const p = reporterMap.get(id);
     if (!p) return 'Bilinmeyen';
     return p.full_name || p.email || 'İsimsiz';
@@ -138,6 +163,21 @@ export default async function AdminReportsPage({
           ? p.company_name
           : p?.full_name ?? '(silinmiş profil)';
       return { label: name, href: `/p/${r.target_id}` };
+    }
+    if (r.target_type === 'message') {
+      // Mesajin kendisine baglanti YOK (sohbet yoneticiye kapali). Baglanti,
+      // gondereni Kullanicilar sayfasinda arar (askiya alma oradan).
+      const g = r.snapshot?.gonderen
+        ? profileMap.get(r.snapshot.gonderen)
+        : undefined;
+      const ad =
+        (g?.role === 'business' || g?.role === 'agency') && g?.company_name
+          ? g.company_name
+          : (g?.full_name ?? null);
+      return {
+        label: ad ? `${ad} adlı kullanıcının mesajı` : '(silinmiş hesabın mesajı)',
+        href: ad ? `/admin/kullanicilar?q=${encodeURIComponent(ad)}` : null,
+      };
     }
     // review — yoruma doğrudan link yok, ait olduğu profile götür
     const rev = reviewMap.get(r.target_id);
@@ -170,6 +210,9 @@ export default async function AdminReportsPage({
         <p className="text-sm text-ink-72 mt-2">
           Kullanıcı şikayetlerini incele. Hedefe giderek mevcut araçlarla
           (ilanı kaldır, kullanıcıyı askıya al, yorumu sil) işlem alabilirsin.
+          Mesajlarda yalnız şikayet edilen ya da otomatik taramanın işaretlediği
+          mesajın kopyası görünür; sohbetin tamamı açılmaz. Otomatik işaret bir
+          karar değildir, kararı sen verirsin.
         </p>
       </div>
 
@@ -240,6 +283,11 @@ export default async function AdminReportsPage({
                       >
                         {STATUS_LABEL[report.status]}
                       </span>
+                      {report.source === 'auto' && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.14em] bg-paper-2 text-ink-72 border border-line">
+                          Otomatik tarama
+                        </span>
+                      )}
                     </div>
 
                     {/* Hedef */}
@@ -259,12 +307,40 @@ export default async function AdminReportsPage({
                     </p>
 
                     <p className="text-[12px] text-ink-72 font-mono">
-                      Şikayet eden: {reporterName(report.reporter_id)}
+                      {report.source === 'auto'
+                        ? `İşaretleyen: otomatik tarama${
+                            (report.snapshot?.kategoriler ?? []).length > 0
+                              ? ` (${(report.snapshot?.kategoriler ?? [])
+                                  .map((k) => TARAMA_KATEGORISI[k] ?? k)
+                                  .join(', ')})`
+                              : ''
+                          }`
+                        : `Şikayet eden: ${reporterName(report.reporter_id)}`}
                       <span className="text-ink-50 mx-2">·</span>
                       {formatRelative(report.created_at)}
                     </p>
                   </div>
                 </div>
+
+                {/* Duzeltme 40 — mesajin kopyasi (sikayet / isaret anindaki hali). */}
+                {report.target_type === 'message' && report.snapshot && (
+                  <div className="bg-paper-2/50 border border-line rounded-xl p-3 mb-3">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-50 mb-1">
+                      Mesajın kopyası
+                      {report.snapshot.tarih
+                        ? ` · ${formatRelative(report.snapshot.tarih)}`
+                        : ''}
+                    </p>
+                    <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap break-words">
+                      {report.snapshot.govde || '(metinsiz mesaj)'}
+                    </p>
+                    {report.snapshot.ek_adi && (
+                      <p className="text-[12px] text-ink-72 mt-1.5">
+                        Ek dosya: {report.snapshot.ek_adi}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Açıklama */}
                 {report.details && (

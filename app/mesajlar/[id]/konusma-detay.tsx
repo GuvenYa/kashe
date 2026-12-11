@@ -25,6 +25,7 @@ import {
 import { TEKLIF_DURUM_ETIKETLERI } from '@/app/ajans/teklifler/teklif-data';
 import { createClient } from '@/app/lib/supabase-browser';
 import { MediaLightbox } from '@/app/components/media-lightbox';
+import { SikayetButton } from '@/app/sikayet/sikayet-button';
 import type { Message } from '@/app/lib/types';
 import type { BriefSatiri } from '@/app/lib/brief-ozet';
 import {
@@ -1135,13 +1136,33 @@ export function KonusmaDetay({
                         {msg.body}
                       </p>
                     )}
-                    <p
-                      className={`text-[10px] mt-1 ${
-                        isMine ? 'text-paper/70' : 'text-ink-50'
+                    {/* Duzeltme 40 (Fahri Word yaniti 7): karsi tarafin mesaji
+                        sikayet edilebilir. Kendi mesajinda (ve kurum gorunumunde
+                        kurum tarafinin mesajlarinda) dugme yok. */}
+                    <div
+                      className={`mt-1 flex items-center gap-3 ${
+                        isMine ? '' : 'justify-between'
                       }`}
                     >
-                      {formatMessageTime(msg.created_at)}
-                    </p>
+                      <p
+                        className={`text-[10px] ${
+                          isMine ? 'text-paper/70' : 'text-ink-50'
+                        }`}
+                      >
+                        {formatMessageTime(msg.created_at)}
+                      </p>
+                      {!isMine && msg.sender_id !== currentUserId && (
+                        <span className="-my-1 -mr-1.5">
+                          <SikayetButton
+                            targetType="message"
+                            targetId={msg.id}
+                            isLoggedIn
+                            variant="icon"
+                            label="Bu mesajı şikayet et"
+                          />
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

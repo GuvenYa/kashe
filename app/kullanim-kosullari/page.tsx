@@ -22,6 +22,8 @@ export default function KullanimKosullariPage() {
       eyebrow="Hukuki · Sözleşme"
       title="Kullanım Koşulları"
       subtitle="Kashe'yi kullanırken geçerli olan kuralları, hak ve yükümlülüklerini burada sade bir dille anlatıyoruz."
+      // Duzeltme 40: 05. bolume mesaj denetimi paragrafi eklendi.
+      sonGuncelleme="11 Aralık 2026"
     >
       <LegalSection number="01" title="Genel Tanımlar">
         <p>
@@ -126,6 +128,14 @@ export default function KullanimKosullariPage() {
           Bu kural, hem müşterinin hem profesyonelin çıkarınadır: anlaşmazlık
           durumunda yaşananların izi platformda olur, dolandırıcılık riski
           azalır, kalite kontrolü mümkün olur.
+        </p>
+        {/* Duzeltme 40: mesaj denetimi (Fahri Word yaniti 7). */}
+        <p>
+          Mesajlar; hakaret, tehdit ve platform dışına yönlendirme gibi bu
+          Koşullara aykırı içeriklerin tespiti için otomatik olarak
+          taranabilir. Karşı tarafın bir mesajını sohbetin içinden şikayet
+          edebilirsin. İşaretlenen ya da şikayet edilen mesajlar yalnızca
+          yetkili Kashe ekibi tarafından incelenir.
         </p>
       </LegalSection>
 
