@@ -173,14 +173,15 @@ DO $$ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------- tek tarafli sohbet yetmez
--- T6 profesyonel kendi kimligiyle (RLS izin veriyor) m ile sohbet satiri acar
+-- T6 m ile pro arasinda musteri mesaji OLMAYAN bir sohbet satiri var.
+-- Guvenlik 11'den once profesyonel bu satiri kendi kimligiyle acabiliyordu
+-- (bulgu 212); artik acamaz (asama44b), satir burada ustun kullaniciyla
+-- eklenir. Kural yine sinanir: satir tek basina iliski sayilmaz.
 DO $$ DECLARE v_id uuid; BEGIN
-  PERFORM pg_temp.kimlik(pg_temp.fx('pro'));
   INSERT INTO public.conversations (customer_id, professional_id)
   VALUES (pg_temp.fx('m'), pg_temp.fx('pro')) RETURNING id INTO v_id;
-  PERFORM pg_temp.kimlik(NULL);
   INSERT INTO fx VALUES ('sohbet', v_id);
-  INSERT INTO sonuc VALUES (6, 'profesyonelin tek tarafli actigi sohbet', '(yok)', pg_temp.sor(pg_temp.fx('pro'), ARRAY[pg_temp.fx('m')]));
+  INSERT INTO sonuc VALUES (6, 'musteri mesaji olmayan sohbet satiri', '(yok)', pg_temp.sor(pg_temp.fx('pro'), ARRAY[pg_temp.fx('m')]));
 END $$;
 
 -- T7 profesyonel o sohbete kendisi yazar
@@ -287,14 +288,13 @@ DO $$ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------- kurum
--- T23 profesyonel kurumla tek tarafli sohbet acar; yetmez
+-- T23 kurumla pro arasinda kurum tarafinin mesaji OLMAYAN sohbet satiri
+-- (ustun kullaniciyla eklenir, T6 ile ayni gerekce); yetmez
 DO $$ DECLARE v_id uuid; BEGIN
-  PERFORM pg_temp.kimlik(pg_temp.fx('pro'));
   INSERT INTO public.conversations (customer_id, professional_id)
   VALUES (pg_temp.fx('kurum'), pg_temp.fx('pro')) RETURNING id INTO v_id;
-  PERFORM pg_temp.kimlik(NULL);
   INSERT INTO fx VALUES ('kurum_sohbet', v_id);
-  INSERT INTO sonuc VALUES (23, 'kurumla tek tarafli sohbet', '(yok)', pg_temp.sor(pg_temp.fx('pro'), ARRAY[pg_temp.fx('kurum')]));
+  INSERT INTO sonuc VALUES (23, 'kurumla mesajsiz sohbet satiri', '(yok)', pg_temp.sor(pg_temp.fx('pro'), ARRAY[pg_temp.fx('kurum')]));
 END $$;
 
 -- T24 kurumun uyesi kurum adina yazar (kendi kimligiyle, RLS ile)

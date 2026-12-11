@@ -300,8 +300,9 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | URETIMDE (11 Ara; main = sahne = 86140c6) |
 | 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | URETIMDE (11 Ara; main = sahne = 752154e) |
 | 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | URETIMDE (11 Ara; main = sahne = 752154e) |
-| 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) URETIMDE (11 Ara; main = sahne = 4d03770); 40-B (profil on degerlendirme notu) KODLANDI (11 Ara; dal `tur5-d`, goc var) |
+| 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) URETIMDE (11 Ara; main = sahne = 4d03770); 40-B (profil on degerlendirme notu) URETIMDE (12 Ara; main = sahne = ae388dc) |
 | 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | Sorular 12 - 14 |
+| 11 | Guvenlik 11 + Duzeltme 42 | Sohbet acma kurali (bulgu 212); mekan "Belirtilmedi" (bulgu 214) | KODLANDI (12 Ara; dal `tur5-e`, iki goc, uygulama kodu degismedi) |
 
 3 - 6 kucuk paketler; tek dalda toplanabilir (tek onizleme turu, tek uretim itisi).
 
@@ -668,7 +669,7 @@ sonrasi karsilastirildi: yalniz K50 ve 63. satirin yedi hucresi degisti. Sorular
 Not (arac): panel tarayicisi gizliyken akisla gelen sayfalarda `innerText` "Yukleniyor" donebiliyor; metin kontrolu
 `textContent` ile ya da bir ekran goruntusunden sonra yapilmali (iki yanlis "yok" sonucu boyle cikti, sonra duzeldi).
 
-### Paket 40-B - profil on degerlendirme notu (11 Ara; KODLANDI, dal `tur5-d`, GOC VAR)
+### Paket 40-B - profil on degerlendirme notu (11 Ara; dal `tur5-d`, GOC VAR; URETIMDE - asagidaki son bolum)
 
 Fahri (tablo satir 50, "Sorular" 7): once yapay zeka yoneticiye on degerlendirme notu yazar, karar insanda kalir.
 Olcutler: mustehcen sayilabilecek fotograf, argo ifade, profilde iletisim bilgisi, ne is yaptigi anlasilmayan profil.
@@ -717,3 +718,82 @@ Ayni dalda: bulgu 216 (sohbetteki bayrak dugmesinin dokunma alani 23 -> 31 px).
 BILINEN SINIRLAR (v1): video incelenmez; en fazla 6 gorsel; profil onaya girdigi anda degil, yonetici listeyi
 acinca degerlendirilir; model yanilabilir (kutu "karar degil" der, kural sinyali ayrica yazilir); maliyet profil
 basina bir cagri (icerik degismedikce tekrar yok).
+
+### Paket 40-B - Sahne, onizleme ve uretim (11 - 12 Ara; main = sahne = ae388dc) - TAMAM
+
+SAHNE VERITABANI (goc sonrasi): `asama43` K1 - K9 ESIT; `asama43b` 16 / 16.
+
+ONIZLEME (`tur5-d`, yonetici hesabi YALNIZ GORUNTULEME; onay / ret / revizyon dugmelerine basilmadi):
+- "Onay Bekleyen" acilinca notu olmayan profiller kendiliginden degerlendirildi (ilk 5, ~40 sn); kart dugmesi
+  calisiyor; diger sekmelerde dugme var, kendiliginden calisma yok. Gorseller adres olarak iletiliyor ve inceleniyor.
+- `/kvkk` paragrafi ve `/gizlilik` isleyici listesi (Anthropic PBC) gorunuyor; bayrak dugmesi 375 px'te 31 x 31 px.
+
+NOT KALITESI - dort duzeltme kaydi (hepsi `app/lib/profil-on-degerlendirme.ts`; model cagrisi yalniz onizlemede
+denenebildigi icin her biri ayri kayit):
+1. `eb3cba9` - Model yasaga ragmen "Onaya hazirdir." gibi karar cumleleri yazdi; ilgisiz gorseli fotograf
+   olcutunde "ciddi" saydi, "unlu kisiler" gibi kimlik cikarimi yapti; ozet bazen ham JSON geldi. Istem
+   sertlestirildi, karar cumleleri kayittan once ayiklaniyor (`kararsiz`), ozet duz metne indiriliyor (`ozetOku`).
+   Ozete `ISTEM_SURUMU` eklendi: istem degisince eski kayit "icerik ayni" sayilmaz.
+2. `131b24b` - Bir notta ozet bos, uc olcut aciklamasiz "bakilmali" kaydedildi (eksik model yaniti). Eksik yanit
+   artik KAYDEDILMEZ: cagri bir kez yinelenir, yine eksikse "On degerlendirme okunamadi" hatasi doner. "Yonetici
+   ... incelemeli / ... onerilir" turu talimat cumleleri de ayiklaniyor (gozlem ayni cumledeyse kalir).
+3. `ad0b3c8` - Eksik yanitin nedeni Vercel calisma kayitlarindan goruldu: model yalniz fotograf olcutunu ust
+   duzeyde dondurdu (`eksik yanit ... dil,iletisim,aciklik`, stop_reason tool_use). Arac semasi IC ICE nesneden
+   DUZ alanlara cevrildi (`fotograf_durum`, `fotograf_not`, ...); okuyucu yanlis yere dusen alanlari da topluyor
+   (`alanlariTopla`). Uzun not kelime ortasinda degil son tam cumlede kesiliyor.
+4. `ae388dc` - Model fotograf kaynak / lisans notlarini iletisim ihlali sayip "ciddi" dedi (Sahne test
+   gorsellerinin aciklamalari). Isteme "kaynak / lisans notu iletisim bilgisi degildir" eklendi. "Ciddi" artik
+   yalniz acik icerik ihlalinde kalir: iletisimde kural eslesmesi yoksa ve aciklikta her durumda "dikkat"e iner
+   (not yine gosterilir). Sicaklik 0.
+Son turda 6 profilde not ilk denemede ve tam uretildi; kayitlarda yeni hata yok; karar / talimat cumlesi yok.
+
+KALAN (bilinen): model ilgisiz portfoy gorselini bazen yine fotograf olcutunde "bakilmali" sayiyor (kural:
+"ne is yaptigi" olcutune yazmasi); arada yazim hatasi yapiyor; gorselin ustune yazilmis telefon numarasini kural
+goremez, o durum "ciddi" degil "bakilmali" gorunur. Sahne test profilleri lisans notlu arsiv gorselleri
+kullandigi icin oradaki notlarin cogu "bakilmasi gereken konu var" cikar.
+
+URETIM (12 Ara): goc uygulandi; korumali tek SELECT ile `asama43` K1 - K9 ESIT (K10 = 0, K11 = 0: henuz not yok).
+kashe.net (girissiz): `/gizlilik` isleyici listesi ve yurt disina aktarim cumlesi, `/kvkk` paragrafi guncel.
+Sahne adresi yeni surumu sunuyor. URETIMDE DAVRANIS DENENMEDI (kural): ilk gercek not, bir yonetici uretimde
+"Onay Bekleyen" sekmesini actiginda uretilecek.
+Ayni birlestirmede: `/gizlilik` yazim duzeltmesi ("bazi verilerin ... islenmekte" -> "bazi verileriniz ...").
+
+### Guvenlik 11 + Duzeltme 42 (12 Ara; KODLANDI, dal `tur5-e`, IKI GOC, uygulama kodu DEGISMEDI)
+
+Fahri'nin yanitini beklemeyen iki kucuk is (Guven onayi, 12 Ara): bulgu 212 ve bulgu 214.
+
+GUVENLIK 11 - sohbet acma kurali, profesyonel tarafi (`20261212090000_guvenlik_11_sohbet_acma_kurali.sql`):
+- Eski "Professionals create conversations as professional" ekleme politikasinin kosulu yalniz
+  `professional_id = auth.uid()` idi: profesyonel / ajans kimligini bildigi herhangi bir kullaniciyla sohbet satiri
+  acabiliyordu (bulgu 212). Satir baska kurallarda "iliski" sayildigi icin (Guvenlik 04, Guvenlik 10) tek tarafli
+  iliski kurmanin yoluydu; Duzeltme 33 kendi tarafini mesaj sartiyla kapatmisti.
+- Yeni politika `conversations_insert_teklif_topla_alicisi`: ayni iki kosul + `fn_guv11_teklif_topla_alicisi(customer_id)`.
+  Fonksiyon (SECURITY DEFINER, yalniz uyeler): cagiran, o musterinin ACIK (`active`) teklif topla talebinin henuz
+  yanitlamamis (`sent` / `viewed`) alicisi mi? `submitOffer`in aradigi durumla ayni; uygulama bu yolu baska yerde
+  kullanmiyor (tarama: `conversations` eklemesi uc yerde; ikisi musteri tarafi).
+- Musteri tarafi (`conversations_insert_customer`) DEGISMEDI. Musterinin yayinda olmayan saglayiciya sohbet acabilmesi
+  bilinen kabul olarak duruyor (Bolum 3 "Kalan / bilinen" 1).
+- "Ajansim uzerinden" yonlendirmede alici satiri ajansindir; ajans sohbeti acar (testte var).
+
+DUZELTME 42 - mekan "Belirtilmedi" (`20261212091000_duzeltme_42_mekan_belirtilmedi.sql`):
+- `events.venue_status` NOT NULL DEFAULT 'searching' idi ve `create_event_from_spec` bos degeri 'searching'e
+  ceviriyordu; sihirbazda mekan bos birakilan etkinlik sayfada "Mekan araniyor" gorunuyordu (bulgu 214).
+- Sutun bos kalabilir, varsayilan kalkti: NULL = belirtilmedi. Etkinlik sayfasi NULL icin zaten "Belirtilmedi"
+  yaziyor. Fonksiyonda TEK satir degisti (govde FAZ 4c dosyasindan kopyalandi).
+- GERI DOLDURMA (uretim verisine dokunur; Guven'e soruldu): surumunde (`event_spec_versions.spec_jsonb`) mekan durumu
+  olmayan ve 'searching' yazilmis etkinlikler NULL'a cekilir. Kullanicinin sectigi "Mekan araniyor" (surumde yazili)
+  ve surumu olmayan etkinlikler DEGISMEZ. `updated_at` oynamaz (tetikleyici goc icinde kapatilip acilir).
+
+YEREL TESTLER (harness; oncesi `/tmp/kashe_h31_t5e_onceki.dump`):
+- `asama44` (yapi) K1 - K8 ESIT; goc oncesi durumda 5 FARKLI (kontrol calisiyor).
+- `asama44b` (davranis) 23 / 23, kalinti yok. Zayiflatilmis kopyalar: eski politika geri konunca 17 / 23, onay
+  fonksiyonu eski haline donunce 21 / 23.
+- Geri doldurma ayri kopyada alti kurguyla sinandi: surumde yok -> NULL; surumde bos metin -> NULL; surumde
+  `searching` / `confirmed` -> ayni; surumsuz -> ayni; surumde yok ama `not_needed` -> ayni; hepsinde `updated_at`
+  ayni; goc ikinci kez calisinca 0 satir.
+- `asama41b` GUNCELLENDI: T6 ve T23'te sohbet satirini profesyonel kendi kimligiyle aciyordu, yeni kuralla acamaz;
+  satir artik ustun kullaniciyla eklenir (kural yine sinanir: satir tek basina iliski sayilmaz). 30 / 30.
+- Gerileme: `asama4` 44; `30b` 10, `31b` 33, `32b` 9, `34b` 14, `35b` 13, `36b` 14, `37b` 23, `38b` 31, `39b` 25,
+  `40b` 34, `42b` 34, `43b` 16; yapi kontrolleri 31, 38, 39, 40, 41, 42, 43 ESIT.
+ONIZLEMEDE BAKILACAK (uygulama kodu degismedi; Sahne adresi de olur): sihirbazda mekan bos -> sayfada "Belirtilmedi";
+teklif topla yanitinda yeni sohbet aciliyor; musteri "Teklif Al" ile sohbet aciyor.
