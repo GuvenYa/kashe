@@ -12,6 +12,11 @@ type Props = {
   title: string;
   subtitle: string;
   children: ReactNode;
+  /**
+   * Sayfanin kendi guncelleme tarihi (Duzeltme 33: gizlilik metni degisti,
+   * kullanim kosullari degismedi). Verilmezse ortak tarih yazilir.
+   */
+  sonGuncelleme?: string;
 };
 
 /**
@@ -23,6 +28,7 @@ export function LegalPageShell({
   title,
   subtitle,
   children,
+  sonGuncelleme = LEGAL_LAST_UPDATED,
 }: Props) {
   return (
     <>
@@ -50,7 +56,7 @@ export function LegalPageShell({
               {subtitle}
             </p>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-50 mt-4">
-              Son güncelleme · {LEGAL_LAST_UPDATED}
+              Son güncelleme · {sonGuncelleme}
             </p>
           </div>
 

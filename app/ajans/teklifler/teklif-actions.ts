@@ -184,6 +184,31 @@ export async function updateProposalFields(input: {
   const { supabase, user } = await oturum();
   if (!user) return { success: false, error: 'Giriş yapmalısın.' };
 
+  // Duzeltme 34-H (Fahri satir 46; Sorular 11 = B): alici e-postasi BASKA
+  // birinin adresine cevrildiyse rehber bagi eski kisiyi gostermeye devam
+  // etmesin. Bag dusunce baslikta "Kisi olarak ekle" yeniden cikar; yeni
+  // alici rehbere oradan eklenir. Kisinin e-postasi yoksa (kullanici eksik
+  // bilgiyi tamamliyor) ya da alan bosaltildiysa bag korunur.
+  const yeniEposta =
+    typeof govde.client_email === 'string'
+      ? govde.client_email.toLowerCase()
+      : null;
+  if (yeniEposta) {
+    const { data: bagData } = await supabase
+      .from('proposals')
+      .select('buyer_contact_id, contacts(email)')
+      .eq('id', input.proposalId)
+      .maybeSingle();
+    const bag = bagData as unknown as {
+      buyer_contact_id: string | null;
+      contacts: { email: string | null } | null;
+    } | null;
+    const kisiEposta = bag?.contacts?.email?.trim().toLowerCase() || null;
+    if (bag?.buyer_contact_id && kisiEposta && kisiEposta !== yeniEposta) {
+      govde.buyer_contact_id = null;
+    }
+  }
+
   const { error } = await supabase
     .from('proposals')
     .update(govde)
@@ -196,6 +221,106 @@ export async function updateProposalFields(input: {
   revalidatePath(`/ajans/teklifler/${input.proposalId}`);
   revalidatePath('/ajans/teklifler');
   return { success: true };
+}
+
+/**
+ * Duzeltme 34-H (Fahri satir 46; Sorular 11 = B): alici REHBERDEN secilir ya da
+ * baska bir kisiyle DEGISTIRILIR.
+ *
+ * Eskiden rehber bagi tek seferlikti ("Kisi olarak ekle"); bag kurulduktan
+ * sonra baska kisi secilemiyor, yazilan yeni ad eski kisiye bagli kaliyordu.
+ * Kisi secilince `buyer_contact_id` ile birlikte ad ve e-posta o kisiden
+ * dolar (teklif e-postasi ve belgedeki alici bunlardan okunur). `contactId`
+ * bos ise yalniz bag kalkar; yazili ad / e-posta durur.
+ *
+ * Yalniz DOGRUDAN teklifte: RFP yanitinda alici kurulustur, talepten acilan
+ * teklifte sohbetin musterisidir (Duzeltme 32-D). Kisinin ayni kurulusa ait
+ * oldugunu `trg_faz8b_proposal_contact_validate` da dogrular.
+ */
+export async function setProposalRecipient(input: {
+  proposalId: string;
+  contactId: string | null;
+}): Promise<ActionResult<{ clientName: string | null; clientEmail: string | null }>> {
+  if (!UUID_KALIBI.test(input.proposalId)) {
+    return { success: false, error: 'Teklif geçersiz.' };
+  }
+  if (input.contactId !== null && !UUID_KALIBI.test(input.contactId)) {
+    return { success: false, error: 'Kişi geçersiz.' };
+  }
+
+  const { supabase, user } = await oturum();
+  if (!user) return { success: false, error: 'Giriş yapmalısın.' };
+
+  const { data: teklifData, error: teklifHatasi } = await supabase
+    .from('proposals')
+    .select(
+      'id, seller_organization_id, rfp_id, source_conversation_id, client_name, client_email'
+    )
+    .eq('id', input.proposalId)
+    .maybeSingle();
+  if (teklifHatasi) {
+    console.error('[teklif] alici okuma', teklifHatasi.code, teklifHatasi.message);
+    return { success: false, error: teklifHataMesaji(teklifHatasi) };
+  }
+  const teklif = teklifData as {
+    id: string;
+    seller_organization_id: string;
+    rfp_id: string | null;
+    source_conversation_id: string | null;
+    client_name: string | null;
+    client_email: string | null;
+  } | null;
+  if (!teklif) return { success: false, error: 'Teklif bulunamadı.' };
+  if (teklif.rfp_id || teklif.source_conversation_id) {
+    return {
+      success: false,
+      error: 'Bu teklifin alıcısı talepten geliyor; değiştirilemez.',
+    };
+  }
+
+  let govde: Record<string, unknown>;
+  let sonuc: { clientName: string | null; clientEmail: string | null };
+  if (input.contactId === null) {
+    govde = { buyer_contact_id: null };
+    sonuc = { clientName: teklif.client_name, clientEmail: teklif.client_email };
+  } else {
+    // RLS: rehberi yalniz `crm.view` yetkili uye okur.
+    const { data: kisiData } = await supabase
+      .from('contacts')
+      .select('id, organization_id, full_name, email')
+      .eq('id', input.contactId)
+      .maybeSingle();
+    const kisi = kisiData as {
+      id: string;
+      organization_id: string;
+      full_name: string;
+      email: string | null;
+    } | null;
+    if (!kisi || kisi.organization_id !== teklif.seller_organization_id) {
+      return { success: false, error: 'Kişi rehberde bulunamadı.' };
+    }
+    const ad = metin(kisi.full_name, 200);
+    const eposta = metin(kisi.email, 200);
+    govde = { buyer_contact_id: kisi.id, client_name: ad, client_email: eposta };
+    sonuc = { clientName: ad, clientEmail: eposta ? eposta.toLowerCase() : null };
+  }
+
+  const { data: guncellenen, error } = await supabase
+    .from('proposals')
+    .update(govde)
+    .eq('id', input.proposalId)
+    .select('id')
+    .maybeSingle();
+  if (error) {
+    console.error('[teklif] alici secme', error.code, error.message);
+    return { success: false, error: teklifHataMesaji(error) };
+  }
+  // RLS satiri suzduyse hata donmez; kullanici bos bir basari gormesin.
+  if (!guncellenen) return { success: false, error: 'Bu teklif için yetkin yok.' };
+
+  revalidatePath(`/ajans/teklifler/${input.proposalId}`);
+  revalidatePath('/ajans/teklifler');
+  return { success: true, data: sonuc };
 }
 
 /** Surum alanlari: KDV orani, gecerlilik, musteri notu. */

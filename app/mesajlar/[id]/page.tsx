@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { TopNav } from '@/app/components/sections/top-nav';
 import { KonusmaDetay } from './konusma-detay';
 import { KarsiTarafPaneli } from './karsi-taraf-paneli';
+import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
 import type { Message } from '@/app/lib/types';
 import type { Quote } from '../quotes-data';
 import { getTeamContext } from '@/app/lib/business-write';
@@ -371,7 +372,9 @@ export default async function KonusmaPage({
   // ondan dogan rezervasyon RPC'den gelir: musteri taslak surumu RLS ile
   // okuyamaz, RPC son GONDERILEN surumun ozetini doner. Goc uygulanmamis
   // ortamda RPC hata verir; ozet bos kalir, sayfa eskisi gibi davranir.
-  const [{ data: convBookings }, { data: dosyaVerisi }] = await Promise.all([
+  // Duzeltme 33: musterinin iptal gecmisi yalniz saglayici tarafinda sorulur
+  // (veritabani da yalniz musterinin talep gonderdigi saglayiciya yanit verir).
+  const [{ data: convBookings }, { data: dosyaVerisi }, iptaller] = await Promise.all([
     supabase
       .from('bookings')
       .select(
@@ -379,7 +382,13 @@ export default async function KonusmaPage({
       )
       .eq('conversation_id', id),
     supabase.rpc('conversation_proposal_state', { p_conversation_id: id }),
+    isCustomerSide
+      ? Promise.resolve(new Map<string, number>())
+      : iptalGecmisleri(supabase, [conv.customer_id]),
   ]);
+  const iptalSayisi = isCustomerSide
+    ? null
+    : (iptaller.get(conv.customer_id) ?? null);
   const dosyaOzeti = teklifDosyasiOzeti(dosyaVerisi);
 
   // Teklif dosyasinin onayli / tamamlanmis rezervasyonu da iletisimi acar
@@ -765,6 +774,7 @@ export default async function KonusmaPage({
                   !contactUnlocked &&
                   (convBookings ?? []).some((b) => b.status === 'cancelled')
                 }
+                iptalSayisi={iptalSayisi}
               />
             </div>
           </div>

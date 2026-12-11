@@ -78,6 +78,13 @@ export type Is = {
    * is turlerinde ve kapali etkinlikte yoktur.
    */
   iptalEtkinlikId?: string | null;
+  /**
+   * Duzeltme 33 (Fahri satir 21 / 23): musterinin son 12 aydaki kendi iptal
+   * sayisi. Yalniz profesyonel merkezinde, anlasma oncesi kartlarda (yanit
+   * bekleyen, teklif verdiklerim) ve veritabani izin verdiyse dolu gelir;
+   * tanimsizsa rozet cizilmez.
+   */
+  iptalSayisi?: number;
 };
 
 export const IS_TURU_ETIKETI: Record<IsTuru, string> = {

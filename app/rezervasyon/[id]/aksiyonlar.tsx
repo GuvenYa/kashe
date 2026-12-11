@@ -156,6 +156,25 @@ export function RezervasyonAksiyonlari({
               </div>
             )}
 
+            {/* Duzeltme 33: musteriye, iptal sayisinin kime gorunecegi soylenir. */}
+            {viewer === 'customer' && (
+              <div className="rounded-xl border border-line bg-paper-2 px-4 py-3 mb-4">
+                <p className="text-xs text-ink-72 leading-relaxed">
+                  Son 12 aydaki iptal sayın, yalnızca talep gönderdiğin hizmet
+                  sağlayıcılara gösterilir. İptal nedenin ve diğer ayrıntılar
+                  paylaşılmaz.{' '}
+                  <a
+                    href="/kvkk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-brand-ink hover:underline"
+                  >
+                    Aydınlatma metni
+                  </a>
+                </p>
+              </div>
+            )}
+
             {cancellationPolicy && (
               <div className="bg-paper-2 rounded-xl p-4 mb-4 border border-line">
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-50 mb-1.5">

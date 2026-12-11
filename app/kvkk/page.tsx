@@ -14,7 +14,7 @@ export default function KvkkPage() {
             KVKK Aydınlatma Metni
           </h1>
           <p className="text-sm text-ink-72 mb-8">
-            Son güncelleme: Haziran 2026
+            Son güncelleme: Aralık 2026
           </p>
 
           <p>
@@ -93,6 +93,14 @@ export default function KvkkPage() {
             gerekli olduğu ölçüde ve sözleşmesel gizlilik yükümlülükleri
             altında paylaşılabilir. Yasal olarak yetkili kamu kurumlarının
             talepleri doğrultusunda mevzuatın gerektirdiği aktarımlar yapılır.
+          </p>
+          {/* Duzeltme 33: iptal gecmisi rozeti (Fahri, Sorular 9). */}
+          <p>
+            <strong>Rezervasyon iptalleri:</strong> Bir rezervasyonu iptal
+            ettiğinizde, son 12 ay içindeki iptal sayınız, teklif vermeden önce
+            bilgi sahibi olabilmeleri için yalnızca talep gönderdiğiniz hizmet
+            sağlayıcılara gösterilir. İptal nedeni, karşı taraf ve diğer
+            ayrıntılar paylaşılmaz.
           </p>
 
           <h2>5. Kişisel Verilerin Toplanma Yöntemi ve Hukuki Sebebi</h2>

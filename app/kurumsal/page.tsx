@@ -337,7 +337,7 @@ export default async function KurumsalPanelPage() {
                 href={`/etkinlik-sihirbazi?kurulus=${kurulus.id}`}
                 className="kashe-tap block text-sm text-brand-ink hover:underline"
               >
-                Yeni etkinlik — Kashe AI ile anlat →
+                Etkinliğini planla — Kashe AI ile anlat →
               </Link>
               {kurulus.canManageEvents && (
                 <Link

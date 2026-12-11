@@ -33,7 +33,7 @@ function eslestirmeHataMesaji(error: RpcHata): string {
   if (kod === '22023') {
     if (mesaj.includes('onaylanmali')) return 'Önce etkinliği onayla.';
     if (mesaj.includes('gereksinimi yok')) {
-      return 'Etkinlikte ihtiyaç kaydı yok; sihirbazdan ekle.';
+      return 'Etkinlikte ihtiyaç kaydı yok; önce ihtiyaç listesini doldur.';
     }
     return mesaj;
   }

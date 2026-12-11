@@ -686,7 +686,7 @@ export function SihirbazClient({
     <div>
       <div className="mb-8">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-72 mb-3">
-          Etkinlik sihirbazı
+          Etkinliğini planla
         </p>
         <h1 className="font-display font-semibold text-3xl md:text-4xl text-ink tracking-tight">
           Etkinliğini{' '}

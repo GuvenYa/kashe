@@ -9,6 +9,7 @@ import {
 } from '@/app/mesajlar/quotes-data';
 import type { Is, IsAsamasi, IsTeklifi, IsTonu } from '@/app/lib/isler';
 import { BRIEF_TERCIH_UYE_ADI, briefKonumu } from '@/app/lib/brief-anahtarlari';
+import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
 import {
   birimleriKur,
   gorunenDurum,
@@ -47,6 +48,8 @@ type AliciSatiri = {
   responded_at: string | null;
   quote_requests: {
     id: string;
+    /** Duzeltme 33: iptal gecmisi rozeti bu kimlikle sorulur. */
+    customer_id: string;
     status: string;
     created_at: string;
     event_date: string | null;
@@ -73,6 +76,8 @@ type Sirali = {
   /** Etkinlik gunu "YYYY-MM-DD". */
   gun: string | null;
   tamamlanmayiBekliyor: boolean;
+  /** Duzeltme 33: kartin musterisi (iptal gecmisi rozeti icin). */
+  musteriId: string | null;
 };
 
 export type SaticiIsleri = {
@@ -139,7 +144,7 @@ export async function saticiIsleri(
         `
         id, status, conversation_id, created_at, responded_at,
         quote_requests (
-          id, status, created_at, event_date, event_type, response_deadline, brief_data,
+          id, customer_id, status, created_at, event_date, event_type, response_deadline, brief_data,
           service_categories (name_tr),
           turkish_cities (name),
           customer:profiles!quote_requests_customer_id_fkey (full_name, company_name, role)
@@ -410,6 +415,7 @@ export async function saticiIsleri(
       zaman: birimZamani(b),
       gun: birimGunu(b),
       tamamlanmayiBekliyor: d.tamamla,
+      musteriId: s.customer_id,
     };
   };
 
@@ -501,6 +507,7 @@ export async function saticiIsleri(
       zaman: Math.max(ms(a.created_at), b ? birimZamani(b) : 0),
       gun,
       tamamlanmayiBekliyor: d.tamamla,
+      musteriId: talep.customer_id,
     };
   };
 
@@ -533,6 +540,7 @@ export async function saticiIsleri(
       zaman: ms(r.created_at),
       gun: r.event_date,
       tamamlanmayiBekliyor: d.tamamla,
+      musteriId: r.customer_id,
     };
   };
 
@@ -568,6 +576,23 @@ export async function saticiIsleri(
     }
     return b.zaman - a.zaman;
   });
+
+  // Duzeltme 33 (Fahri satir 21 / 23): anlasma oncesi kartlarda musterinin
+  // iptal gecmisi. Tek sorgu; veritabani yalniz musterinin talep gonderdigi
+  // saglayiciya yanit verir, yanit gelmeyen kartta rozet olmaz.
+  const rozetliler = hepsi.filter(
+    (s) => !!s.musteriId && (s.is.asama === 'bekleyen' || s.is.asama === 'teklif')
+  );
+  if (rozetliler.length > 0) {
+    const iptaller = await iptalGecmisleri(
+      supabase,
+      rozetliler.map((s) => s.musteriId)
+    );
+    for (const s of rozetliler) {
+      const sayi = s.musteriId ? iptaller.get(s.musteriId) : undefined;
+      if (sayi !== undefined) s.is.iptalSayisi = sayi;
+    }
+  }
 
   const bekleyenler = hepsi.filter((s) => s.is.asama === 'bekleyen');
   const teklifVerilen = hepsi.filter((s) => s.is.asama === 'teklif').length;

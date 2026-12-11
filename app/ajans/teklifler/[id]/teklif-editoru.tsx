@@ -27,6 +27,7 @@ import {
   newProposalVersion,
   revokeProposalLink,
   sendProposal,
+  setProposalRecipient,
   updateProposalFields,
   updateProposalItem,
   updateVersionFields,
@@ -39,7 +40,11 @@ import { takvimiAc } from '@/app/lib/tarih-girdisi';
 import { OzetSerit } from '@/app/components/panel';
 import { TeklifBelgesi } from '@/app/components/teklif/teklif-belgesi';
 import { useEtkinlikTuruEtiketi } from '@/app/components/etkinlik-turleri-provider';
-import { TeklifBaslik, type KisiBagi } from './teklif-baslik';
+import {
+  TeklifBaslik,
+  type KisiBagi,
+  type RehberKisisi,
+} from './teklif-baslik';
 import {
   TeklifKalemTablosu,
   type IcMaliyetYazma,
@@ -93,6 +98,7 @@ export function TeklifEditoru({
   etkinlikOzeti,
   kurulusAdi,
   kisiBagi,
+  rehber,
   talepSohbeti,
   pazarKiyaslari,
 }: {
@@ -131,6 +137,11 @@ export function TeklifEditoru({
   kurulusAdi: string | null;
   /** FAZ 8b: alici satirindaki CRM kisi bagi (RFP yanitinda null). */
   kisiBagi: KisiBagi;
+  /**
+   * Duzeltme 34-H: alicinin secilebilecegi rehber (kurulusun kisileri). `null`
+   * ise secici cizilmez (RFP yaniti, talepten acilan teklif, rehber yetkisi yok).
+   */
+  rehber: RehberKisisi[] | null;
   /**
    * Duzeltme 32-D: gelen talepten acilan teklifin sohbeti (yoksa null). Dolu
    * ise teklif musteriye sohbetten iletilir; portal baglantisi yine uretilir
@@ -243,6 +254,15 @@ export function TeklifEditoru({
     null
   );
   const aktifBaglanti = disBaglantilar.find((b) => !b.revoked_at) ?? null;
+  // Duzeltme 34-H: teklif gonderildikten sonra alici degistiyse eski adrese
+  // giden baglanti hala gecerlidir; baslik bunu soyler.
+  const oncekiAliciEposta =
+    aktifBaglanti?.recipient_email &&
+    teklif.client_email &&
+    aktifBaglanti.recipient_email.trim().toLowerCase() !==
+      teklif.client_email.trim().toLowerCase()
+      ? aktifBaglanti.recipient_email
+      : null;
 
   function mesajlariTemizle() {
     setHata(null);
@@ -284,6 +304,32 @@ export function TeklifEditoru({
       setKaydediliyor(null);
       if (!res.success) setHata(res.error);
       else kaydedildiGoster('ust');
+    });
+  }
+
+  /**
+   * Duzeltme 34-H (Fahri satir 46; Sorular 11 = B): alici rehberden secilir ya
+   * da degistirilir. Ad ve e-posta secilen kisiden dolar; `null` yalniz rehber
+   * bagini kaldirir.
+   */
+  function aliciSec(contactId: string | null) {
+    if (!canManage) return;
+    mesajlariTemizle();
+    setKaydediliyor('ust');
+    startTransition(async () => {
+      const res = await setProposalRecipient({
+        proposalId: teklif.id,
+        contactId,
+      });
+      setKaydediliyor(null);
+      if (!res.success) {
+        setHata(res.error);
+        return;
+      }
+      setMusteriAdi(res.data?.clientName ?? '');
+      setMusteriEposta(res.data?.clientEmail ?? '');
+      kaydedildiGoster('ust');
+      router.refresh();
     });
   }
 
@@ -535,6 +581,9 @@ export function TeklifEditoru({
         setMusteriGorunumu={setMusteriGorunumu}
         isPending={isPending}
         talepSohbeti={talepSohbeti}
+        rehber={rehber}
+        onAliciSec={aliciSec}
+        oncekiAliciEposta={oncekiAliciEposta}
       />
 
       {/* Rezervasyon onayi — kritik islem, tek tikla gecilmez */}

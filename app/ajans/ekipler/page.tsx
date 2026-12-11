@@ -183,7 +183,7 @@ export default async function AjansEkiplerPage() {
                       href={`/etkinlik-sihirbazi?kurulus=${yeniEtkinlikKurulusu.id}`}
                       className="kashe-tap shrink-0 px-4 py-2 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:bg-brand-ink-deep transition-colors"
                     >
-                      Yeni etkinlik →
+                      Etkinliğini planla →
                     </Link>
                   )}
                 </div>

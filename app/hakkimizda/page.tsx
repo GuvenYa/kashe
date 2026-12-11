@@ -206,7 +206,7 @@ export default async function HakkimizdaPage() {
               Keşfet →
             </a>
             <a href="/etkinlik-sihirbazi" className={KOYU_BTN_IKINCIL}>
-              Etkinlik sihirbazı
+              Etkinliğini planla
             </a>
           </div>
         </KoyuBolum>

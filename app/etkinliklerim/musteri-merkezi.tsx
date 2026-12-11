@@ -217,7 +217,7 @@ export function MusteriMerkezi({
               className={BIRINCIL_DUGME}
             >
               <span className="text-base leading-none">+</span>
-              Yeni etkinlik
+              Etkinliğini planla
             </Link>
           ) : (
           <div className="flex items-center gap-2 flex-wrap">
@@ -229,7 +229,7 @@ export function MusteriMerkezi({
               }
               className={IKINCIL_DUGME}
             >
-              Yeni etkinlik
+              Etkinliğini planla
             </Link>
             <Link href="/teklif-topla" className={BIRINCIL_DUGME}>
               <span className="text-base leading-none">+</span>
@@ -278,7 +278,7 @@ export function MusteriMerkezi({
             href={`/etkinlik-sihirbazi?kurulus=${ajans.id}`}
             className={BIRINCIL_DUGME}
           >
-            Etkinlik sihirbazı
+            Etkinliğini planla
           </Link>
         </div>
       ) : hicYok ? (
@@ -293,7 +293,7 @@ export function MusteriMerkezi({
               Teklif topla
             </Link>
             <Link href="/etkinlik-sihirbazi" className={IKINCIL_DUGME}>
-              Etkinlik sihirbazı
+              Etkinliğini planla
             </Link>
             <Link href="/kashe-ai" className={IKINCIL_DUGME}>
               Kashe AI ile anlat

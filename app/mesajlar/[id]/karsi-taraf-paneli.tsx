@@ -1,5 +1,9 @@
 import Link from 'next/link';
 import { formatLastSeen, getLastSeenTone } from '@/app/lib/profile-helpers';
+import {
+  IPTAL_ROZETI_ACIKLAMASI,
+  iptalRozetMetni,
+} from '@/app/lib/iptal-gecmisi';
 
 type OtherUser = {
   id: string;
@@ -27,6 +31,12 @@ type Props = {
    * kapandigini yazmak icin.
    */
   iptalNedeniyle?: boolean;
+  /**
+   * Duzeltme 33 (Fahri satir 21 / 23): musterinin son 12 aydaki kendi iptal
+   * sayisi. Yalniz saglayici tarafina, musteri talep gonderdiyse dolu gelir;
+   * `null` ise satir cizilmez.
+   */
+  iptalSayisi?: number | null;
 };
 
 /**
@@ -49,6 +59,7 @@ export function KarsiTarafPaneli({
   viewerRole,
   contactUnlocked,
   iptalNedeniyle = false,
+  iptalSayisi = null,
 }: Props) {
   const displayName =
     (other.role === 'business' || other.role === 'agency') && other.company_name
@@ -118,6 +129,23 @@ export function KarsiTarafPaneli({
           );
         })()}
       </div>
+
+      {/* Duzeltme 33: musterinin iptal gecmisi (yalniz saglayici tarafi). */}
+      {viewerRole === 'professional' && iptalSayisi != null && (
+        <div className="pt-4 border-t border-line mb-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-72 mb-0.5">
+            İptal geçmişi
+          </p>
+          <p
+            className={`text-sm text-ink ${iptalSayisi > 0 ? 'font-semibold' : ''}`}
+          >
+            {iptalRozetMetni(iptalSayisi)}
+          </p>
+          <p className="text-xs text-ink-72 leading-relaxed mt-1">
+            {IPTAL_ROZETI_ACIKLAMASI}
+          </p>
+        </div>
+      )}
 
       {/* Şehir + Telefon + E-posta (gate'li) */}
       {(other.city || other.phone || other.email || !contactUnlocked) && (

@@ -138,7 +138,7 @@ uc kez yonetici olmayan biri tarafindan acilmis (1 Ara x2, 5 Ara x1; 5 Ara'daki 
 ve son bes kaydin adini gosteriyordu. Bu uc istegin kimden geldigi Vercel satirindaki tarayici kimliginden
 (Request User Agent) anlasilir; 5 Ara Fahri'nin test gunu. 27 Kasim oncesi icin kayit yok.
 
-### Guvenlik 10 - yayinda olmayan saglayici kaydi yabanciya kapanir (YAZILDI, 11 Ara; dal ve uretim bekliyor)
+### Guvenlik 10 - yayinda olmayan saglayici kaydi yabanciya kapanir (URETIMDE, 11 Ara; main = sahne = e28707c)
 
 Kok neden incelemesi (yerel test veritabani; politika + sutun yetkisi + gorunum taramasi) bulguyu genisletti: liste
 yalniz `profiles`tan degil, dort tablodan okunabiliyordu.
@@ -184,7 +184,7 @@ Sahne (11 Ara; goc uygulandi, dal `guvenlik-10` = 415b3c7):
   Sahne'de yoktu. Secim daraltildi: hedef artik yalniz TESTTEKI BAKANLARLA (Kaan Erol, Lumen, Anadolu Ilac ve
   kuruluslari) iliskisiz olmali; "yabanci" ise kurulussuz ve hicbir yerde alici tarafinda yer almamis bir profesyonel.
   Yerelde yeniden 34 / 34, eski politikalarla yine 22 / 34.
-- `asama4` Sahne'de Guven tarafindan calistirilacak (dosya 457 KB; T6 guncel).
+- `asama4` Sahne'de 44 / 44 (Guven calistirdi, 11 Ara; T6 guncel).
 - Sahne adresi turu (uygulama kodu degismedigi icin onizleme = Sahne adresi), hata ekrani yok:
   - Girissiz: Kesfet 118 sonuc; yayindaki profil sayfalari aciliyor; yayinda olmayan iki profil (Efe Turan, Melih
     Arslan) "Profil bulunamadi".
@@ -206,6 +206,21 @@ Yonetici hesap 1 tane: AJANS rolunde ve YAYINDA (K14 = 1). Yani Guvenlik 10'dan 
 isareti okunabilir; ya yoneticilik yayinda olmayan ayri bir hesaba tasinir ya da `is_admin` sutun paketi one alinir.
 (11 Ara sabahi "iki satirda Admin rozeti" denmisti; rozet sayfada iki kez cizildigi icin iki sayilmis, hesap tektir.)
 
+Uretim (11 Ara; goc uygulandi, main = sahne = e28707c): `asama40` K1 - K10 ESIT; K11 = 6 (artik yabanciya kapali),
+K12 = 0, K13 = 1, K14 = 1. kashe.net girissiz: Kesfet 34 sonuc (40 saglayici - 6 yayinda olmayan), ana sayfa, Ilanlar,
+Kategoriler, Fiyatlandirma aciliyor; /admin adresleri yonlendirme. Uretimde davranis testi calistirilmaz.
+`asama4` Sahne'de 44 / 44 (Guven calistirdi, 11 Ara).
+
+Yonetici hesabi (uretim, 11 Ara): tek hesap; ajans rolunde, profili yayinda ("Sunucu Ajans"), 149 yonetici islemi
+(sonuncusu 17 Eylul), baska yonetici yok. Oneri: yoneticilik, yayinda profili / ilani olmayan AYRI hesaplara
+(Guven ve Fahri icin birer tane) tasinsin; ajans hesabindan yetki kalksin. Sonra `asama40` K14 = 0 olmali.
+
+YAPILDI (11 Ara, Guven; karar: Fahri'ye yonetici hesabi gerekmiyor). Yeni, yalniz yonetim icin acilan musteri (client)
+hesabi yonetici yapildi (islem kaydi: make_admin 14:20 UTC), ajans hesabindan yetki kaldirildi (remove_admin 14:21 UTC).
+Uretim kontrolu (salt okuma): yonetici 1; rolu client, yayinda degil, saglayici kaydi / ilan / yorum / sohbet / kurulus
+yok; girissize acik yonetici (K14) 0; saglayici rolunde yonetici 0. KURAL: yonetici hesabi ilan acmaz, yorum yazmaz,
+profil yayinlamaz (bunlar satiri herkese gorunur yapar).
+
 Kalan / bilinen:
 
 1. Sohbet ve teklif talebi musteri tarafindan tek tarafli acilabiliyor: kimligini (uuid) bilen biri yayinda olmayan
@@ -214,7 +229,7 @@ Kalan / bilinen:
 2. Sutun yetkileri degismedi: yayindaki profilde `is_admin`, `premium_until`, `last_seen_at` hala okunabilir.
    `is_admin` 33, `suspended_at` 57 dosyada (cogu kullanicinin KENDI satiri) okundugu icin sutunu kapatmak uygulama
    degisikligi ister; ayri paket. Gecici kural: yonetici hesaplari yayinda profil ve yayinda ilan sahibi olmasin
-   (`asama40` K14 bunu sayar; uretimde 0 olmali).
+   (`asama40` K14 bunu sayar; uretimde 11 Ara'dan beri 0).
 3. `service_addons_read_all` (USING true): yayinda olmayan profilin ek hizmet adlari / fiyatlari okunabiliyor;
    `agency_members` (eski tablo) herkese acik. Dusuk; ayri is.
 4. Sahne ve uretim olcumu (kac kayit kapandi) panel oturumu acilinca `asama40` K11 - K14 ile alinacak.
@@ -278,11 +293,11 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | Sira | Paket | Icerik | Engel |
 |---|---|---|---|
 | 1 | Guvenlik 09 + Duzeltme 36 | /admin kapisi; ana sayfa guven kartlari | URETIMDE (11 Ara; main = sahne = 6afd8b1) |
-| 2 | Guvenlik 10 | Yayinda olmayan saglayici kaydi yabanciya kapanir (goc, 4 tablo) | Yok. YAZILDI, Sahne + onizleme bekliyor |
-| 3 | 33 | Iptal gecmisi rozeti + KVKK cumlesi | Yok (Sorular 9 = A) |
-| 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | Yok (Sorular 11 = B) |
+| 2 | Guvenlik 10 | Yayinda olmayan saglayici kaydi yabanciya kapanir (goc, 4 tablo) | URETIMDE (11 Ara; main = sahne = e28707c) |
+| 3 | 33 | Iptal gecmisi rozeti + KVKK cumlesi | DALDA (`tur5-kucuk`, Bolum 8) |
+| 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | DALDA (`tur5-kucuk`, Bolum 8) |
 | 5 | 35 | Duvar: 24 gorsel, kategori basina bir, tekrar yok; onay sayfasi | Yok (Sorular 10) |
-| 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | Yok |
+| 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | DALDA (`tur5-kucuk`, Bolum 8) |
 | 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | Yok |
 | 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | Yok |
 | 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | Yok (metin taslagi hazir) |
@@ -306,3 +321,71 @@ aciklama notu 14. satirdan 17. satira indi. Renk / kaydirma bicimi disinda baska
 13. "Herkese gonder" esigi: (A) rolu VE sehri tutan herkes; (B) rolu tutan herkes (sehir fark etmez); (C) uyum puani
     su ve ustu: (yaz). Ust sinir olsun mu (ornegin en cok 50 kisi)? Onerimiz A + ust sinir 50.
 14. Kurumsalin "ilgili tum profesyonellerden teklif almasi" ayni esikle mi calissin? Onerimiz evet.
+
+## 8. Kucuk paketler dali: 33 + 34-H + 39 (dal `tur5-kucuk`, 11 Ara)
+
+Paket basinda tablo yeniden okundu (11 Ara): yeni bulgu satiri yok (60 satir), "Sorular" 5 ve 12 - 14 hala bos.
+
+### Duzeltme 33 - musterinin iptal gecmisi
+
+Goc: `supabase/migrations/20261211150000_duzeltme_33_iptal_gecmisi.sql`.
+
+- `fn_duz33_iptal_gecmisi(p_musteriler uuid[]) -> (musteri_id, iptal_sayisi)`; SECURITY DEFINER, STABLE; EXECUTE yalniz
+  `authenticated` (girissiz ve PUBLIC kapali); tek cagrida en cok 200 musteri. SAYI disinda veri donmez.
+- KIM SORABILIR (aydinlatma cumlesiyle ayni kapi, "yalnizca talep gonderdiginiz hizmet saglayicilara"):
+  (a) musterinin teklif topla talebinin alicisi; (b) musteriyle sohbetin saglayicisi ya da atanan profesyoneli VE o
+  sohbette musteri tarafinin (musteri ya da kurumunun aktif uyesi) en az bir mesaji. Izin yoksa satir donmez; arayuz
+  rozet cizmez ("bilinmiyor", "iptal yok" degildir).
+- Mesaj sarti neden var: bulgu 212. Profesyonel herhangi bir musteri kimligiyle sohbet satiri acabiliyor; satir tek
+  basina iliski sayilsaydi kimligi bilen her profesyonel sayiyi okurdu.
+- NE SAYILIR: musterinin alici oldugu, iptal edilmis, iptal zamani son 12 ayda olan ve iptali musteri tarafinin
+  yaptigi rezervasyon (`cancelled_by` = musteri ya da kurumunun uyesi). Saglayicinin / yoneticinin iptali ve iptal
+  edeni bos kayit sayilmaz. `cancelled_by` alanini istemci belirleyemez (`fn_guv01_rezervasyon_gecis`).
+- Yeni indeks: `quote_requests(customer_id)` (yoktu).
+
+Uygulama:
+
+- `app/lib/iptal-gecmisi.ts` (YENI): `iptalGecmisleri` (RPC, harita), `iptalRozetMetni` ("Son 12 ayda N iptal" /
+  "Iptal yok"; Fahri onayli), aciklama cumlesi.
+- `app/components/ui/iptal-rozeti.tsx` (YENI): kucuk etiket; iptali olan koyu, olmayan soluk (uyari rengi yok).
+- Sohbet (`mesajlar/[id]`): "Konusulan kisi" kutusunda "Iptal gecmisi" satiri + "Yalniz sen gorursun" notu; yalniz
+  saglayici tarafinda sorulur.
+- Islerim (`islerim/satici-isleri.ts`, `is-karti.tsx`): "Yanit bekleyen" ve "Teklif verdiklerim" kartlarinda rozet
+  (anlasilan / tamamlanan kartta yok). Tek ek sorgu.
+- Teklif talepleri (`teklif-talepleri/page.tsx`): musteri adinin altinda rozet.
+- Aydinlatma: `/kvkk` bolum 4'e "Rezervasyon iptalleri" paragrafi (tarih Aralik 2026); `/gizlilik` "Platform
+  kullanim verileri" listesine "Rezervasyon iptal sayisi" (sayfa tarihi 11 Aralik 2026; `LegalPageShell` artik sayfaya
+  ozel tarih alabiliyor, kullanim kosullarinin tarihi degismedi). Metin Fahri'nin onayiyla bizden (Sorular 9 = A);
+  hukuki metin oldugu icin bir hukukcunun okumasi onerisi suruyor.
+- Ek (istenmedi, ayni amac): musteri rezervasyonu iptal ederken onay penceresinde "Son 12 aydaki iptal sayin yalnizca
+  talep gonderdigin hizmet saglayicilara gosterilir" notu + aydinlatma metni baglantisi (`rezervasyon/[id]/aksiyonlar.tsx`).
+
+Yerel test (harness `kashe_h31`): `asama41` K1 - K8 ESIT (goc oncesi dokumde 6 FARKLI); `asama41b` 30 / 30
+(mutasyon: mesaj sarti ve sayim kurali olmayan fonksiyonla 15 / 30). Sahne ve uretim sonucu asagiya yazilacak.
+
+### Duzeltme 34-H - ajans teklifinde alici rehberden secilir / degistirilir
+
+Kok neden: bulgu 213. Goc YOK (`buyer_contact_id`, `client_name`, `client_email` zaten yazilabilir; kisinin kurulusu
+`trg_faz8b_proposal_contact_validate` ile dogrulaniyor).
+
+- `teklif-actions.ts`: `setProposalRecipient` (YENI) - kisi secilince bag + ad + e-posta o kisiden dolar; bos secim
+  yalniz bagi kaldirir; RFP yanitinda ve talepten acilan teklifte reddeder. `updateProposalFields`: e-posta bagli
+  kisinin adresinden FARKLI bir adrese cevrilirse bag duser (kisinin e-postasi yoksa ya da alan bosaltildiysa korunur).
+- `[id]/page.tsx`: rehber (en cok 500 kisi, ada gore) yalniz dogrudan teklifte, rehberi goren ve teklifi yoneten uyeye.
+- `teklif-baslik.tsx`: "Rehberden alici" secim kutusu (bagli kisi secili gorunur; baska kisi secmek = degistirmek;
+  ilk secenek bagi kaldirir). Teklif daha once baska adrese gonderildiyse not: yeni aliciya iletmek icin yeni surum,
+  eski baglanti "Musteri baglantilari"ndan iptal edilir.
+- Birden cok aliciya gonderim YOK (Fahri: B).
+
+### Paket 39 - tek ad
+
+Dugmelerde "Etkinligini planla", asistanin adi "Kashe AI". Degisen yerler: kurulus menusu (ajans + kurum, eski "Yeni
+etkinlik"), ajans gostergesi karti, Ekip yonetimi bos durumu, Etkinliklerim (musteri / ajans / kurum; dugme ve bos
+durum), eski Etkinliklerim listesi, kurumsal "Hizli baslangic", Hakkimizda, sihirbaz sayfasinin ust etiketi ve sekme
+basligi, bir hata metni ("sihirbazdan ekle") ve yonetici Zeka sayfasindaki aciklama. Adres (`/etkinlik-sihirbazi`)
+degismedi. Menude "Pazaryeri > Kashe AI" asistanin adi olarak kaldi; `category-content.ts` icindeki "Sihirbaz"
+(illuzyonist kategorisi) baska anlam, dokunulmadi. Test rehberi (4.4) eski adlari kullaniyor; sonraki surumde.
+
+### Dogrulama
+
+tsc exit 0; eslint (degisen 27 dosya) temiz.

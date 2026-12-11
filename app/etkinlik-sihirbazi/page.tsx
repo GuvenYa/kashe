@@ -10,7 +10,7 @@ import { SihirbazClient, type SihirbazProfil } from './sihirbaz-client';
 import type { ProviderPublic } from '@/app/lib/types';
 
 export const metadata = {
-  title: 'Etkinlik Sihirbazı — Kashe',
+  title: 'Etkinliğini planla — Kashe',
   description:
     'Etkinliğini anlat ya da adım adım kur; onayla, etkinliğin hazır olsun.',
 };

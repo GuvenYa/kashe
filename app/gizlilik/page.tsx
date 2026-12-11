@@ -23,6 +23,7 @@ export default function GizlilikPage() {
       eyebrow="KVKK · Gizlilik"
       title="Gizlilik Politikası"
       subtitle="Kişisel verilerini nasıl işlediğimizi, neyi koruduğumuzu ve haklarını burada şeffaf şekilde anlatıyoruz."
+      sonGuncelleme="11 Aralık 2026"
     >
       <LegalSection number="01" title="Veri Sorumlusu">
         <p>
@@ -76,6 +77,8 @@ export default function GizlilikPage() {
               { label: 'Mesajlaşma içerikleri', description: 'Diğer kullanıcılarla yaptığın yazışmalar; uyuşmazlık durumunda inceleme için saklanır.' },
               { label: 'Teklif ve rezervasyon kayıtları', description: 'Verdiğin/aldığın teklifler, rezervasyon bilgileri.' },
               { label: 'Değerlendirmeler', description: 'Bıraktığın ve aldığın yorum ile puanlamalar.' },
+              // Duzeltme 33: iptal gecmisi rozeti (Fahri, Sorular 9).
+              { label: 'Rezervasyon iptal sayısı', description: 'Son 12 ayda kendi iptal ettiğin rezervasyonların sayısı. Teklif vermeden önce bilgi sahibi olabilmeleri için yalnızca talep gönderdiğin hizmet sağlayıcılara gösterilir; iptal nedeni, karşı taraf ve diğer ayrıntılar paylaşılmaz.' },
               { label: 'Son aktiflik zamanı', description: 'Platformda en son ne zaman aktif olduğunu gösterir.' },
             ]}
           />

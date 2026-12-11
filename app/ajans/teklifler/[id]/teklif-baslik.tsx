@@ -41,6 +41,14 @@ export type KisiBagi =
   | { tur: 'eklenebilir'; organizationId: string }
   | null;
 
+/** Duzeltme 34-H: alici secicisindeki rehber satiri (kurulusun bir kisisi). */
+export type RehberKisisi = {
+  id: string;
+  ad: string;
+  sirket: string | null;
+  eposta: string | null;
+};
+
 const BTN_IKINCIL =
   'kashe-tap px-3 py-1.5 border border-line-strong text-ink rounded-lg font-display font-semibold text-xs hover:border-brand-ink hover:text-brand-ink transition-colors disabled:opacity-50';
 const ALAN =
@@ -115,6 +123,9 @@ export function TeklifBaslik({
   isPending,
   kisiBagi,
   talepSohbeti,
+  rehber,
+  onAliciSec,
+  oncekiAliciEposta,
 }: {
   teklif: TeklifSatiri;
   gecerliSurum: SurumSatiri | null;
@@ -147,7 +158,26 @@ export function TeklifBaslik({
    * `erisim`: bu hesap sohbeti gorebiliyor mu ("Sohbete git" icin).
    */
   talepSohbeti: { id: string; erisim: boolean } | null;
+  /**
+   * Duzeltme 34-H (Fahri satir 46; Sorular 11 = B): alicinin secilecegi rehber.
+   * `null` ise secici cizilmez.
+   */
+  rehber: RehberKisisi[] | null;
+  /** Rehberden alici secer / degistirir; `null` yalniz bagi kaldirir. */
+  onAliciSec: (contactId: string | null) => void;
+  /**
+   * Teklif daha once BASKA bir adrese gonderildi ve o baglanti hala gecerli;
+   * yeni aliciya nasil iletilecegi yazilir. Yoksa null.
+   */
+  oncekiAliciEposta: string | null;
 }) {
+  // Duzeltme 34-H: bagli kisi listede yoksa (liste siniri) yine secili gorunsun.
+  const bagliKisiId = kisiBagi?.tur === 'bagli' ? kisiBagi.kisiId : '';
+  const rehberSecenekleri: RehberKisisi[] =
+    rehber && kisiBagi?.tur === 'bagli' && !rehber.some((k) => k.id === bagliKisiId)
+      ? [{ id: bagliKisiId, ad: kisiBagi.ad, sirket: null, eposta: null }, ...rehber]
+      : (rehber ?? []);
+
   // Alt satir: alici · etkinlik · son tarih — yalniz dolu parcalar.
   const aliciMetni = rfpBaglami
     ? `Alıcı: ${rfpBaglami.buyerName ?? teklif.client_name ?? 'Kuruluş'}`
@@ -260,6 +290,51 @@ export function TeklifBaslik({
                 className={ALAN}
               />
             </div>
+          )}
+
+          {/* Duzeltme 34-H (Fahri satir 46): alici rehberden secilir ya da
+              baska bir kisiyle degistirilir; ad ve e-posta secilen kisiden
+              dolar. Bos secenek yalniz rehber bagini kaldirir. */}
+          {canManage && !rfpBaglami && !talepSohbeti && rehberSecenekleri.length > 0 && (
+            <div className="mt-2 max-w-xl">
+              <label
+                htmlFor="teklif-alici-rehber"
+                className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72 mb-1"
+              >
+                Rehberden alıcı
+              </label>
+              <select
+                id="teklif-alici-rehber"
+                value={bagliKisiId}
+                onChange={(e) => onAliciSec(e.target.value || null)}
+                disabled={isPending}
+                className={`${ALAN} w-full disabled:opacity-50`}
+              >
+                <option value="">
+                  {bagliKisiId ? 'Rehber bağını kaldır' : 'Rehberden seç…'}
+                </option>
+                {rehberSecenekleri.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {[k.ad, k.sirket, k.eposta].filter(Boolean).join(' · ')}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-ink-50">
+                {bagliKisiId
+                  ? 'Alıcıyı değiştirmek için başka bir kişi seç; ad ve e-posta ondan dolar.'
+                  : 'Kişi seçince ad ve e-posta ondan dolar. Listede yoksa adı ve e-postayı yukarı yaz.'}
+              </p>
+            </div>
+          )}
+
+          {oncekiAliciEposta && canManage && !rfpBaglami && !talepSohbeti && (
+            <p className="mt-2 max-w-xl rounded-lg border border-line bg-paper-2 px-3 py-2 text-xs text-ink-72">
+              Bu teklif daha önce{' '}
+              <span className="text-ink break-all">{oncekiAliciEposta}</span>{' '}
+              adresine gönderildi. Yeni alıcıya iletmek için yeni sürüm açıp
+              gönder; eski bağlantıyı aşağıdaki &ldquo;Müşteri
+              bağlantıları&rdquo; bölümünden iptal edebilirsin.
+            </p>
           )}
 
           {/* FAZ 8b — CRM kisi bagi. RFP yanitinda `kisiBagi` null gelir. */}

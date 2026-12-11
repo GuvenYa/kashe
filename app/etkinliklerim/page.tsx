@@ -136,7 +136,7 @@ export default async function EtkinliklerimPage({
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] transition-all whitespace-nowrap"
                 >
                 <span className="text-base leading-none">+</span>
-                Yeni etkinlik
+                Etkinliğini planla
                 </Link>
               </>
             }
@@ -160,7 +160,7 @@ export default async function EtkinliklerimPage({
                 href="/etkinlik-sihirbazi"
                 className="inline-block px-6 py-3 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] transition-all"
               >
-                Etkinlik sihirbazı ile oluştur
+                Etkinliğini planla
               </Link>
             </div>
           ) : (

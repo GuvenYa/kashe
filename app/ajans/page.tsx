@@ -494,7 +494,7 @@ export default async function AjansPanelPage() {
           {/* Duzeltme 13-E (bulgu 122): sihirbaza gostergeden yol. Sihirbazin
               ilk adimi Kashe AI analizi; ayri bir urun gibi gorunmez. */}
           {kurulus.canManageEvents && (
-            <PanelKart baslik="Yeni etkinlik">
+            <PanelKart baslik="Etkinliğini planla">
               <p className="text-sm text-ink-72 leading-relaxed">
                 Etkinliği birkaç cümleyle anlat; Kashe AI rolleri, kişi
                 sayılarını ve bütçeyi çıkarsın, sen onayla.

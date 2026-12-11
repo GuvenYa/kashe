@@ -6,6 +6,8 @@ import { panelKabukProps } from '@/app/lib/panel-kabuk';
 import { TalepKartiAksiyonlari } from './talep-karti-aksiyonlari';
 import { getCachedUser } from '@/app/lib/auth';
 import { talepButceleri } from '@/app/lib/talep-butcesi';
+import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
+import { IptalRozeti } from '@/app/components/ui/iptal-rozeti';
 import { BriefEkButonu } from './brief-ek-butonu';
 import { HedefVurgusu } from './hedef-vurgusu';
 import { getBriefFields } from '@/app/lib/brief-config';
@@ -114,6 +116,8 @@ type TalepAlicisi = {
   created_at: string;
   quote_requests: {
     id: string;
+    /** Duzeltme 33: iptal gecmisi rozeti bu kimlikle sorulur. */
+    customer_id: string;
     brief_data: Record<string, unknown> | null;
     event_date: string | null;
     event_type: string | null;
@@ -166,7 +170,7 @@ export default async function TeklifTalepleriPage() {
       `
       id, status, conversation_id, created_at,
       quote_requests (
-        id, brief_data, event_date, event_type,
+        id, customer_id, brief_data, event_date, event_type,
         share_budget, response_deadline, status,
         attachment_path, attachment_name, attachment_type,
         service_categories (name_tr, slug),
@@ -187,10 +191,18 @@ export default async function TeklifTalepleriPage() {
 
   // Guvenlik 04 (bulgu 104): butce tablodan okunmaz; yalniz musterinin
   // paylastigi talepler icin RPC ile alinir (paylasilmayan butce bos kalir).
-  const butceler = await talepButceleri(
-    supabase,
-    list.filter((r) => r.quote_requests.share_budget).map((r) => r.quote_requests.id)
-  );
+  // Duzeltme 33 (Fahri satir 21 / 23): musterinin iptal gecmisi ayni anda
+  // okunur; yanit gelmeyen musteride rozet cizilmez.
+  const [butceler, iptaller] = await Promise.all([
+    talepButceleri(
+      supabase,
+      list.filter((r) => r.quote_requests.share_budget).map((r) => r.quote_requests.id)
+    ),
+    iptalGecmisleri(
+      supabase,
+      list.map((r) => r.quote_requests.customer_id)
+    ),
+  ]);
   for (const r of list) {
     const b = butceler.get(r.quote_requests.id);
     r.quote_requests.budget_min = b?.budget_min ?? null;
@@ -254,6 +266,8 @@ export default async function TeklifTalepleriPage() {
                 turler
               ).slice(0, 4);
 
+              const iptalSayisi = iptaller.get(req.customer_id);
+
               const budget =
                 req.share_budget && (req.budget_min || req.budget_max)
                   ? butceMetni(req.budget_min, req.budget_max)
@@ -289,6 +303,11 @@ export default async function TeklifTalepleriPage() {
                       <h3 className="font-display text-lg text-ink">
                         {customerName}
                       </h3>
+                      {iptalSayisi !== undefined && (
+                        <p className="mt-1.5">
+                          <IptalRozeti sayi={iptalSayisi} />
+                        </p>
+                      )}
                     </div>
                     {budget && (
                       <span className="font-mono text-[11px] text-ink-72">

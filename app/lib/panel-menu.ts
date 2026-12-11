@@ -180,10 +180,11 @@ function ajansGrubu(
     });
   }
   // Duzeltme 13-E (bulgu 122): sihirbaza menuden yol (Fahri adresi elle yazdi).
+  // Paket 39 (tek ad): madde ust menudeki dugmeyle ayni adi tasir.
   if (org.canManageEvents) {
     maddeler.push({
       href: `/etkinlik-sihirbazi?kurulus=${org.id}`,
-      etiket: 'Yeni etkinlik',
+      etiket: 'Etkinliğini planla',
       ikon: 'ai',
       bolum: 'calisma',
     });
@@ -319,11 +320,11 @@ function kurumsalGrubu(
       bolum: 'calisma',
       oncelik: true,
     });
-    // Duzeltme 13-E: sihirbaza menuden yol
+    // Duzeltme 13-E: sihirbaza menuden yol (Paket 39: tek ad)
     if (org.canManageEvents) {
       maddeler.push({
         href: `/etkinlik-sihirbazi?kurulus=${org.id}`,
-        etiket: 'Yeni etkinlik',
+        etiket: 'Etkinliğini planla',
         ikon: 'ai',
         bolum: 'calisma',
       });

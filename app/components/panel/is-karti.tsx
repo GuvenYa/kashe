@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BaglantiBekleme } from '@/app/components/ui/baglanti-bekleme';
 import { EtkinlikIptal } from '@/app/etkinliklerim/[id]/etkinlik-iptal';
+import { IptalRozeti } from '@/app/components/ui/iptal-rozeti';
 import { IS_TURU_ETIKETI, type Is, type IsTonu } from '@/app/lib/isler';
 
 /**
@@ -80,6 +81,12 @@ export function IsKarti({ is }: { is: Is }) {
           </p>
           {is.ayrinti && (
             <p className="text-sm text-ink-72 mt-0.5 break-words">{is.ayrinti}</p>
+          )}
+          {/* Duzeltme 33: musterinin iptal gecmisi (profesyonel merkezi). */}
+          {is.iptalSayisi !== undefined && (
+            <p className="mt-2">
+              <IptalRozeti sayi={is.iptalSayisi} />
+            </p>
           )}
         </div>
         <div className="text-right shrink-0 max-w-[45%]">

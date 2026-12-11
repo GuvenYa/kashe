@@ -833,7 +833,7 @@ export default function ZekaPage() {
             <GostergeNotu
               olcer="Bir rol için pazarda gerçekleşen fiyat aralığı: alt çeyrek, ortanca ve üst çeyrek. Üç düzeyde tutulur: rol + şehir + etkinlik türü, rol + şehir, yalnız rol. Her biri bir “hücre”dir."
               kaynak="Müşteriye gönderilen ajans teklif kalemleri (teklifin son gönderilen sürümü) ve kabul edilen pazaryeri teklifleri. Profildeki liste fiyatları sayılmaz."
-              hesap="Her gece son 90 günün işlemleri üzerinden hesaplanır; pencere seçiciden bağımsızdır. Bir hücre en az eşik kadar işlem içerince yayınlanır; etkinlik sihirbazındaki “Pazar kıyası” kutusu yalnız yayınlanan hücreleri gösterir."
+              hesap="Her gece son 90 günün işlemleri üzerinden hesaplanır; pencere seçiciden bağımsızdır. Bir hücre en az eşik kadar işlem içerince yayınlanır; “Etkinliğini planla” adımlarındaki “Pazar kıyası” kutusu yalnız yayınlanan hücreleri gösterir."
             />
             {kiyasHatasi ? (
               <p className="text-sm text-ink-72">{kiyasHatasi}</p>

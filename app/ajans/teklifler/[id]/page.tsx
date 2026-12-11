@@ -7,7 +7,7 @@ import { createClient } from '@/app/lib/supabase-server';
 import { getCachedUser } from '@/app/lib/auth';
 import { getCrewContext } from '@/app/lib/org-context';
 import { TeklifEditoru } from './teklif-editoru';
-import type { KisiBagi } from './teklif-baslik';
+import type { KisiBagi, RehberKisisi } from './teklif-baslik';
 import { pazarKiyaslari } from '@/app/lib/fiyat-kiyas-data';
 import type { PazarKiyasi } from '@/app/lib/fiyat-kiyas';
 import type {
@@ -254,6 +254,46 @@ export default async function TeklifDetayPage({
           : null;
 
   /**
+   * Duzeltme 34-H (Fahri satir 46; Sorular 11 = B) — dogrudan teklifte alici
+   * rehberden secilir / degistirilir. Liste yalniz rehberi gorebilen ve teklifi
+   * yonetebilen uyeye yuklenir; RFP yanitinda ve talepten acilan teklifte alici
+   * sabittir (liste yok).
+   */
+  let rehber: RehberKisisi[] | null = null;
+  if (
+    !teklif.rfp_id &&
+    !teklif.source_conversation_id &&
+    kurulus?.crmEnabled &&
+    kurulus.canViewCrm &&
+    kurulus.canManageProposals
+  ) {
+    const { data: kisiData, error: kisiHatasi } = await supabase
+      .from('contacts')
+      .select('id, full_name, company_name, email')
+      .eq('organization_id', kurulus.id)
+      .order('full_name')
+      .limit(500);
+    if (kisiHatasi) {
+      console.error('[teklif] rehber', kisiHatasi.code, kisiHatasi.message);
+    }
+    rehber = (
+      (kisiData ?? []) as {
+        id: string;
+        full_name: string;
+        company_name: string | null;
+        email: string | null;
+      }[]
+    )
+      .map((k) => ({
+        id: k.id,
+        ad: k.full_name,
+        sirket: k.company_name,
+        eposta: k.email,
+      }))
+      .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  }
+
+  /**
    * Duzeltme 32-D — gelen talepten acilan teklif: alici talebin musterisidir,
    * teklif ona sohbetten iletilir. "Sohbete git" yalniz sohbeti gorebilen
    * hesaba cizilir (kurulusun kendi hesabi ya da sohbete atanan uye); sohbet
@@ -296,6 +336,7 @@ export default async function TeklifDetayPage({
               etkinlikOzeti={etkinlikOzeti}
               kurulusAdi={kurulus?.name ?? null}
               kisiBagi={kisiBagi}
+              rehber={rehber}
               talepSohbeti={talepSohbeti}
               rezervasyon={rezervasyon}
               silinebilir={
