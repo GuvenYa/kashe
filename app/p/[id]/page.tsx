@@ -72,6 +72,8 @@ import type { ProfileExperience } from '@/app/lib/category-fields';
 import { PortfolioGallery } from '@/app/components/portfolio-gallery';
 import { incrementProfileViews } from './profile-views-actions';
 import { teklifYonlendirmeleri } from '@/app/lib/teklif-yonlendirme';
+import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
+import { etiketle } from '@/app/lib/etkinlik-turu';
 
 // FAZ 2c: detay sayfasi v_providers_public gorunumunden okunur.
 // ProviderListing + is_published + last_seen_at (sorgunun sectigi alanlarla birebir).
@@ -770,6 +772,28 @@ export default async function PublicProfilePage({
     }
   }
 
+  /**
+   * Paket 38 (Fahri Word yaniti 3): ajansin isaretledigi etkinlik turleri
+   * kamu profilinde. Alan profesyonelle ayni (`category_attributes.
+   * etkinlik_turleri`); etiketler `event_types` tablosundan (pasif turler
+   * dahil — eski beyanin etiketi kaybolmasin). Profesyonel dali bunu kendi
+   * bileseninde ciziyor; burada YALNIZ ajans dali icin hazirlanir.
+   */
+  const ajansEtkinlikTurleri: string[] = [];
+  if (isAgencyProfile) {
+    const ham = (profile.category_attributes as Record<string, unknown> | null)
+      ?.etkinlik_turleri;
+    if (Array.isArray(ham) && ham.length > 0) {
+      const turler = await etkinlikTurleri({ hepsi: true });
+      for (const anahtar of ham) {
+        const etiket = etiketle(turler, cizilebilirMetin(anahtar));
+        if (etiket && !ajansEtkinlikTurleri.includes(etiket)) {
+          ajansEtkinlikTurleri.push(etiket);
+        }
+      }
+    }
+  }
+
   // ═══════════════ PROFESYONEL REDESIGN DALI (Adım 2) ═══════════════
   // D2-ek — ajans islem kartinin fiyati: paketler ve talep-uzerine OLMAYAN
   // hizmetlerin en dusugu. Fiyat yoksa kart "Fiyat teklifle" der.
@@ -1421,6 +1445,24 @@ export default async function PublicProfilePage({
               </p>
             ) : (
               <p className="text-ink-72">Henüz tanıtım eklenmemiş.</p>
+            )}
+            {/* Paket 38 — ajansin isaretledigi etkinlik turleri (doluysa). */}
+            {ajansEtkinlikTurleri.length > 0 && (
+              <div className="mt-6 pt-6 border-t border-line">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-72 mb-2">
+                  Yaptığı etkinlik türleri
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {ajansEtkinlikTurleri.map((etiket) => (
+                    <span
+                      key={etiket}
+                      className="text-sm text-ink bg-paper border border-line px-3 py-1.5 rounded-lg"
+                    >
+                      {etiket}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
 

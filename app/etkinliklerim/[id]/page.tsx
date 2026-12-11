@@ -466,18 +466,18 @@ export default async function EtkinlikDetayPage({
     const kart = (a: AdaySatiri): AdayKarti => {
       const s = saglayiciMap.get(a.provider_id);
       /**
-       * Paket 38: adayin profilindeki "etkinlik turleri" beyani bu etkinligin
-       * turunu iceriyorsa bilgi rozeti. YALNIZ gosterim (motor bu alani
-       * okumaz; sira ve puan ayni). Ajansta ONE yazilir (dar kartta ilk iki
-       * gerekce gorunur ve paketin konusu ajans), profesyonelde sona.
+       * Paket 38: AJANSIN profilindeki "etkinlik turleri" beyani bu etkinligin
+       * turunu iceriyorsa bilgi rozeti (gerekcelerin basinda). YALNIZ gosterim:
+       * motor bu alani okumaz; sira ve puan ayni. Profesyonel kartina
+       * YAZILMAZ: dar kart sehir + iki gerekce gosterir, ucuncu rozet ya
+       * gorunmez ya da "Tarihte musait"i iter (onizleme turu, 11 Ara).
        */
       const motorGerekceleri = gerekceEtiketleri(a.reason_codes);
-      const turBeyani = turBeyaniVar(s?.category_attributes, etkinlik.event_type);
-      const gerekceler = !turBeyani
-        ? motorGerekceleri
-        : s?.provider_type === 'organization'
+      const gerekceler =
+        s?.provider_type === 'organization' &&
+        turBeyaniVar(s.category_attributes, etkinlik.event_type)
           ? [TUR_BEYANI_ETIKETI, ...motorGerekceleri]
-          : [...motorGerekceleri, TUR_BEYANI_ETIKETI];
+          : motorGerekceleri;
       return {
         id: a.id,
         providerId: a.provider_id,

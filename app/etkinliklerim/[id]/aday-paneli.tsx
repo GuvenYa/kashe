@@ -1170,8 +1170,9 @@ export function AdayPaneli({
             </div>
           </div>
 
-          {/* Paket 37: panel planlarken verilen yanita gore acildiysa soylenir. */}
-          {ilkYol && ilkYol !== 'hibrit' && (
+          {/* Paket 37: panel planlarken verilen yanita gore acildiysa soylenir.
+              Kullanici baska yola gecince not kalkar (o yol artik onun secimi). */}
+          {ilkYol && ilkYol !== 'hibrit' && segment === ilkYol && (
             <p className="text-xs text-ink-72">
               Planlarken &ldquo;{calismaTercihiBasligi(ilkYol)}&rdquo; demiştin;
               liste buna göre açıldı. Yolu üstteki seçenekten değiştirebilirsin.

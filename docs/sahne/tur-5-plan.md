@@ -506,10 +506,43 @@ Fahri (Word 3): ajans profiline "yaptigim etkinlik turleri" secimi - "Evet". Goc
   Okuma ve dogrulama ilk yazimdan once (hata varsa hicbir sey yazilmaz).
 - HATIRLATMA (`app/ajans/page.tsx`): ajans hic tur isaretlememisse panelin basinda "Yaptigin etkinlik turlerini
   isaretle" karti (profesyoneldeki kartin karsiligi; yalniz ajansin kendi hesabinda).
-- KULLANIM (zaten vardi, ajans icin de gecerli): Kesfet "Etkinlik turu" suzgeci ve tur adiyla arama, kamu profilinde
-  "Etkinlik turleri" cipleri, Kashe AI aday listesinde turu beyan edenin one alinmasi, sihirbazdaki canli sayac.
-- KULLANIM (yeni, `app/etkinliklerim/[id]`): Adaylar kartinda "Etkinlik turu uyumlu" rozeti - adayin beyani bu
-  etkinligin turunu iceriyorsa. Ajansta gerekcelerin basinda, profesyonelde sonunda; tur "Diger" ise yazilmaz.
-  YALNIZ GOSTERIM: eslestirme motoru bu alani okumuyor, sira ve uyum puani degismedi. Motora katmak ayri bir is
-  (goc + davranis testi); istenirse sonraki pakete alinir.
-- tsc exit 0, eslint temiz. Ekranda denenmedi: onizleme turu `tur5-b` dalinda 37 ile birlikte.
+- KULLANIM (zaten vardi, ajans icin de gecerli): Kesfet "Etkinlik turu" suzgeci ve tur adiyla arama, Kashe AI aday
+  listesinde turu beyan edenin one alinmasi, sihirbazdaki canli sayac.
+- DUZELTME (onizleme turu): "ajansin kamu profili bu alani zaten gosteriyor" varsayimi YANLISTI - cipler yalniz
+  profesyonel bileseninde; ajans dali (`app/p/[id]/page.tsx`) kendi duzenini ciziyor. Ajans dalina "Hakkimda"
+  kartinin altinda "Yaptigi etkinlik turleri" cipleri eklendi (ikinci kayit).
+- KULLANIM (yeni, `app/etkinliklerim/[id]`): AJANS kartinda "Etkinlik turu uyumlu" rozeti - ajansin beyani bu
+  etkinligin turunu iceriyorsa, gerekcelerin basinda; tur "Diger" ise yazilmaz. Profesyonel kartina yazilmaz: dar
+  kart sehir + iki gerekce gosteriyor, ucuncu rozet gorunmuyordu (ilk kayitta sona eklenmisti, onizlemede 0 gorunum;
+  ikinci kayitta kaldirildi). YALNIZ GOSTERIM: eslestirme motoru bu alani okumuyor, sira ve uyum puani degismedi.
+  Motora katmak ayri bir is (goc + davranis testi); istenirse sonraki pakete alinir.
+- tsc exit 0, eslint temiz.
+
+### Onizleme turu - `tur5-b` (11 Ara, kayit b782b5d; Sahne verisi, 1216 ve 375 px)
+
+Paket 38 (Lumen, ajans sahibi):
+- Profil duzenleme: cip grubu 15 turle geldi, tohumdaki 6 tur secili. "Gala" eklendi -> kayit -> yeniden acinca 7
+  secili. Kesfet `etkinlik=gala&q=Lumen` 1 sonuc (Lumen); `etkinlik=henna` ile Lumen cikmiyor.
+- Hepsi kaldirilip kaydedildi (bos secim): `/ajans` basinda "Yaptigin etkinlik turlerini isaretle" karti cikti;
+  baglanti forma goturup bolume kaydirdi (istemci gecisi). Sonra ilk 6 tur geri isaretlendi, kart kalkti
+  (Lumen'in verisi baslangictaki 6 turle birakildi).
+- Ajansin kamu profilinde tur cipleri YOKTU (yukaridaki duzeltme).
+- Adaylar (Kaan, yeni etkinlik "Tur 5-b denemesi (silinecek)", Kurumsal / Istanbul / 3 rol): ajans kartlarinda
+  "Etkinlik turu uyumlu" rozeti basta (Lumen, Zirve, Ritim, Pusula, Ekim); turu isaretlememis Nova'da yok. Sira ve
+  puan motorun verdigi gibi. Hibrit yolda dar ajans kartinda "Ankara - Kapsam %50 - Etkinlik turu uyumlu - ..."
+- 375 px: form cipleri ve aday karti tasmiyor.
+
+Paket 37 (Kaan, musteri):
+- Sihirbazin ilk adiminda soru en ustte; "Bir ajansla" secilince adreste `kiminle=ajans`; son adimda sade hali ayni
+  yanitla secili geldi. Onay -> etkinlik sayfasi Adaylar'i "Tum isi ajansa ver" yoluyla acti, not gorundu.
+- BULGU: kullanici baska yola (Tekil) gecince "liste buna gore acildi" notu ekranda kaliyordu. Ikinci kayitta not
+  yalniz acilis yolundayken gorunur.
+- Ajans kurulusu adina (Lumen, `kurulus=...`): soru iki adimda da yok; "Kendi adima" secilince geliyor, kurulus
+  geri secilince kalkiyor.
+- Gerileme: yanit tasimayan eski etkinlik (Lumen, "Istanbul'da 80 kisilik kurumsal etkinlik") "Hibrit ekip" ile
+  aciliyor, not yok.
+- 375 px: uc kart alt alta, tasma yok.
+- Bakilmadi: girissiz kullanicinin yaniti giris yonlendirmesinden sonra korunuyor mu (adres parametresi tasiniyor,
+  kodda `girisBaglantisi`); kurum hesabi.
+
+Sahne'de birakilan veri: Kaan Erol'da "Tur 5-b denemesi (silinecek)" etkinligi (ikinci onizleme icin duruyor).

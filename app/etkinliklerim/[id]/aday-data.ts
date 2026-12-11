@@ -142,9 +142,10 @@ export const GEREKCE_ETIKETLERI: Record<string, string> = {
 /**
  * BEYAN ROZETI (Paket 38; Fahri Word yaniti 3).
  *
- * Adayin profilinde isaretledigi etkinlik turleri bu etkinligin turunu
- * iceriyorsa kartta gorunur. Motor kodu DEGIL (yukaridaki sabit listeye
- * girmez): adayin kendi beyanidir, siralamayi ve uyum puanini ETKILEMEZ.
+ * Ajansin profilinde isaretledigi etkinlik turleri bu etkinligin turunu
+ * iceriyorsa AJANS kartinda gorunur. Motor kodu DEGIL (yukaridaki sabit
+ * listeye girmez): ajansin kendi beyanidir, siralamayi ve uyum puanini
+ * ETKILEMEZ.
  */
 export const TUR_BEYANI_ETIKETI = 'Etkinlik türü uyumlu';
 
