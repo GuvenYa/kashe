@@ -120,7 +120,9 @@ export default async function AjansPanelPage() {
 
   const { data: profil } = await supabase
     .from('profiles')
-    .select('suspended_at, full_name, avatar_url, is_admin, role, approval_status')
+    .select(
+      'suspended_at, full_name, avatar_url, is_admin, role, approval_status, category_attributes'
+    )
     .eq('id', user.id)
     .single();
   if (profil?.suspended_at) return <SuspendedNotice />;
@@ -148,6 +150,19 @@ export default async function AjansPanelPage() {
       not: ozel?.approval_note ?? null,
     };
   }
+
+  /**
+   * Paket 38 (Fahri Word yaniti 3): ajans "yaptigi etkinlik turleri"ni
+   * isaretlememisse hatirlatma karti. Profesyoneldeki "Etkinlik turlerini
+   * isaretle" kartinin ajans karsiligi; yalniz ajansin KENDI hesabinda
+   * (secim /profil/duzenle formunda, o hesabin profilinde).
+   */
+  const turBeyaniEksik = (() => {
+    if (profil?.role !== 'agency') return false;
+    const ham = (profil.category_attributes as Record<string, unknown> | null)
+      ?.etkinlik_turleri;
+    return !(Array.isArray(ham) && ham.length > 0);
+  })();
 
   const bugun = panelGunBugun();
   const { ilk: ayIlk, son: aySon } = ayAraligi();
@@ -353,6 +368,28 @@ export default async function AjansPanelPage() {
             not={onayDurumu.not}
             onizlemeHref={null}
           />
+        </div>
+      )}
+
+      {turBeyaniEksik && (
+        <div className="max-w-3xl mb-8 rounded-xl border border-brand-ink/25 bg-brand-ink-08 p-6">
+          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-ink">
+            Görünürlük
+          </p>
+          <h2 className="font-display font-semibold text-xl text-ink mt-1">
+            Yaptığın etkinlik türlerini işaretle
+          </h2>
+          <p className="text-ink-72 text-sm mt-2 leading-relaxed">
+            Keşfet&apos;te &quot;Etkinlik türü&quot; filtresi kullanıldığında
+            yalnızca bu alanı doldurmuş profiller listeleniyor. Seçtiklerin
+            profilinde ve etkinlik sahiplerinin aday listesinde de görünür.
+          </p>
+          <Link
+            href="/profil/duzenle#etkinlik-turleri"
+            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:bg-brand-ink-deep transition-colors"
+          >
+            Etkinlik türlerini seç →
+          </Link>
         </div>
       )}
 

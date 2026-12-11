@@ -45,6 +45,10 @@ function butceMetni(
 import { AdayPaneli } from './aday-paneli';
 import { EkipPaneli } from './ekip-paneli';
 import { EtkinlikIptal } from './etkinlik-iptal';
+import {
+  CALISMA_TERCIHI_ANAHTARI,
+  calismaTercihiMi,
+} from '@/app/lib/calisma-tercihi';
 import type {
   EkipRolBloku,
   EkipSatiri,
@@ -56,6 +60,8 @@ import { getWritableBusinesses } from '@/app/lib/business-write';
 import {
   baslangicFiyati,
   gerekceEtiketleri,
+  turBeyaniVar,
+  TUR_BEYANI_ETIKETI,
   kapsamYuzdesi,
   kisaGunEtiketi,
   uyumYuzdesi,
@@ -385,7 +391,7 @@ export default async function EtkinlikDetayPage({
         ? supabase
             .from('v_providers_public')
             .select(
-              'id, display_name, provider_slug, city_id, avatar_url, provider_type, headline, primary_category_id'
+              'id, display_name, provider_slug, city_id, avatar_url, provider_type, headline, primary_category_id, category_attributes'
             )
             .in('id', saglayiciIdleri)
         : null,
@@ -459,6 +465,19 @@ export default async function EtkinlikDetayPage({
 
     const kart = (a: AdaySatiri): AdayKarti => {
       const s = saglayiciMap.get(a.provider_id);
+      /**
+       * Paket 38: adayin profilindeki "etkinlik turleri" beyani bu etkinligin
+       * turunu iceriyorsa bilgi rozeti. YALNIZ gosterim (motor bu alani
+       * okumaz; sira ve puan ayni). Ajansta ONE yazilir (dar kartta ilk iki
+       * gerekce gorunur ve paketin konusu ajans), profesyonelde sona.
+       */
+      const motorGerekceleri = gerekceEtiketleri(a.reason_codes);
+      const turBeyani = turBeyaniVar(s?.category_attributes, etkinlik.event_type);
+      const gerekceler = !turBeyani
+        ? motorGerekceleri
+        : s?.provider_type === 'organization'
+          ? [TUR_BEYANI_ETIKETI, ...motorGerekceleri]
+          : [...motorGerekceleri, TUR_BEYANI_ETIKETI];
       return {
         id: a.id,
         providerId: a.provider_id,
@@ -476,7 +495,7 @@ export default async function EtkinlikDetayPage({
         uyum: uyumYuzdesi(a.match_score),
         kapsam: kapsamYuzdesi(a.coverage_ratio),
         tamHizmet: a.full_service_eligible,
-        gerekceler: gerekceEtiketleri(a.reason_codes),
+        gerekceler,
         wasShown: a.was_shown,
         baslangicFiyati: baslangicFiyati(hizmetMap.get(a.provider_id) ?? []),
         avatarUrl: s?.avatar_url ?? null,
@@ -977,6 +996,10 @@ export default async function EtkinlikDetayPage({
     typeof ekstra.date_note === 'string' ? ekstra.date_note : null;
   const sehirNotu =
     typeof ekstra.city_note === 'string' ? ekstra.city_note : null;
+  // Paket 37: sihirbazdaki "Kiminle calismak istersin?" yaniti (varsa).
+  const calismaTercihi = calismaTercihiMi(ekstra[CALISMA_TERCIHI_ANAHTARI])
+    ? ekstra[CALISMA_TERCIHI_ANAHTARI]
+    : null;
 
   const baslik =
     etkinlik.title || [turAdi, sehirAdi].filter(Boolean).join(' · ') || turAdi;
@@ -1514,6 +1537,7 @@ export default async function EtkinlikDetayPage({
                 ajansAdaylari={ajansAdaylari}
                 rolGruplari={rolGruplari}
                 eslestirIstegi={eslestirParam === '1'}
+                ilkYol={calismaTercihi}
                 kisitlar={{
                   tarihEtiketi: etkinlik.start_date
                     ? gunMetni(etkinlik.start_date)

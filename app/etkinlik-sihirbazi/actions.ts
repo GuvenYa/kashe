@@ -11,6 +11,11 @@ import {
   type EventSpecSuggestedRole,
   type EventSpecV1,
 } from '@/app/lib/eventspec';
+import {
+  CALISMA_TERCIHI_ANAHTARI,
+  calismaTercihiMi,
+  type CalismaTercihi,
+} from '@/app/lib/calisma-tercihi';
 
 /** Formdan gelen tek rol satiri (kategori cipi + adet + zorunluluk). */
 export type WizardRoleInput = {
@@ -44,6 +49,12 @@ export type ConfirmEventInput = {
    * yetki ve "sohbet bu kurulusa gelmis mi" kontrolu veritabaninda).
    */
   sourceConversationId?: string;
+  /**
+   * Paket 37 (Fahri Word yaniti 2): "Kiminle calismak istersin?" yaniti.
+   * `spec.extra` icine yazilir; etkinlik `extra` alaninda tasir ve Adaylar
+   * ekrani o yolla acilir. Bos ise yazilmaz (varsayilan: hibrit).
+   */
+  calismaTercihi?: CalismaTercihi;
 };
 
 export type ConfirmEventResult =
@@ -424,6 +435,19 @@ export async function confirmEventFromWizard(
     const { error: _hata, ...kalan } = tabanSpec.extra as Record<string, unknown>;
     void _hata;
     if (Object.keys(kalan).length > 0) spec.extra = kalan;
+  }
+  // Paket 37: taban surumdeki yanit yerine formdaki GUNCEL yanit gecerli.
+  if (spec.extra && CALISMA_TERCIHI_ANAHTARI in spec.extra) {
+    const { [CALISMA_TERCIHI_ANAHTARI]: _eski, ...digerleri } = spec.extra;
+    void _eski;
+    if (Object.keys(digerleri).length > 0) spec.extra = digerleri;
+    else delete spec.extra;
+  }
+  if (calismaTercihiMi(input.calismaTercihi)) {
+    spec.extra = {
+      ...(spec.extra ?? {}),
+      [CALISMA_TERCIHI_ANAHTARI]: input.calismaTercihi,
+    };
   }
 
   // 6) Surum INSERT (ekle-yalniz; model yok -> model_id/prompt_version gonderilmez)

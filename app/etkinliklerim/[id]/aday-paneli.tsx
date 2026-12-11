@@ -33,6 +33,7 @@ import {
 import { addCrewMemberFromCandidate, createCrew } from './ekip-actions';
 import { KpiKutu, OzetSerit, UyumHalkasi } from '@/app/components/panel';
 import { formatTL } from '@/app/lib/para';
+import { calismaTercihiBasligi } from '@/app/lib/calisma-tercihi';
 import { ProfilHizliBakisPenceresi } from '@/app/components/profil-hizli-bakis';
 import { IletisimButton } from '@/app/p/[id]/iletisim-button';
 import type { OnBehalfBusiness } from '@/app/components/on-behalf-selector';
@@ -549,6 +550,7 @@ export function AdayPaneli({
   ajansAdaylari,
   rolGruplari,
   eslestirIstegi,
+  ilkYol = null,
   kisitlar,
   mevcutEkipId,
   ekiptekiler,
@@ -574,6 +576,11 @@ export function AdayPaneli({
   rolGruplari: AdayRolGrubu[];
   /** `?eslestir=1` — sihirbaz onayindan geldiyse ilk kosu kendiliginden baslar. */
   eslestirIstegi: boolean;
+  /**
+   * Paket 37 (Fahri Word yaniti 2): sihirbazdaki "Kiminle calismak istersin?"
+   * yaniti. Panel o yolla acilir; yoksa bugunku gibi "Hibrit ekip".
+   */
+  ilkYol?: Segment | null;
   kisitlar: EtkinlikKisitlari;
   mevcutEkipId: string | null;
   /** Duzeltme 28-A: ekipteki uyeler, `<rolId>:<saglayiciId>` anahtarlariyla. */
@@ -601,7 +608,7 @@ export function AdayPaneli({
   const tazelemeyiBekle = useTazelemeBekcisi(sunucuDamgasi);
   const [isPending, startTransition] = useTransition();
   const [hata, setHata] = useState<string | null>(null);
-  const [segment, setSegment] = useState<Segment>('hibrit');
+  const [segment, setSegment] = useState<Segment>(ilkYol ?? 'hibrit');
   const [ekipKuruluyor, setEkipKuruluyor] = useState(false);
   // Duzeltme 28-D: profil hizli bakis penceresi (acik profil; yoksa null).
   const [hizliBakis, setHizliBakis] = useState<{
@@ -1162,6 +1169,14 @@ export function AdayPaneli({
               })}
             </div>
           </div>
+
+          {/* Paket 37: panel planlarken verilen yanita gore acildiysa soylenir. */}
+          {ilkYol && ilkYol !== 'hibrit' && (
+            <p className="text-xs text-ink-72">
+              Planlarken &ldquo;{calismaTercihiBasligi(ilkYol)}&rdquo; demiştin;
+              liste buna göre açıldı. Yolu üstteki seçenekten değiştirebilirsin.
+            </p>
+          )}
 
           {/* Duzeltme 29-C: kapali etkinlikte panel salt okunur. */}
           {kapali && (

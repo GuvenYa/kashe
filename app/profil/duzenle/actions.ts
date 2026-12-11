@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getMissingPublishFields } from '@/app/lib/profile-helpers';
 import { fetchOwnProfile } from '@/app/lib/own-profile';
 import type { Profile } from '@/app/lib/types';
+import { etkinlikTuruAnahtarlari } from '@/app/lib/etkinlik-turleri';
 import {
   altProfilGuncelle,
   altProfilTablosu,
@@ -90,6 +91,19 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
     }
   }
 
+  // Paket 38: ajansin "yaptigi etkinlik turleri". Yalniz ajans formu
+  // gonderir; alan gelmediyse (null) mevcut degere DOKUNULMAZ.
+  let etkinlikTurleriHam: unknown[] | null = null;
+  const etkinlikTurleriRaw = formData.get('etkinlik_turleri')?.toString();
+  if (etkinlikTurleriRaw !== undefined) {
+    try {
+      const parsed = JSON.parse(etkinlikTurleriRaw);
+      if (Array.isArray(parsed)) etkinlikTurleriHam = parsed;
+    } catch {
+      // bozuk json — alana dokunma
+    }
+  }
+
   // Validation
   if (!fullName) {
     return { success: false, error: 'Ad Soyad boş olamaz.' };
@@ -119,6 +133,55 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
      * Herhangi biri hata verirse Turkce hata doner; onceki yazimlar kalir
      * (ters ayna kopyalari tutarli tutar).
      */
+
+    /**
+     * Paket 38 — `category_attributes.etkinlik_turleri` (YALNIZ ajans).
+     *
+     * Taban SAGLAYICI satirindan okunur ve yalniz bu anahtar degisir; ajansin
+     * diger kategori bilgileri korunur. Profesyonelde ayni alan
+     * /profil/kategori-bilgileri formunda kalir (burada yazilmaz). Anahtarlar
+     * `event_types` tablosuna gore dogrulanir (jsonb'de FK yok). Okuma ve
+     * dogrulama ILK yazimdan ONCE: hata varsa hicbir sey yazilmadan doner.
+     */
+    let kategoriOznitelikleri: Record<string, unknown> | null = null;
+    if (altTablo === 'organization_profiles' && etkinlikTurleriHam !== null) {
+      const { data: saglayiciSatiri, error: okumaHatasi } = await supabase
+        .from('providers')
+        .select('category_attributes')
+        .eq('id', user.id)
+        .maybeSingle();
+      const izinli = await etkinlikTuruAnahtarlari();
+      // Tur listesi okunamadiysa (bos kume) secim "hepsi gecersiz" sayilip
+      // SILINMEZ; kullanici yeniden dener.
+      if (okumaHatasi || !saglayiciSatiri || izinli.size === 0) {
+        if (okumaHatasi) {
+          console.error(
+            '[profil] etkinlik turleri okuma',
+            okumaHatasi.code,
+            okumaHatasi.message
+          );
+        }
+        return {
+          success: false,
+          error:
+            'Etkinlik türleri şu an kaydedilemiyor, lütfen biraz sonra tekrar dene.',
+        };
+      }
+      const secilen: string[] = [];
+      for (const v of etkinlikTurleriHam) {
+        if (typeof v === 'string' && izinli.has(v) && !secilen.includes(v)) {
+          secilen.push(v);
+        }
+      }
+      kategoriOznitelikleri = {
+        ...((saglayiciSatiri.category_attributes ?? {}) as Record<
+          string,
+          unknown
+        >),
+        etkinlik_turleri: secilen,
+      };
+    }
+
     const hesapYuku: Record<string, unknown> = {
       full_name: fullName,
       phone,
@@ -141,6 +204,9 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
       city_id: cityId,
       attributes,
     };
+    if (kategoriOznitelikleri) {
+      saglayiciYuku.category_attributes = kategoriOznitelikleri;
+    }
     if (currentApproval === 'revision') {
       saglayiciYuku.approval_status = 'pending';
     }
@@ -218,6 +284,11 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
   revalidatePath('/profil/duzenle');
   revalidatePath('/admin/profiller');
   revalidatePath('/admin');
+  // Paket 38: etkinlik turleri kamu profilinde ve ajans panelinde gorunur.
+  if (etkinlikTurleriHam !== null) {
+    revalidatePath(`/p/${user.id}`);
+    revalidatePath('/ajans');
+  }
   return { success: true };
 }
 

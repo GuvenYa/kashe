@@ -47,6 +47,11 @@ export type AdaySaglayici = {
   headline: string | null;
   /** D3: ajans kartindaki "Teklif Al" brief formu icin kategori slug'i. */
   primary_category_id: number | null;
+  /**
+   * Paket 38: adayin KENDI beyani (`etkinlik_turleri`) buradan okunur.
+   * YALNIZ sunucuda kullanilir; istemciye kart (`AdayKarti`) gider.
+   */
+  category_attributes?: Record<string, unknown> | null;
 };
 
 /** Panelin gosterdigi kart — sunucuda kurulur (istemci birlestirme yapmaz). */
@@ -133,6 +138,30 @@ export const GEREKCE_ETIKETLERI: Record<string, string> = {
   new_talent: 'Yeni yetenek',
   coverage_full: 'Tam kapsam',
 };
+
+/**
+ * BEYAN ROZETI (Paket 38; Fahri Word yaniti 3).
+ *
+ * Adayin profilinde isaretledigi etkinlik turleri bu etkinligin turunu
+ * iceriyorsa kartta gorunur. Motor kodu DEGIL (yukaridaki sabit listeye
+ * girmez): adayin kendi beyanidir, siralamayi ve uyum puanini ETKILEMEZ.
+ */
+export const TUR_BEYANI_ETIKETI = 'Etkinlik türü uyumlu';
+
+/**
+ * Aday bu etkinlik turunu yaptigini beyan etmis mi?
+ *
+ * "Diger" (`other`) turunde rozet YAZILMAZ: bir tur soylemedigi icin
+ * "uyumlu" demek bilgi tasimaz.
+ */
+export function turBeyaniVar(
+  kategoriOznitelikleri: Record<string, unknown> | null | undefined,
+  etkinlikTuru: string | null | undefined
+): boolean {
+  if (!etkinlikTuru || etkinlikTuru === 'other') return false;
+  const ham = kategoriOznitelikleri?.etkinlik_turleri;
+  return Array.isArray(ham) && ham.includes(etkinlikTuru);
+}
 
 /** Kodlari Turkce etikete cevirir; listede olmayan kodu DUSURUR. */
 export function gerekceEtiketleri(

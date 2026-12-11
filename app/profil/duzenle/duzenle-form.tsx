@@ -10,6 +10,7 @@ import { AvatarUpload } from './avatar-upload';
 import { AttributesEditor } from './attributes-editor';
 import { isProfessional, isBusiness } from '@/app/lib/profile-helpers';
 import { getFilterFields, getFilterSource } from '@/app/lib/filter-config';
+import { useEtkinlikTurleri } from '@/app/components/etkinlik-turleri-provider';
 import type { Profile, TurkishCity, ServiceCategory } from '@/app/lib/types';
 
 // Telefon yardımcıları (kayıt formuyla tutarlı)
@@ -108,6 +109,22 @@ export function DuzenleForm({ profile, cities, categories }: Props) {
   const showApplicantRolesDefault =
     profile.role === 'client' || profile.role === 'business';
 
+  /**
+   * Paket 38 (Fahri Word yaniti 3): ajans "yaptigi etkinlik turleri"ni isaretler.
+   * Alan profesyonelle AYNI (`category_attributes.etkinlik_turleri`): Kesfet
+   * suzgeci, arama ve kamu profili zaten buradan okuyor. Profesyonelde secim
+   * /profil/kategori-bilgileri formunda; burada YALNIZ ajansa sorulur.
+   */
+  const showAgencyEventTypes = profile.role === 'agency';
+  const etkinlikTurleriListesi = useEtkinlikTurleri();
+  const [etkinlikTurleri, setEtkinlikTurleri] = useState<string[]>(() => {
+    const ham = (profile.category_attributes as Record<string, unknown> | null)
+      ?.etkinlik_turleri;
+    return Array.isArray(ham)
+      ? ham.filter((v): v is string => typeof v === 'string')
+      : [];
+  });
+
   // Seçili kategorinin slug'ını bul (filter-config slug'a göre çalışır)
   const selectedCategorySlug = primaryCategoryId
     ? categories.find((c) => String(c.id) === primaryCategoryId)?.slug ?? null
@@ -140,6 +157,10 @@ export function DuzenleForm({ profile, cities, categories }: Props) {
     formData.append('company_name', companyName);
     formData.append('attributes', JSON.stringify(attributes));
     formData.append('default_applicant_roles', defaultApplicantRoles);
+    // Paket 38: yalniz ajans gonderir; gelmezse sunucu alana dokunmaz.
+    if (showAgencyEventTypes) {
+      formData.append('etkinlik_turleri', JSON.stringify(etkinlikTurleri));
+    }
 
     startTransition(async () => {
       const result = await updateProfile(formData);
@@ -373,6 +394,51 @@ export function DuzenleForm({ profile, cities, categories }: Props) {
             {bio.length}/500 karakter
           </p>
         </div>
+
+        {/* Paket 38 — ajansin yaptigi etkinlik turleri (coklu cip).
+            scroll-mt-28: /ajans panelindeki karttan #etkinlik-turleri ile
+            gelindiginde bolum yapiskan TopNav'in altinda kalmasin. */}
+        {showAgencyEventTypes && etkinlikTurleriListesi.length > 0 && (
+          <div id="etkinlik-turleri" className="scroll-mt-28">
+            <p id="etkinlik-turleri-baslik" className={labelClass}>
+              Yaptığın etkinlik türleri
+            </p>
+            <div
+              role="group"
+              aria-labelledby="etkinlik-turleri-baslik"
+              className="flex flex-wrap gap-2"
+            >
+              {etkinlikTurleriListesi.map((et) => {
+                const secili = etkinlikTurleri.includes(et.key);
+                return (
+                  <button
+                    key={et.key}
+                    type="button"
+                    aria-pressed={secili}
+                    onClick={() =>
+                      setEtkinlikTurleri((onceki) =>
+                        onceki.includes(et.key)
+                          ? onceki.filter((k) => k !== et.key)
+                          : [...onceki, et.key]
+                      )
+                    }
+                    className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium border transition-colors ${
+                      secili
+                        ? 'bg-brand-ink text-white border-brand-ink'
+                        : 'bg-card text-ink-72 border-line hover:border-brand-ink'
+                    }`}
+                  >
+                    {et.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-ink-72 mt-1.5">
+              Keşfet&apos;te etkinlik türüne göre arayanlar ajansını bu
+              seçimlerle bulur; seçtiklerin profilinde de görünür.
+            </p>
+          </div>
+        )}
 
         {showApplicantRolesDefault && (
           <div>

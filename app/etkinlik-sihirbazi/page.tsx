@@ -71,7 +71,9 @@ export default async function EtkinlikSihirbaziPage() {
 
   const kuruluslar = ekip.orgs
     .filter((o) => o.canManageEvents)
-    .map((o) => ({ id: o.id, name: o.name }));
+    // Paket 37: ajans kurulusu adina acilan etkinlikte "Kiminle calismak
+    // istersin?" sorulmaz (ajans ekibini kendi kurar).
+    .map((o) => ({ id: o.id, name: o.name, ajans: o.accountType === 'agency' }));
 
   /**
    * Duzeltme 13-D (bulgu 123): ajans ya da kurum hesabinda etkinlik

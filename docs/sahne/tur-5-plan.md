@@ -294,12 +294,12 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 |---|---|---|---|
 | 1 | Guvenlik 09 + Duzeltme 36 | /admin kapisi; ana sayfa guven kartlari | URETIMDE (11 Ara; main = sahne = 6afd8b1) |
 | 2 | Guvenlik 10 | Yayinda olmayan saglayici kaydi yabanciya kapanir (goc, 4 tablo) | URETIMDE (11 Ara; main = sahne = e28707c) |
-| 3 | 33 | Iptal gecmisi rozeti + KVKK cumlesi | DALDA (`tur5-kucuk`, Bolum 8) |
-| 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | DALDA (`tur5-kucuk`, Bolum 8) |
+| 3 | 33 | Iptal gecmisi rozeti + KVKK cumlesi | URETIMDE (11 Ara; main = sahne = 86140c6) |
+| 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | URETIMDE (11 Ara; main = sahne = 86140c6) |
 | 5 | 35 | Duvar: 24 gorsel, kategori basina bir, tekrar yok; onay sayfasi | Yok (Sorular 10) |
-| 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | DALDA (`tur5-kucuk`, Bolum 8) |
-| 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | Yok |
-| 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | Yok |
+| 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | URETIMDE (11 Ara; main = sahne = 86140c6) |
+| 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | KODLANDI (11 Ara; 38 ile ayni dalda) |
+| 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | KODLANDI (11 Ara; 37 ile ayni dal `tur5-b`) |
 | 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | Yok (metin taslagi hazir) |
 | 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | Sorular 12 - 14 |
 
@@ -419,3 +419,97 @@ Onizleme (`kashe-git-tur5-kucuk-...vercel.app`, 1280 ve 375 px):
 
 Bakilmayanlar: kurum hesabinin menusu (ayni kod yolu), atanan profesyonelin sohbet gorunumu ve kurum uyesinin iptali
 (yalniz `asama41b` T20 - T26), daha once baska adrese gonderilmis teklifte "onceki alici" notu (kod incelemesi).
+
+### Uretim (11 Ara; main = sahne = 86140c6) - TAMAM
+
+- Veritabani (uretim, panelden, tek salt okuma sorgusu): `asama41` K1 - K8 ESIT; K9 = 1, K10 = 1 (uretimde son 12
+  ayda musteri tarafinin tek iptali var). Davranis testi uretimde CALISTIRILMADI.
+- kashe.net (girissiz, yalniz GET): `/kvkk` ve `/gizlilik` yeni metin ve tarihlerle; `/kullanim-kosullari` tarihi
+  ayni; ana sayfa, Hakkimizda ve sihirbazda eski adlar yok; `/admin` yonlendiriyor. Uretimde giris yapilmadi.
+- Sahne adresi (Lumen): taslak teklifte rehber secicisi yerinde (secili kisi korunmus), menude "Etkinligini planla",
+  Kaan Erol sohbetinde "Son 12 ayda 4 iptal".
+- Fahri tablosu: K21, K23, K46 guncellendi (rozet ve alici "yapildi"); 21. ve 46. satirlarin sarisi kaldirildi.
+  Tabloda hala "bekliyoruz" yazan satirlar: 9 (duvar, Paket 35) ve 50 (profil on degerlendirme, Paket 40).
+
+### Paket 35 - duvar gorselleri: kaynak karari (11 Ara)
+
+Depodaki arsiv (`docs/sahne/foto`, 653 gorsel, Wikimedia Commons) Sahne profilleri icin toplanmisti. 23 onizleme
+sayfasinin 9'una bakildi: ses-isik, DJ (yuz gorunmeyen yakin cekim), fotografci ve muzisyenden birkac kare kullanilir;
+konusmaci / sunucu / videograf sayfalari buyuk olcude konferanslarda cekilmis, kamu figuru gibi gorunen kisiler
+(KULLANILMAZ); muzisyen ve fotografci sayfalarinda alakasiz kareler var. "Her kategoriyi temsil eden gorsel" sarti
+bu arsivle tutmuyor. Karar (Guven, 11 Ara): Unsplash ve Pexels'ten en cok 50 fotograf oturum calisma alanina
+indirilir; Fahri onaylayinca secilen 32'si kucultulup depoya girer. 64 kartlik duvarda tekrar gorunmemesi icin 32
+gorsel gerekir (her biri iki kez, karsilikli yuzlerde).
+
+### Paket 35 - adaylar secildi, onay bekleniyor (11 Ara)
+
+- Secim Unsplash'ta, panel tarayicisinda yapildi (kategori basina bir arama, dikey kareler; ucretli "Unsplash+"
+  kareleri elendi). 23 kategorinin hepsinde aday var: 48 gorsel, 32'si "duvarda" (her kategoriden bir, en gorsel dokuz
+  kategoriden - fotografci, DJ, muzisyen, videograf, organizasyon, dansci, ses-isik, sac-makyaj, akrobat - ikiser),
+  16'si yedek. Olcut: yuzun one cikmadigi kareler (el, ekipman, sahne, siluet, arkadan cekim); marka / bilinen karakter
+  iceren kareler elendi (ornek: palyaco aramasindaki korku filmi karakteri, "balon kopek" heykeli).
+- Dosyalar: `docs/sahne/duvar-adaylari.json` (kod, kategori, rol, Unsplash kimligi, kaynak sayfasi, fotografci),
+  `docs/sahne/duvar-adaylari.html` (Fahri'ye gidecek onay sayfasi; gorseller Unsplash'tan dogrudan yuklenir, 48
+  kucuk gorselin 48'i tarayicida yuklendi), `docs/sahne/duvar-indir.mjs` (indirme betigi).
+- INDIRME: oturumun getirme araci iki sitenin gorsel sunucusundan da hata aldi (hedef sunucu hatasi); baska yolla
+  indirilmedi. Gorselleri Guven kendi bilgisayarinda indirir: `node docs/sahne/duvar-indir.mjs` ->
+  `docs/sahne/foto/duvar/` (`.gitignore` kapsaminda, depoya girmez; 1080 px JPEG).
+- Lisans: Unsplash Lisansi (ticari kullanim serbest, kaynak gosterme zorunlu degil). Fotografci adlari listede duruyor;
+  istenirse siteye "Gorsel kaynaklari" sayfasi eklenir. Kisilik hakki notu: karelerde yuz one cikmiyor ama garanti
+  degil; kalici cozum uyelerin izinli fotograflari.
+- Tablo: K9 guncellendi; "Sorular" 15 (sari) eklendi: "Duvarda yazan 32 gorsel uygun mu?".
+- SONRAKI ADIM (Fahri onayindan sonra, ayri dal): 32 gorsel 4:5 kirpilip WebP'ye cevrilir (`public/images/hero/`),
+  `hero-3d.tsx` 32 gorseli her satirda 8'li iki tekrar halinde dizer (ayni gorselin iki kopyasi davulun karsilikli
+  yuzlerinde; ayni anda gorunmez), kart etiketleri 23 kategori adina baglanir, eski 17 gorsel kaldirilir.
+
+### Paket 35 - duvar dali hazir (11 Ara, dal `duvar-35`; URETIME FAHRI ONAYINDAN SONRA)
+
+- Guven 48 gorseli indirdi (`docs/sahne/foto/duvar`, 8,6 MB). Hepsi gecerli JPEG; 4:5 orta kirpimla onizleme
+  sayfasinda tek tek bakildi, kirpim sorunu yok.
+- "Duvarda" isaretli 32 gorsel 560 x 700 WebP'ye cevrildi: `public/images/hero/duvar/<kategori>-<n>.webp`, toplam
+  637 KB (eski 17 gorsel 820 KB idi; yukleme agirlasmadi).
+- `hero-3d.tsx`: `BASE_IMAGES` 32 satir (4 satir x 8), kart etiketi kategori adi, tiklayinca Kesfet aramasi. Dagitim:
+  her satir kendi 8 gorselini iki kez, karsilikli yuzlerde tasir (`r * 8 + c % 8`); kamera davulun ~139 derecelik on
+  yayini gordugu icin ayni gorsel ayni anda iki kez gorunmez. Gorsel sayisi 32 degilse eski adimli dagitima doner.
+- 23 arama terimi Sahne adresinde Kesfet'te denendi: hepsi sonuc veriyor (2 - 106).
+- Eski 17 gorsel dosyasi yerinde (silinmedi): `category-marquee.tsx` fotografsiz profillerde onlari kullaniyor.
+- Dal yalniz `app/components/sections/hero-3d.tsx` + `public/images/hero/duvar` icerir; belgeler main'de kalir.
+
+### Paket 37 - "Kiminle calismak istersin?" (11 Ara; KODLANDI, calisma agacinda, dal bekliyor)
+
+Fahri (Word 2): "Kiminle calismak istersin diye soralim ona gore devam edelim." Goc YOK.
+
+- `app/lib/calisma-tercihi.ts` (YENI): uc secenek - "Bir ajansla" (ajans), "Profesyonellerle" (tekil), "Fark etmez"
+  (hibrit); anahtarlar Adaylar ekranindaki yol anahtarlariyla ayni.
+- Sihirbaz (`sihirbaz-client.tsx`): soru ilk adimin EN BASINDA (uc kartli radyo grubu); ilk adimi atlayan ya da ana
+  sayfadan analizle gelen kullanici icin son adimda sade hali de var. Yanit adreste `kiminle` parametresinde yasar
+  (yeni analiz silmez), zorunlu degil. Ajans kurulusu adina acilan etkinlikte sorulmaz (ajans ekibini kendi kurar).
+- Onay (`actions.ts`): yanit `spec.extra.calisma_tercihi` olarak yazilir; `create_event_from_spec` bunu
+  `events.extra`ya aynen tasir (fonksiyon degismedi).
+- Etkinlik sayfasi: Adaylar paneli bu yolla acilir (`ilkYol`); "Planlarken ... demistin; liste buna gore acildi" notu.
+  Yanit yoksa bugunku gibi "Hibrit ekip". Kullanici yolu her zaman degistirebilir.
+- tsc exit 0, eslint temiz. Onizleme turu 38 ile ayni dalda yapilacak.
+
+### Paket 38 - ajans profilinde etkinlik turleri (11 Ara; KODLANDI, dal `tur5-b`)
+
+Fahri (Word 3): ajans profiline "yaptigim etkinlik turleri" secimi - "Evet". Goc YOK.
+
+- ALAN YENI DEGIL: profesyonelin kullandigi `providers.category_attributes.etkinlik_turleri` (anahtarlar
+  `event_types` tablosundan). Ajans satirinda da ayni alan var; eksik olan ajansin onu isaretleyecegi formdu.
+  Yerel denemede (BEGIN ... ROLLBACK) ajans sahibi alani RLS altinda yazabildi, `profiles` aynasi ve
+  `v_providers_public` guncellendi, ayna kaymasi 0.
+- FORM (`app/profil/duzenle/duzenle-form.tsx`): yalniz rolu `agency` olan hesapta "Yaptigin etkinlik turleri" cip
+  grubu (15 etkin tur; `#etkinlik-turleri`). Profesyonelde secim eskisi gibi /profil/kategori-bilgileri formunda.
+- KAYIT (`app/profil/duzenle/actions.ts` `updateProfile`): alan yalniz ajans formundan gelir; gelmezse dokunulmaz.
+  Taban saglayici satirindan okunur, yalniz `etkinlik_turleri` anahtari degisir (ajansin diger kategori bilgileri
+  korunur). Anahtarlar `etkinlikTuruAnahtarlari()` ile dogrulanir; tur listesi okunamazsa secim SILINMEZ, hata doner.
+  Okuma ve dogrulama ilk yazimdan once (hata varsa hicbir sey yazilmaz).
+- HATIRLATMA (`app/ajans/page.tsx`): ajans hic tur isaretlememisse panelin basinda "Yaptigin etkinlik turlerini
+  isaretle" karti (profesyoneldeki kartin karsiligi; yalniz ajansin kendi hesabinda).
+- KULLANIM (zaten vardi, ajans icin de gecerli): Kesfet "Etkinlik turu" suzgeci ve tur adiyla arama, kamu profilinde
+  "Etkinlik turleri" cipleri, Kashe AI aday listesinde turu beyan edenin one alinmasi, sihirbazdaki canli sayac.
+- KULLANIM (yeni, `app/etkinliklerim/[id]`): Adaylar kartinda "Etkinlik turu uyumlu" rozeti - adayin beyani bu
+  etkinligin turunu iceriyorsa. Ajansta gerekcelerin basinda, profesyonelde sonunda; tur "Diger" ise yazilmaz.
+  YALNIZ GOSTERIM: eslestirme motoru bu alani okumuyor, sira ve uyum puani degismedi. Motora katmak ayri bir is
+  (goc + davranis testi); istenirse sonraki pakete alinir.
+- tsc exit 0, eslint temiz. Ekranda denenmedi: onizleme turu `tur5-b` dalinda 37 ile birlikte.

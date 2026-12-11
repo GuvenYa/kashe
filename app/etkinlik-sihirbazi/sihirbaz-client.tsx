@@ -28,6 +28,11 @@ import {
 import { spectenSihirbazYamasi } from '@/app/lib/sihirbaz-url';
 import { PazarButceKutusu } from './pazar-butce-kutusu';
 import { tarihMetni } from '@/app/lib/tarih';
+import {
+  CALISMA_TERCIHLERI,
+  calismaTercihiMi,
+  type CalismaTercihi,
+} from '@/app/lib/calisma-tercihi';
 import { formatTLAralik } from '@/app/lib/para';
 
 export type SihirbazProfil = {
@@ -146,6 +151,69 @@ function UrlKutusu({
 /** Duzeltme 13-D: "Kendi adima" secimi (varsayilan kurulusu ezer). */
 const KISISEL = 'kisisel';
 
+/**
+ * "Kiminle calismak istersin?" (Paket 37; Fahri Word yaniti 2, 5 Aralik).
+ *
+ * Uc secenekli radyo grubu. Yanit zorunlu degil: secilmezse Adaylar ekrani
+ * bugunku gibi "Hibrit ekip" ile acilir. `kucuk`: son adimdaki sade hali.
+ */
+function KiminleSecimi({
+  deger,
+  onSec,
+  kucuk = false,
+}: {
+  deger: CalismaTercihi | '';
+  onSec: (v: CalismaTercihi) => void;
+  kucuk?: boolean;
+}) {
+  return (
+    <fieldset className={kucuk ? '' : 'mb-8 pb-8 border-b border-line'}>
+      <legend
+        className={
+          kucuk ? ETIKET : 'font-display font-semibold text-xl text-ink mb-1'
+        }
+      >
+        Kiminle çalışmak istersin?
+      </legend>
+      {!kucuk && (
+        <p className="text-ink-72 text-sm mb-4">
+          Adayları buna göre göstereceğiz. Sonradan değiştirebilirsin.
+        </p>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        {CALISMA_TERCIHLERI.map((t) => {
+          const secili = deger === t.anahtar;
+          return (
+            <label
+              key={t.anahtar}
+              className={`kashe-tap block cursor-pointer rounded-xl border px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-ink-08 ${
+                secili
+                  ? 'border-brand-ink bg-brand-ink-08'
+                  : 'border-line bg-card hover:border-brand-ink'
+              }`}
+            >
+              <input
+                type="radio"
+                name={kucuk ? 'sihirbaz-kiminle-son' : 'sihirbaz-kiminle'}
+                value={t.anahtar}
+                checked={secili}
+                onChange={() => onSec(t.anahtar)}
+                className="sr-only"
+              />
+              <span className="block font-display font-semibold text-sm text-ink">
+                {t.baslik}
+              </span>
+              <span className="block text-xs text-ink-72 mt-1 leading-relaxed">
+                {t.aciklama}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 export function SihirbazClient({
   kategoriler,
   sehirler,
@@ -160,8 +228,12 @@ export function SihirbazClient({
   sehirler: Sehir[];
   turler: EtkinlikTuru[];
   profiller: SihirbazProfil[];
-  /** events.manage yetkili kuruluslar (FAZ 7b/P1-ek). Girissizde bos dizi. */
-  kuruluslar: { id: string; name: string }[];
+  /**
+   * events.manage yetkili kuruluslar (FAZ 7b/P1-ek). Girissizde bos dizi.
+   * `ajans`: kurulus ajans mi (Paket 37: ajans adina acilan etkinlikte
+   * "Kiminle calismak istersin?" sorulmaz).
+   */
+  kuruluslar: { id: string; name: string; ajans?: boolean }[];
   /**
    * Duzeltme 13-D (bulgu 123): ajans / kurum hesabinda kurulus VARSAYILAN
    * secili gelir; kullanici "Kendi adima" diyebilir (URL'de `kurulus=kisisel`).
@@ -243,6 +315,18 @@ export function SihirbazClient({
             kuruluslar.some((k) => k.id === varsayilanKurulus)
           ? varsayilanKurulus
           : '';
+  /**
+   * Paket 37 (Fahri Word yaniti 2): "Kiminle calismak istersin?" yaniti.
+   * ANLAT_ANAHTARLARI'na GIRMEZ (yeni analiz yaniti silmez). Ajans kurulusu
+   * adina acilan etkinlikte sorulmaz ve gonderilmez.
+   */
+  const kiminleParam = params.get('kiminle');
+  const kiminle: CalismaTercihi | '' = calismaTercihiMi(kiminleParam)
+    ? kiminleParam
+    : '';
+  const kiminleSorulur = !(
+    kurulus && kuruluslar.find((k) => k.id === kurulus)?.ajans === true
+  );
   const butceMin = params.get('butce_min') ?? '';
   const butceMax = params.get('butce_max') ?? '';
   const mekan = params.get('mekan') ?? '';
@@ -667,6 +751,8 @@ export function SihirbazClient({
       // Duzeltme 32-D: gelen talebin sohbetinden gelindiyse (`sohbet`) etkinlik
       // o talebe baglanir. Yalniz kurulus adina acilirken; "Kendi adima"da yok.
       sourceConversationId: (kurulus && params.get('sohbet')) || undefined,
+      // Paket 37: yanit etkinlige yazilir; Adaylar ekrani o yolla acilir.
+      calismaTercihi: kiminleSorulur && kiminle ? kiminle : undefined,
     });
     if (res.success) {
       // D3: onaydan sonra dogrudan Adaylar sekmesi; `eslestir=1` paneli
@@ -748,6 +834,13 @@ export function SihirbazClient({
         {/* ADIM 0 — Anlat (isteğe bağlı) */}
         {adim === 0 && (
           <div>
+            {/* Paket 37 (Fahri Word yaniti 2): en basta sorulur. */}
+            {kiminleSorulur && (
+              <KiminleSecimi
+                deger={kiminle}
+                onSec={(v) => guncelle({ kiminle: v })}
+              />
+            )}
             <h2 className="font-display font-semibold text-xl text-ink mb-1">
               Etkinliğini anlat, gerisini biz dolduralım.
             </h2>
@@ -1130,6 +1223,18 @@ export function SihirbazClient({
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Paket 37: ilk adimi atlayan (ya da ana sayfadan analizle gelen)
+                kullanici soruyu burada gorur; yanit burada da degisir. */}
+            {kiminleSorulur && (
+              <div className="mt-6">
+                <KiminleSecimi
+                  deger={kiminle}
+                  onSec={(v) => guncelle({ kiminle: v })}
+                  kucuk
+                />
               </div>
             )}
 
