@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase-server';
 import { BlogForm } from '../blog-form';
 import type { BlogPost } from '@/app/lib/types';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = { title: 'Yazıyı düzenle — Admin' };
 
@@ -11,6 +12,7 @@ export default async function BlogDuzenlePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await yoneticiKapisi();
   const { id } = await params;
   const supabase = await createClient();
 

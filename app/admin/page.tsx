@@ -4,6 +4,7 @@ import { createClient } from '@/app/lib/supabase-server';
 import { getAdminProfileContacts } from '@/app/lib/admin-contacts';
 import { Eyebrow } from '@/app/components/ui/eyebrow';
 import { DonusumOzetiKarti, donusumOzetiOku } from './donusum-ozeti';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = {
   title: 'Dashboard — Kashe Admin',
@@ -21,6 +22,7 @@ function formatDate(iso: string): string {
 }
 
 export default async function AdminDashboardPage() {
+  await yoneticiKapisi();
   const supabase = await createClient();
 
   const now = new Date();

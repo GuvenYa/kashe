@@ -13,29 +13,35 @@ type TrustItem = {
   description: string;
 };
 
+// Duzeltme 36 (Fahri bulgu satiri 55): bu dort kart urunun BUGUNKU halini
+// anlatir. Eski metinler (e-Devlet dogrulamasi, iyzico / PCI-DSS, is bitince
+// odeme transferi, 7/24 destek) henuz olmayan seyleri var gibi gosteriyor ve
+// ayni sayfadaki SSS ("Odeme nasil guvende?") ile celisiyordu. Odeme
+// saglayicisi baglaninca "Odeme" karti ve SSS birlikte guncellenir.
 const trustItems: TrustItem[] = [
   {
     icon: ShieldCheck,
-    title: "Kimlik doğrulama",
+    title: "Onaylı profiller",
     description:
-      "Tüm profesyoneller e-Devlet üzerinden doğrulanır, sahte profil yok.",
+      "Her profil yayına girmeden önce ekibimiz tarafından incelenir ve onaylanır.",
   },
   {
     icon: CreditCard,
-    title: "Güvenli ödeme",
-    description: "iyzico altyapısıyla PCI-DSS uyumlu kart bilgileri korunur.",
+    title: "Ödeme",
+    description:
+      "Lansman döneminde ödemeyi taraflar kendi aralarında belirler. Platform içi güvenli ödeme yakında.",
   },
   {
     icon: FileCheck2,
-    title: "Sözleşme & koruma",
+    title: "Yazılı teklif",
     description:
-      "Rezervasyon platform güvencesi altında, iş bitince ödeme transferi.",
+      "Teklifler yazılı gelir; özetini PDF olarak indirir, varsa sözleşme ekini görürsün.",
   },
   {
     icon: HeadphonesIcon,
-    title: "7/24 destek",
+    title: "Destek",
     description:
-      "Her adımda yanındayız. Sorularınız için bize her zaman yazabilirsiniz.",
+      "Her adımda yanındayız. Sorularını bize her zaman yazabilirsin.",
   },
 ];
 

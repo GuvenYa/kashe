@@ -12,11 +12,18 @@ export const metadata = {
 };
 
 /**
- * Admin layout — erişim koruması burada yapılır.
- * /admin/* altındaki tüm sayfalar bu layout'tan geçer.
+ * Admin layout — panel kabuğu ve menü.
  *
- * Sadece is_admin=true olan kullanıcılar erişebilir.
- * Diğerleri /'a yönlendirilir (404 yerine sessiz yönlendirme —
+ * DIKKAT (Guvenlik 05): buradaki is_admin kontrolu TEK BASINA koruma DEGILDIR.
+ * Next.js layout ile sayfayi ayni anda cizer; buradaki redirect() sayfanin
+ * ciktisini durdurmaz. Asil kapi iki yerdedir:
+ *   1. app/lib/supabase-middleware.ts (proxy): /admin istekleri cizimden once
+ *      307 ile geri cevrilir.
+ *   2. app/lib/yonetici-kapisi.ts: her admin sayfasinin ilk satiri
+ *      `await yoneticiKapisi();`.
+ * Buradaki kontrol ucuncu katman olarak durur.
+ *
+ * Yönetici olmayanlar /'a yönlendirilir (404 yerine sessiz yönlendirme —
  * admin sayfasının varlığını dışarıya sızdırmamak için).
  *
  * D1a: yerlesim artik ortak `PanelKabugu` (eski `AdminNav` bu kabuga dondu).

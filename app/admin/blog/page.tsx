@@ -2,10 +2,12 @@ import Link from 'next/link';
 import { createClient } from '@/app/lib/supabase-server';
 import { BlogRowActions } from './blog-row-actions';
 import type { BlogPost } from '@/app/lib/types';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = { title: 'Blog — Admin' };
 
 export default async function AdminBlogPage() {
+  await yoneticiKapisi();
   const supabase = await createClient();
 
   // RLS admin'e taslak dahil her şeyi gösterir (blog_admin_read policy)

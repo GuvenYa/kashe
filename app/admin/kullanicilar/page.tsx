@@ -4,6 +4,7 @@ import { findProfileIdsByEmail, getAdminProfileContacts } from '@/app/lib/admin-
 import { Eyebrow } from '@/app/components/ui/eyebrow';
 import { KullaniciAksiyonlar } from './kullanici-aksiyonlar';
 import Link from 'next/link';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = {
   title: 'Kullanıcılar — Kashe Admin',
@@ -61,6 +62,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await yoneticiKapisi();
   const params = await searchParams;
   const supabase = await createClient();
 

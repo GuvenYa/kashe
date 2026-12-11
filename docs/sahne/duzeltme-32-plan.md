@@ -275,7 +275,7 @@ bildirimi, Ilker'de ekip bildirimi.
   kart degismiyor (`booking_from_proposal` rezervasyona sohbet yazmiyor). Gerileme degil; 32-D ile gorunur oldu.
   Rehberde "Bilinen kucuk eksikler" madde 21. Siradaki dalda 32-E olarak ele alinacak.
 
-## 32-E Teklif dosyasi sohbetin "Isin durumu"na ve iletisim kilidine katilir (bulgu 191) - YAZILDI (1 Ara), dal `duzeltme-32e-durum`
+## 32-E Teklif dosyasi sohbetin "Isin durumu"na ve iletisim kilidine katilir (bulgu 191) - URETIMDE (1 Ara; main = sahne = 75a45b9), dal `duzeltme-32e-durum`
 
 Sorun: 32-D ile ajansin teklif dosyasi sohbetten gidiyor; sohbet sayfasi ise yalniz kisa teklife ve
 `conversation_id` tasiyan rezervasyona bakiyordu. Teklif dosyasi onaylanip rezervasyon dogsa da kart degismiyor,
@@ -389,6 +389,21 @@ Test rehberi 4.3 (1 Ara; 51 sayfa) ikinci commit'te: degisiklik tablosuna "Isin 
 gosterir" satiri, Hikaye 2 Perde 6 adim 23 ve Perde 7 adim 26 (kart + iletisim), Bolum 12 madde 21 degisti
 (rezervasyon sayfasinda iletisim kutusu yok), `shots/32-sohbet-teklif-karti.jpg` onizlemeden yeniden alindi.
 Rehber Fahri'ye URETIMDEN SONRA verilir.
+
+### Uretim (1 Ara; main = sahne = 75a45b9)
+
+- Uretim veritabani: iki goc uygulandi (Guven). Panelde salt okuma: `asama39` K1 - K12 ESIT (K13 - K15 = 0: henuz
+  bagli kayit yok). Calistirilan metin depodaki dosyayla ayni (SHA-256).
+- Sahne adresi (ayni commit, Lumen): Kaan - Lumen sohbetinde kart "Isin durumu - talep #2", Kaan'in iletisimi acik,
+  serit 2. talebin etkinligini gosteriyor.
+- kashe.net (girissiz, salt okuma): ana sayfa aciliyor, `/mesajlar` giris sayfasina yonleniyor. Uretimde giris
+  yapilmadi; 32-E'nin girissiz gorunen bir yuzu yok.
+- Test rehberi 4.3 Guven'e verildi; gondermeden once rehber hesaplarinin Sahne'deki durumu salt okuma sorguyla
+  kontrol edildi. Hesaplar Fahri'nin 14 Kasim turundan iz tasiyor: Sinan Ozdemir - Mavi Sahne arasinda onayli
+  rezervasyon (iletisim bastan acik; 4.3'un "iletisim henuz kilitlidir" cumlesi bu yuzden yanlis olurdu), Irem
+  Gunes - Burcu Ates arasinda tamamlanmis is (iletisim hep acik), Caner Ates zaten Marmara uyesi. Melih Basak ve
+  Deniz Avci rehberdeki gibi onay bekliyor. Veriye DOKUNULMADI; rehber 4.4'e "Onceki turlarindan kalanlar" notu
+  eklendi (Bolum 3), adim 23 duzeltildi, Caner satiri guncellendi. Fahri'ye 4.4 gider.
 
 ## PDF altyapisi
 

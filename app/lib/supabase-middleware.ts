@@ -67,6 +67,32 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  // Guvenlik 05: /admin kapisi BURADA, sayfa cizilmeden once ve gercek bir
+  // 307 ile. Layout'taki redirect() sayfanin ciktisini durdurmuyordu (layout
+  // ve sayfa ayni anda cizilir, akis 200 ile baslar); yonetici olmayan biri
+  // admin sayfalarinin icerigini yanitin icinde okuyabiliyordu. Ikinci katman
+  // ve ayrinti: app/lib/yonetici-kapisi.ts.
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    let yonetici = false;
+    if (user) {
+      const { data: profil } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('id', user.id)
+        .maybeSingle();
+      yonetici = profil?.is_admin === true;
+    }
+    if (!yonetici) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/';
+      url.search = '';
+      const yanit = NextResponse.redirect(url);
+      // Tazelenen oturum cerezleri yonlendirme yanitina da tasinir.
+      supabaseResponse.cookies.getAll().forEach((cerez) => yanit.cookies.set(cerez));
+      return yanit;
+    }
+  }
+
   // Korumalı sayfalar — giriş gerekli
   const protectedPaths = ['/profil'];
   const isProtectedPath = protectedPaths.some((path) =>

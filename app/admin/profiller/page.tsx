@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ProfilOnayAksiyonlari } from './profil-onay-aksiyonlari';
 import { ProfilArama } from './profil-arama';
 import { AdminProfilOnizle } from './admin-profil-onizle';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 const ROLE_LABELS: Record<string, string> = {
   professional: 'Profesyonel',
@@ -74,6 +75,7 @@ export default async function AdminProfillerPage({
 }: {
   searchParams: Promise<{ durum?: string; q?: string; sayfa?: string }>;
 }) {
+  await yoneticiKapisi();
   const params = await searchParams;
   const durum: Durum = DURUMLAR.includes(params.durum as Durum)
     ? (params.durum as Durum)

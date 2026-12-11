@@ -5,6 +5,7 @@ import { Eyebrow } from '@/app/components/ui/eyebrow';
 import { TalepAksiyonlari } from './talep-aksiyonlari';
 import { YeniKategoriFormu } from './yeni-kategori-formu';
 import Link from 'next/link';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = {
   title: 'Kategori Talepleri — Kashe Admin',
@@ -84,6 +85,7 @@ export default async function AdminCategoryRequestsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await yoneticiKapisi();
   const params = await searchParams;
   const supabase = await createClient();
 

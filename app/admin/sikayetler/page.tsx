@@ -5,6 +5,7 @@ import { Eyebrow } from '@/app/components/ui/eyebrow';
 import { SikayetAksiyonlari } from './sikayet-aksiyonlari';
 import Link from 'next/link';
 import type { Report, ReportStatus, ReportReason, ReportTargetType } from '@/app/lib/types';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = {
   title: 'Şikayet Yönetimi — Kashe Admin',
@@ -55,6 +56,7 @@ export default async function AdminReportsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await yoneticiKapisi();
   const params = await searchParams;
   const supabase = await createClient();
   const filter = params.filter || 'pending';

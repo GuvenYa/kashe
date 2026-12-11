@@ -1,4 +1,5 @@
 import { ItirazlarEkrani } from './itirazlar-ekrani';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = {
   title: 'İtirazlar — Kashe Admin',
@@ -15,6 +16,7 @@ export const metadata = {
  * (`trust_score_summary`, `trust_appeal_review`) - ikisi de yonetici degilse
  * 42501 doner. Yeni veritabani nesnesi YOK.
  */
-export default function AdminItirazlarPage() {
+export default async function AdminItirazlarPage() {
+  await yoneticiKapisi();
   return <ItirazlarEkrani />;
 }

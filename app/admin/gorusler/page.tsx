@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getAllTestimonials } from '@/app/lib/testimonials';
 import { GorusRowActions } from './gorus-row-actions';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = { title: 'Görüşler — Admin' };
 
@@ -20,6 +21,7 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export default async function AdminGoruslerPage() {
+  await yoneticiKapisi();
   // RLS admin dalı taslak dahil hepsini döndürür (testimonials_admin_all).
   const testimonials = await getAllTestimonials();
 

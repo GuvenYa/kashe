@@ -4,6 +4,7 @@ import { getAdminProfileContacts } from '@/app/lib/admin-contacts';
 import { Eyebrow } from '@/app/components/ui/eyebrow';
 import { YorumAksiyonlari } from './yorum-aksiyonlari';
 import Link from 'next/link';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = {
   title: 'Yorum Moderasyon — Kashe Admin',
@@ -91,6 +92,7 @@ export default async function AdminReviewsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await yoneticiKapisi();
   const params = await searchParams;
   const supabase = await createClient();
 

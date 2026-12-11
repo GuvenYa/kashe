@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { BlogForm } from '../blog-form';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = { title: 'Yeni yazı — Admin' };
 
-export default function YeniBlogYazisiPage() {
+export default async function YeniBlogYazisiPage() {
+  await yoneticiKapisi();
   return (
     <div className="px-5 md:px-8 py-6 md:py-8">
       <Link

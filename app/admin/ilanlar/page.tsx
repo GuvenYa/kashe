@@ -5,6 +5,7 @@ import { IlanOnayAksiyonlari } from './ilan-onay-aksiyonlari';
 import { AdminIlanKaldir } from './admin-ilan-kaldir';
 import { AdminIlanAcil } from './admin-ilan-acil';
 import { formatBudgetRange } from '@/app/ilanlar/listings-data';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 type Durum =
   | 'pending_approval'
@@ -26,6 +27,7 @@ export default async function AdminIlanlarPage({
 }: {
   searchParams: Promise<{ durum?: string }>;
 }) {
+  await yoneticiKapisi();
   const params = await searchParams;
   const validDurumlar: Durum[] = [
     'pending_approval',

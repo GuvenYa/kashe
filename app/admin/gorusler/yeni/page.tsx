@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { GorusForm } from '../gorus-form';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = { title: 'Yeni görüş — Admin' };
 
-export default function YeniGorusPage() {
+export default async function YeniGorusPage() {
+  await yoneticiKapisi();
   return (
     <div className="px-5 md:px-8 py-6 md:py-8">
       <Link

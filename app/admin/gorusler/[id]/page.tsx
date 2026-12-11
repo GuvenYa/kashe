@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/app/lib/supabase-server';
 import { GorusForm } from '../gorus-form';
 import type { Testimonial } from '@/app/lib/testimonials';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 
 export const metadata = { title: 'Görüşü düzenle — Admin' };
 
@@ -11,6 +12,7 @@ export default async function GorusDuzenlePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await yoneticiKapisi();
   const { id } = await params;
   const supabase = await createClient();
 
