@@ -114,6 +114,30 @@ girissiz dort adres yonlendirme.
 Uretimde DENENMEYEN: yonetici hesabiyla giris (uretimde parola yazilmiyor). Guven kendi yonetici hesabiyla
 kashe.net/admin'i acip bakacak. Fahri'nin tablosunda K55 ve K58 "Yapildi" olarak guncellendi.
 
+### Kayit incelemesi: /admin sayfalarini kim cekti? (11 Ara)
+
+Iki kaynak. Yonetici olmayan biri /admin, /admin/kullanicilar ya da /admin/profiller sayfasini cizdirdiginde sayfa
+yalniz yoneticiye acik RPC'leri cagirir ve hata gunlugu yazar (`[admin] admin_profile_contacts: permission denied ...`);
+bu satirlar o cizimlerin tam izidir.
+
+1. Vercel calisma kayitlari (uretim, son 2 hafta: 27 Kas - 11 Ara; Guven'in ekran goruntusu): 21 hata satiri.
+   - 11 Ara 11:58 - 12:39 (TSI), 9 satir: /admin, /admin/kullanicilar (x3), /admin/profiller (x2). Hepsi bu oturumun
+     dogrulama istekleri (dort istek kumesi; saatler Supabase kayitlariyla birebir).
+   - 5 Ara 18:20:13, 4 satir: /admin panosunun bir cizimi.
+   - 1 Ara 13:07:13 ve 13:07:20, 8 satir: /admin panosunun iki cizimi (7 sn arayla).
+   - /admin/kullanicilar ve /admin/profiller: bu oturumun istekleri DISINDA hic cizilmemis.
+2. Supabase API kayitlari (uretim; en eski kayit 5 Ara): yonetici RPC cagrilari
+   - 5 Ara 15:20 UTC: 4 cagri, 401, oturumsuz (girissiz ziyaret; Vercel'deki 18:20 satirlari).
+   - 11 Ara 08:58 - 09:39 UTC: 9 cagri, 401, oturumsuz (bu oturum).
+   - 11 Ara 10:15 UTC: 4 cagri, 200, yonetici hesabi (duzeltme sonrasi panel kontrolu).
+   - Kullanici listesi sorgusu (profiles + is_admin + suspended_at): oturumsuz yalniz 11 Ara'da uc kez (bu oturum);
+     7 Ara'da yonetici hesabi. Baska kimse yok.
+
+Sonuc: son iki haftada kullanici listesi ve onay bekleyen profiller sayfasini disaridan ceken olmamis. Pano (/admin)
+uc kez yonetici olmayan biri tarafindan acilmis (1 Ara x2, 5 Ara x1; 5 Ara'daki girissiz). Pano girissize sayaclari
+ve son bes kaydin adini gosteriyordu. Bu uc istegin kimden geldigi Vercel satirindaki tarayici kimliginden
+(Request User Agent) anlasilir; 5 Ara Fahri'nin test gunu. 27 Kasim oncesi icin kayit yok.
+
 ### Guvenlik 10 - yayinda olmayan saglayici kaydi yabanciya kapanir (YAZILDI, 11 Ara; dal ve uretim bekliyor)
 
 Kok neden incelemesi (yerel test veritabani; politika + sutun yetkisi + gorunum taramasi) bulguyu genisletti: liste
@@ -149,6 +173,38 @@ Yerel test (11 Ara):
 - Gerileme: `asama4` 44 / 44 (T6 guncellendi: "girissiz her profili okur" beklentisi artik "yayinda olmayani okumaz,
   yayindakileri okur"), `asama25b` 25, `26b` 26, `27b` 24, `28b` 32, `29b` 32, `30b` 10, `31b` 33, `32b` 9, `34b` 14,
   `35b` 13, `36b` 14, `37b` 23, `38b` 31, `39b` 25: hepsi gecti.
+
+Sahne (11 Ara; goc uygulandi, dal `guvenlik-10` = 415b3c7):
+
+- `asama40`: K1 - K10 ESIT. K11 = 16 (yayinda olmayan saglayici), K12 = 0, K13 = 1, K14 = 0.
+- Olcum (ayni sorgu, sistem / girissiz): providers 134 / 118, yayinda olmayan 16 / 0, professional_profiles 122 / 106,
+  profiles 171 / 152 (yayinda olmayan profesyonel / ajans 16 / 0), gorunum 134 / 118.
+- `asama40b` Sahne'de 34 / 34 (11 Ara; kalinti yok, tetikleyiciler acik). Ilk denemede fikstur secimi takildi
+  ("iliskisiz iki yayindaki profesyonel bulunamadi"): yerel veride hic iliskisi olmayan iki profesyonel vardi,
+  Sahne'de yoktu. Secim daraltildi: hedef artik yalniz TESTTEKI BAKANLARLA (Kaan Erol, Lumen, Anadolu Ilac ve
+  kuruluslari) iliskisiz olmali; "yabanci" ise kurulussuz ve hicbir yerde alici tarafinda yer almamis bir profesyonel.
+  Yerelde yeniden 34 / 34, eski politikalarla yine 22 / 34.
+- `asama4` Sahne'de Guven tarafindan calistirilacak (dosya 457 KB; T6 guncel).
+- Sahne adresi turu (uygulama kodu degismedigi icin onizleme = Sahne adresi), hata ekrani yok:
+  - Girissiz: Kesfet 118 sonuc; yayindaki profil sayfalari aciliyor; yayinda olmayan iki profil (Efe Turan, Melih
+    Arslan) "Profil bulunamadi".
+  - Vizyon Cast (Efe Turan'in ajansi): "Ekibim" ve Yetenek havuzu Efe Turan'i gosteriyor (kurulus / havuz iliskisi).
+  - Lumen (iliskisiz ajans): panel, havuz, ekibim, etkinlik (ekip / adaylar), mesajlar, teklifler, tedarikciler,
+    RFP, Islerim aciliyor; Efe Turan gorunmuyor.
+  - Kaan Erol (musteri): mesaj listesi ve iki sohbet karsi taraf adlariyla, Etkinliklerim, Favoriler,
+    Rezervasyonlarim aciliyor; yayinda olmayan profil "bulunamadi".
+  - Efe Turan (yayinda olmayan profesyonel): Profilim, kendi onizlemesi, Profili duzenle, Islerim, Mesajlar, Takvim
+    aciliyor; baskasinin yayinda olmayan profili "bulunamadi".
+  - Yonetici (yalniz goruntuleme): Profiller'de onay bekleyen / reddedilen / revizyondaki adlar, Kullanicilar 171
+    satir, yayinda olmayan profillerin onizlemesi aciliyor.
+  - Ekranda GORULMEYEN: yayinda olmayan saglayicinin rezervasyon, ekip ve aday listesindeki gorunumu (Sahne'de boyle
+    veri yok; `asama40b` T18 - T19, T26 - T28 kapsiyor), kurum hesabi sayfalari.
+
+Uretim, goc ONCESI olcum (11 Ara, salt okuma): 52 profil, 40 saglayici; yayinda olmayan 6 (4 onay bekleyen, 2 onayli ama
+yayinda degil), askida 0. Musteri / kurum 12; hicbiri "yayinda" isaretli degil, 2'si kamu iliskili (ilan sahibi).
+Yonetici hesap 1 tane: AJANS rolunde ve YAYINDA (K14 = 1). Yani Guvenlik 10'dan sonra da o satirin `is_admin`
+isareti okunabilir; ya yoneticilik yayinda olmayan ayri bir hesaba tasinir ya da `is_admin` sutun paketi one alinir.
+(11 Ara sabahi "iki satirda Admin rozeti" denmisti; rozet sayfada iki kez cizildigi icin iki sayilmis, hesap tektir.)
 
 Kalan / bilinen:
 

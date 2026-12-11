@@ -5,8 +5,8 @@
 -- CALISTIRILMAZ (Sahne hesaplari yoksa ilk adimda durur).
 -- Kimlik: istek basina `request.jwt.claims` + `SET LOCAL ROLE` (PostgREST gibi).
 --
--- Kurgu: yayindaki, hicbir iliskisi olmayan bir profesyonel ("hedef") secilir,
--- islem icinde yayindan cikarilir. Once kimseye gorunmedigi kanitlanir; sonra
+-- Kurgu: yayindaki, testteki bakanlarla (Kaan Erol, Lumen, Anadolu Ilac) hicbir
+-- iliskisi olmayan bir profesyonel ("hedef") secilir, islem icinde yayindan cikarilir. Once kimseye gorunmedigi kanitlanir; sonra
 -- iliskiler (sistem olarak) birer birer eklenir, ilgili kisiye gorundugu
 -- kanitlanir, iliski geri alinir.
 --
@@ -79,7 +79,8 @@ END $f$;
 -- Anadolu Ilac (30003) ve uyesi Deniz Erol (31003), yonetici 090001.
 DO $$
 DECLARE
-  v_hedef uuid;
+  v_kisi uuid[];  -- testteki bakanlar + uyesi olduklari kuruluslarin profil / sahip kimlikleri
+  v_org  uuid[];  -- bakanlarin (herhangi bir durumda) uyesi oldugu kuruluslar
 BEGIN
   INSERT INTO fx VALUES ('musteri', '5a4e0000-0000-4000-8000-000000040002', NULL),
                         ('ajans', '5a4e0000-0000-4000-8000-000000020002', NULL),
@@ -89,37 +90,96 @@ BEGIN
                         ('admin', '5a4e0000-0000-4000-8000-000000090001', NULL);
   INSERT INTO fx SELECT 'ajans_org', o.id, NULL FROM public.organizations o WHERE o.legacy_profile_id = pg_temp.fx('ajans');
   INSERT INTO fx SELECT 'kurum_org', o.id, NULL FROM public.organizations o WHERE o.legacy_profile_id = pg_temp.fx('kurum');
+  IF (SELECT count(*) FROM fx WHERE ad IN ('ajans_org', 'kurum_org')) <> 2 THEN
+    RAISE EXCEPTION 'Lumen / Anadolu Ilac kurulusu bulunamadi';
+  END IF;
 
-  -- hedef: yayinda, kimseyle iliskisi olmayan profesyonel (iki tane: biri hedef,
-  -- digeri "yabanci" bakan)
+  -- Bakanlarin kurulus ve kimlik kumesi (hedef bunlarin hicbiriyle iliskili olmamali)
+  SELECT COALESCE(array_agg(DISTINCT om.organization_id), '{}') INTO v_org
+    FROM public.organization_memberships om
+   WHERE om.user_id IN (pg_temp.fx('musteri'), pg_temp.fx('ajans'), pg_temp.fx('ajans_uyesi'),
+                        pg_temp.fx('kurum'), pg_temp.fx('kurum_uyesi'));
+  v_org := v_org || ARRAY[pg_temp.fx('ajans_org'), pg_temp.fx('kurum_org')];
+  SELECT array_agg(DISTINCT k.x) INTO v_kisi
+    FROM (
+      SELECT unnest(ARRAY[pg_temp.fx('musteri'), pg_temp.fx('ajans'), pg_temp.fx('ajans_uyesi'),
+                          pg_temp.fx('kurum'), pg_temp.fx('kurum_uyesi')]) AS x
+      UNION ALL
+      SELECT o.legacy_profile_id FROM public.organizations o WHERE o.id = ANY (v_org) AND o.legacy_profile_id IS NOT NULL
+      UNION ALL
+      SELECT o.owner_user_id FROM public.organizations o WHERE o.id = ANY (v_org) AND o.owner_user_id IS NOT NULL
+    ) k;
+
+  -- hedef: yayinda bir profesyonel; kamu iliskisi (ilan, yazdigi yorum), kurulusu / daveti, teklif dosyasi yok ve
+  -- testteki bakanlarla hicbir iliskisi yok (baskalariyla olan gecmisi engel degil)
   INSERT INTO fx
-  SELECT CASE row_number() OVER (ORDER BY x.id) WHEN 1 THEN 'hedef' ELSE 'yabanci' END, x.id, NULL
+  SELECT 'hedef', x.id, NULL
     FROM public.profiles x
     JOIN public.providers pr ON pr.id = x.id
     JOIN public.professional_profiles pp ON pp.provider_id = x.id
    WHERE x.id::text LIKE '5a4e%' AND x.role = 'professional' AND pr.is_published AND NOT x.is_admin
+     AND x.id <> ALL (v_kisi)
      AND NOT EXISTS (SELECT 1 FROM public.organization_memberships om WHERE om.user_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.conversations c WHERE c.professional_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.bookings b WHERE b.professional_id = x.id OR b.seller_provider_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.quote_request_recipients r WHERE r.professional_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.applications a WHERE a.applicant_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.listing_invitations i WHERE i.professional_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.listings l WHERE l.creator_id = x.id OR l.created_by = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.reviews rv WHERE rv.customer_id = x.id OR rv.created_by = x.id OR rv.professional_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.crew_members cm WHERE cm.provider_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.match_candidates mc WHERE mc.provider_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.rfp_invites ri WHERE ri.provider_id = x.id)
      AND NOT EXISTS (SELECT 1 FROM public.organization_invitations oi WHERE oi.invited_user_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.sender_id = x.id)
+     AND NOT EXISTS (SELECT 1 FROM public.listings l WHERE l.creator_id = x.id OR l.created_by = x.id)
+     AND NOT EXISTS (SELECT 1 FROM public.reviews rv WHERE rv.customer_id = x.id OR rv.created_by = x.id)
      AND NOT EXISTS (SELECT 1 FROM public.proposals p WHERE p.seller_provider_id = x.id)
-     AND NOT EXISTS (SELECT 1 FROM public.talents ta JOIN public.organization_talent_records t ON t.talent_id = ta.id WHERE ta.user_id = x.id)
-   ORDER BY x.id LIMIT 2;
-
-  IF (SELECT count(*) FROM fx WHERE ad IN ('hedef', 'yabanci')) <> 2 THEN
-    RAISE EXCEPTION 'iliskisiz iki yayindaki profesyonel bulunamadi';
+     AND NOT EXISTS (SELECT 1 FROM public.conversations c WHERE c.customer_id = x.id)
+     AND NOT EXISTS (SELECT 1 FROM public.favorites f WHERE f.provider_id = x.id AND f.user_id = ANY (v_kisi))
+     AND NOT EXISTS (SELECT 1 FROM public.conversations c WHERE c.professional_id = x.id AND c.customer_id = ANY (v_kisi))
+     AND NOT EXISTS (SELECT 1 FROM public.conversation_assignees ca JOIN public.conversations c ON c.id = ca.conversation_id
+                      WHERE ca.professional_id = x.id AND (c.customer_id = ANY (v_kisi) OR c.professional_id = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.messages m JOIN public.conversations c ON c.id = m.conversation_id
+                      WHERE m.sender_id = x.id AND (c.customer_id = ANY (v_kisi) OR c.professional_id = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.bookings b
+                      WHERE (b.professional_id = x.id OR b.seller_provider_id = x.id)
+                        AND (b.customer_id = ANY (v_kisi) OR b.buyer_organization_id = ANY (v_org)))
+     AND NOT EXISTS (SELECT 1 FROM public.quote_request_recipients r JOIN public.quote_requests q ON q.id = r.request_id
+                      WHERE r.professional_id = x.id AND (q.customer_id = ANY (v_kisi) OR q.created_by = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.applications a JOIN public.listings l ON l.id = a.listing_id
+                      WHERE a.applicant_id = x.id AND (l.creator_id = ANY (v_kisi) OR l.created_by = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.listing_invitations i JOIN public.listings l ON l.id = i.listing_id
+                      WHERE i.professional_id = x.id
+                        AND (i.inviter_id = ANY (v_kisi) OR l.creator_id = ANY (v_kisi) OR l.created_by = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.crew_members cm JOIN public.crews c ON c.id = cm.crew_id
+                       LEFT JOIN public.events e ON e.id = c.event_id
+                      WHERE cm.provider_id = x.id
+                        AND (c.organization_id = ANY (v_org) OR e.organization_id = ANY (v_org) OR e.owner_user_id = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.match_candidates mc JOIN public.match_runs r ON r.id = mc.match_run_id
+                       JOIN public.events e ON e.id = r.event_id
+                      WHERE mc.provider_id = x.id AND (e.organization_id = ANY (v_org) OR e.owner_user_id = ANY (v_kisi)))
+     AND NOT EXISTS (SELECT 1 FROM public.rfp_invites ri JOIN public.rfps r ON r.id = ri.rfp_id
+                      WHERE ri.provider_id = x.id AND r.organization_id = ANY (v_org))
+     AND NOT EXISTS (SELECT 1 FROM public.talents ta JOIN public.organization_talent_records t ON t.talent_id = ta.id
+                      WHERE ta.user_id = x.id AND t.organization_id = ANY (v_org))
+     AND NOT EXISTS (SELECT 1 FROM public.reviews rv
+                      WHERE (rv.professional_id = x.id OR rv.provider_id = x.id)
+                        AND (rv.customer_id = ANY (v_kisi) OR rv.created_by = ANY (v_kisi)))
+   ORDER BY x.id LIMIT 1;
+  IF pg_temp.fx('hedef') IS NULL THEN
+    RAISE EXCEPTION 'hedef bulunamadi: bakanlarla iliskisi olmayan yayindaki profesyonel yok';
   END IF;
-  IF (SELECT count(*) FROM fx WHERE ad IN ('ajans_org', 'kurum_org')) <> 2 THEN
-    RAISE EXCEPTION 'Lumen / Anadolu Ilac kurulusu bulunamadi';
+
+  -- yabanci: kurulusu olmayan, hicbir yerde alici / talep sahibi / etkinlik sahibi olmamis baska bir profesyonel
+  -- (kimlik kumesi yalniz kendisi; hedefle alici tarafindan bir iliskisi olamaz)
+  INSERT INTO fx
+  SELECT 'yabanci', y.id, NULL
+    FROM public.profiles y
+   WHERE y.id::text LIKE '5a4e%' AND y.role = 'professional' AND NOT y.is_admin
+     AND y.id <> pg_temp.fx('hedef') AND y.id <> ALL (v_kisi)
+     AND NOT EXISTS (SELECT 1 FROM public.organization_memberships om WHERE om.user_id = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.organization_invitations oi WHERE oi.invited_user_id = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.organizations o WHERE o.owner_user_id = y.id OR o.legacy_profile_id = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.listings l WHERE l.creator_id = y.id OR l.created_by = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.events e WHERE e.owner_user_id = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.conversations c WHERE c.customer_id = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.bookings b WHERE b.customer_id = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.quote_requests q WHERE q.customer_id = y.id OR q.created_by = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.reviews rv WHERE rv.customer_id = y.id OR rv.created_by = y.id)
+     AND NOT EXISTS (SELECT 1 FROM public.proposals p WHERE p.buyer_user_id = y.id)
+   ORDER BY y.id LIMIT 1;
+  IF pg_temp.fx('yabanci') IS NULL THEN
+    RAISE EXCEPTION 'yabanci bulunamadi: kurulussuz, alici tarafinda hic yer almamis profesyonel yok';
   END IF;
 
   -- baska bir yayindaki profesyonel (degismeyen davranis icin)
