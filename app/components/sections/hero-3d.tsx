@@ -73,25 +73,51 @@ function makeFrameGeo(cardW: number, cardH: number) {
   return new THREE.ShapeGeometry(shape);
 }
 
-/* 17 optimize WEBP + kategori meta — ROWS×COLS karta serpiştirilir */
+/* DUVAR GORSELLERI (Duzeltme 35; Fahri satir 9, Sorular 10 ve 15).
+   32 gorsel, 23 kategorinin HEPSINDEN (en gorsel dokuz kategoriden ikiser).
+   Kaynak ve fotografcilar: docs/sahne/duvar-adaylari.json (Unsplash Lisansi).
+   SIRA ONEMLI: liste SATIR SATIR yazilir (4 satir x 8 gorsel). Her gorsel kendi
+   satirinda iki kez, davulun KARSILIKLI iki yuzunde durur (sutun c ve c + 8);
+   kamera davulun yaklasik 139 derecelik on yayini gordugu icin ayni gorsel ayni
+   anda iki kez gorunmez. Komsu kartlar acik / koyu ve farkli konu olacak
+   sekilde dizildi; ayni kategorinin iki gorseli ayri satirlarda. */
 const BASE_IMAGES: CardMeta[] = [
-  { src: '/images/hero/dj-mertkan.webp', kategori: 'DJ Performans', q: 'DJ' },
-  { src: '/images/hero/ece-yildiz.webp', kategori: 'Fotoğraf & Video', q: 'Fotoğraf' },
-  { src: '/images/hero/hero-event.webp', kategori: 'Müzik & Etkinlik', q: 'Müzik' },
-  { src: '/images/hero/selin-aksoy.webp', kategori: 'Fotoğraf & Video', q: 'Fotoğraf' },
-  { src: '/images/hero/vibes-band.webp', kategori: 'Müzik & Etkinlik', q: 'Müzik' },
-  { src: '/images/hero/dans-01.webp', kategori: 'Dans & Şov', q: 'Dans' },
-  { src: '/images/hero/dj-02.webp', kategori: 'DJ Performans', q: 'DJ' },
-  { src: '/images/hero/dugun-01.webp', kategori: 'Düğün Fotoğrafçılığı', q: 'Düğün' },
-  { src: '/images/hero/dugun-02.webp', kategori: 'Düğün Fotoğrafçılığı', q: 'Düğün' },
-  { src: '/images/hero/isik-01.webp', kategori: 'Sahne & Işık', q: 'Işık' },
-  { src: '/images/hero/konser-01.webp', kategori: 'Konser & Sahne', q: 'Konser' },
-  { src: '/images/hero/konser-02.webp', kategori: 'Konser & Sahne', q: 'Konser' },
-  { src: '/images/hero/parti-01.webp', kategori: 'Parti & Kutlama', q: 'Parti' },
-  { src: '/images/hero/parti-02.webp', kategori: 'Parti & Kutlama', q: 'Parti' },
-  { src: '/images/hero/parti-03.webp', kategori: 'Parti & Kutlama', q: 'Parti' },
-  { src: '/images/hero/sahne-01.webp', kategori: 'Konser & Sahne', q: 'Konser' },
-  { src: '/images/hero/sahne-02.webp', kategori: 'Konser & Sahne', q: 'Konser' },
+  // satir 1
+  { src: '/images/hero/duvar/dj-1.webp', kategori: 'DJ', q: 'DJ' },
+  { src: '/images/hero/duvar/hostes-1.webp', kategori: 'Hostes', q: 'Hostes' },
+  { src: '/images/hero/duvar/ses-isik-1.webp', kategori: 'Ses & Işık', q: 'Ses & Işık' },
+  { src: '/images/hero/duvar/fotografci-2.webp', kategori: 'Fotoğrafçı', q: 'Fotoğrafçı' },
+  { src: '/images/hero/duvar/akrobat-1.webp', kategori: 'Akrobat', q: 'Akrobat' },
+  { src: '/images/hero/duvar/organizasyon-1.webp', kategori: 'Organizasyon', q: 'Organizasyon' },
+  { src: '/images/hero/duvar/stand-up-komedyen-1.webp', kategori: 'Stand-up Komedyen', q: 'Stand-up' },
+  { src: '/images/hero/duvar/sac-makyaj-styling-2.webp', kategori: 'Saç & Makyaj & Styling', q: 'Makyaj' },
+  // satir 2
+  { src: '/images/hero/duvar/muzisyen-1.webp', kategori: 'Müzisyen', q: 'Müzisyen' },
+  { src: '/images/hero/duvar/videograf-1.webp', kategori: 'Videograf', q: 'Videograf' },
+  { src: '/images/hero/duvar/illuzyonist-1.webp', kategori: 'İllüzyonist', q: 'İllüzyonist' },
+  { src: '/images/hero/duvar/dansci-2.webp', kategori: 'Dansçı', q: 'Dansçı' },
+  { src: '/images/hero/duvar/canli-yayin-1.webp', kategori: 'Canlı Yayın', q: 'Canlı Yayın' },
+  { src: '/images/hero/duvar/tercuman-1.webp', kategori: 'Tercüman', q: 'Tercüman' },
+  { src: '/images/hero/duvar/oyuncu-1.webp', kategori: 'Oyuncu', q: 'Oyuncu' },
+  { src: '/images/hero/duvar/drone-pilotu-1.webp', kategori: 'Drone Pilotu', q: 'Drone' },
+  // satir 3
+  { src: '/images/hero/duvar/fotografci-1.webp', kategori: 'Fotoğrafçı', q: 'Fotoğrafçı' },
+  { src: '/images/hero/duvar/organizasyon-2.webp', kategori: 'Organizasyon', q: 'Organizasyon' },
+  { src: '/images/hero/duvar/akrobat-2.webp', kategori: 'Akrobat', q: 'Akrobat' },
+  { src: '/images/hero/duvar/karikaturist-1.webp', kategori: 'Karikatürist', q: 'Karikatürist' },
+  { src: '/images/hero/duvar/dj-2.webp', kategori: 'DJ', q: 'DJ' },
+  { src: '/images/hero/duvar/model-1.webp', kategori: 'Model', q: 'Model' },
+  { src: '/images/hero/duvar/sunucu-1.webp', kategori: 'Sunucu', q: 'Sunucu' },
+  { src: '/images/hero/duvar/etkinlik-koordinatoru-1.webp', kategori: 'Etkinlik Koordinatörü', q: 'Koordinatör' },
+  // satir 4
+  { src: '/images/hero/duvar/ses-isik-2.webp', kategori: 'Ses & Işık', q: 'Ses & Işık' },
+  { src: '/images/hero/duvar/konusmaci-1.webp', kategori: 'Konuşmacı', q: 'Konuşmacı' },
+  { src: '/images/hero/duvar/sac-makyaj-styling-1.webp', kategori: 'Saç & Makyaj & Styling', q: 'Makyaj' },
+  { src: '/images/hero/duvar/videograf-2.webp', kategori: 'Videograf', q: 'Videograf' },
+  { src: '/images/hero/duvar/palyaco-1.webp', kategori: 'Palyaço', q: 'Palyaço' },
+  { src: '/images/hero/duvar/muzisyen-2.webp', kategori: 'Müzisyen', q: 'Müzisyen' },
+  { src: '/images/hero/duvar/influencer-1.webp', kategori: 'Influencer', q: 'Influencer' },
+  { src: '/images/hero/duvar/dansci-1.webp', kategori: 'Dansçı', q: 'Dansçı' },
 ];
 const IMAGE_SRCS = BASE_IMAGES.map((b) => b.src);
 
@@ -259,7 +285,7 @@ function SpiralScene({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const { gl } = useThree();
 
-  /* 17 benzersiz texture yükle */
+  /* Benzersiz texture'lari yukle (BASE_IMAGES kadar) */
   const baseTextures = useTexture(IMAGE_SRCS);
 
   /* Textures optimize — mipmap kapat + sRGB renk uzayı (canlı renk) */
@@ -277,7 +303,9 @@ function SpiralScene({
        cardW = (2π·rowRadius / COLS) × FILL  (FILL>1 → komşular azıcık örter, delik yok)
        cardH = cardW × ASPECT (4:5)
      Üst satır geniş yarıçap → geniş kartlar; alt dar → küçük (huni doğal).
-     Texture stride (7, 17 ile asal) → yan yana/alt alta aynı görsel gelmez. */
+     Gorsel dagitimi (Duzeltme 35): gorsel sayisi ROWS × COLS / 2 ise her satir
+     kendi COLS / 2 gorselini iki kez, KARSILIKLI yuzlerde tasir (ayni gorsel
+     ayni anda iki kez gorunmez). Sayi tutmuyorsa eski adimli dagitima doner. */
   const cards = useMemo(() => {
     const texArr = Array.isArray(baseTextures) ? baseTextures : [baseTextures];
     const len = texArr.length;
@@ -291,6 +319,8 @@ function SpiralScene({
       texture: THREE.Texture;
       meta: CardMeta;
     }[] = [];
+    const yarim = COLS / 2;
+    const karsilikli = Number.isInteger(yarim) && len === ROWS * yarim;
     let k = 0;
     for (let r = 0; r < ROWS; r++) {
       const rowT = ROWS > 1 ? r / (ROWS - 1) : 0;
@@ -302,7 +332,8 @@ function SpiralScene({
       const rowY = ((ROWS - 1) / 2) * ROW_GAP - r * ROW_GAP; // üstten alta, 0 merkezli
       for (let c = 0; c < COLS; c++) {
         const angle = (c / COLS) * Math.PI * 2 + r * ANGLE_OFFSET;
-        const imgIndex = (k * 7) % len; // texture + meta aynı indeksten
+        // texture + meta aynı indeksten
+        const imgIndex = karsilikli ? r * yarim + (c % yarim) : (k * 7) % len;
         out.push({
           angle,
           yPos: rowY,
