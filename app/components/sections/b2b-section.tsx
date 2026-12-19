@@ -11,8 +11,8 @@ type Feature = {
 const features: Feature[] = [
   {
     number: "1",
-    title: "Şirket adıyla ilan.",
-    description: "Kurumsal kimliğinle iş ilanı aç, doğru profesyonellere ulaş.",
+    title: "Şirket adıyla talep.",
+    description: "Kurumsal kimliğinle teklif talebi aç, doğru profesyonellere ulaş.",
   },
   {
     number: "2",
@@ -65,9 +65,8 @@ export function B2BSection({
             <p className="text-lg text-ink-72 leading-[1.55] mb-10 max-w-xl">
               Lansman, konferans, bayi toplantısı, gala, fuar ya da marka
               etkinliği düzenleyen pazarlama, kurumsal iletişim, insan kaynakları
-              ve satın alma ekipleri için. Şirket adınızla ilan açın, tek brief
-              ile çok sayıda profesyonelden teklif toplayın, süreci ekipçe
-              yönetin.
+              ve satın alma ekipleri için. Şirket adınızla tek brief ile çok
+              sayıda profesyonelden teklif toplayın, süreci ekipçe yönetin.
             </p>
 
             <div className="space-y-5 mb-10">
@@ -103,7 +102,7 @@ export function B2BSection({
             <div className="bg-ink-2 border border-paper-14 rounded-2xl p-6 md:p-8">
               <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-paper-14">
                 <span className="font-display text-base text-paper">
-                  İlan · Yıllık bayi toplantısı
+                  Talep · Yıllık bayi toplantısı
                 </span>
                 <OrnekRozeti ton="koyu" />
               </div>

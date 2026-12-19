@@ -207,15 +207,11 @@ export function SaticiMerkezi({
           <p className="font-display text-xl text-ink mb-2">Henüz işin yok</p>
           <p className="text-ink-72 text-sm mb-6 max-w-md mx-auto">
             Profilin yayında ve onaylıysa sana uygun talepler buraya düşer.
-            Beklerken profilini güçlendirebilir ya da açık ilanlara
-            başvurabilirsin.
+            Beklerken profilini güçlendirebilirsin.
           </p>
           <div className="flex items-center justify-center gap-2 flex-wrap">
             <Link href="/profil/duzenle" className={IKINCIL_DUGME}>
               Profilini düzenle
-            </Link>
-            <Link href="/ilanlar" className={IKINCIL_DUGME}>
-              İlanlara bak
             </Link>
           </div>
         </div>

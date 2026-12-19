@@ -53,6 +53,18 @@ const nextConfig: NextConfig = {
     return [
       { source: "/etkinlik-planla", destination: "/kashe-ai", permanent: true },
       { source: "/pro-bul", destination: "/kashe-ai", permanent: true },
+      /**
+       * ILANLAR KAPANDI (Duzeltme 41; Fahri: Sorular 12-B). Ilan tahtasi,
+       * "Ilanlarim" ve "Basvurularim" kalkti. Eski baglantilar (bildirim,
+       * e-posta, yer imi) kapanis notuna (`/ilanlar`) gider; yonetici ilan
+       * kuyrugu yonetim ana sayfasina. Yonlendirme burada (HTTP duzeyinde):
+       * sayfa icindeki redirect() bir loading sinirinin altinda meta refresh
+       * uretiyor. Gecici (307): karar geri donerse tarayici onbellegi tutmasin.
+       */
+      { source: "/ilanlar/:yol+", destination: "/ilanlar", permanent: false },
+      { source: "/ilanlarim", destination: "/ilanlar", permanent: false },
+      { source: "/basvurularim", destination: "/ilanlar", permanent: false },
+      { source: "/admin/ilanlar", destination: "/admin", permanent: false },
     ];
   },
 };

@@ -26,7 +26,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/', priority: 1.0 },
     { path: '/kesfet', priority: 0.9 },
     { path: '/kategoriler', priority: 0.9 },
-    { path: '/ilanlar', priority: 0.8 },
     { path: '/kashe-ai', priority: 0.7 },
     { path: '/etkinlik-sihirbazi', priority: 0.7 },
     { path: '/blog', priority: 0.6 },

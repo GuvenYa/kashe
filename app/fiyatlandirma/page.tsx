@@ -5,7 +5,7 @@ import { getZiyaretci, saticiRol } from '@/app/lib/ziyaretci';
 export const metadata = {
   title: 'Fiyatlandırma — Kashe',
   description:
-    "Kashe premium profil paketleri ve ilan öne çıkarma fiyatları. Lansmana özel 6 ay ücretsiz.",
+    "Kashe premium profil paketleri ve fiyatları. Lansmana özel 6 ay ücretsiz.",
 };
 
 // Premium profil paketleri (doküman 12.2)
@@ -43,7 +43,6 @@ const PLANS = [
     highlight: false,
     features: [
       'Premium\'un tüm özellikleri',
-      'Daha fazla ilan başvurusu',
       'Kategori vitrini',
     ],
   },
@@ -59,30 +58,6 @@ const PLANS = [
       'Paket hizmet sunumu',
       'Ajans rozeti',
     ],
-  },
-];
-
-// İlan öne çıkarma (doküman 12.3)
-const BOOSTS = [
-  {
-    name: 'Acil İlan Etiketi',
-    price: '199 TL',
-    desc: 'İlanının üzerinde dikkat çeken acil ihtiyaç etiketi.',
-  },
-  {
-    name: 'Kategori Üst Sıra',
-    price: '399 TL',
-    desc: 'İlanın ilgili kategoride üst sıralarda gösterilir.',
-  },
-  {
-    name: 'Ana Sayfa Vitrini',
-    price: '999 TL',
-    desc: 'Belirli bir süre ana sayfada öne çıkarılır.',
-  },
-  {
-    name: 'Profesyonellere Bildirim',
-    price: '299 TL',
-    desc: 'İlgili kategorideki profesyonellere e-posta ile haber verilir.',
   },
 ];
 
@@ -214,8 +189,7 @@ export default async function FiyatlandirmaPage() {
             ))}
           </div>
           <p className="text-center text-xs text-ink-72 mt-6">
-            Öne çıkarılan ilanlar ve premium profiller &quot;Sponsorlu&quot;
-            etiketiyle gösterilir.
+            Premium profiller &quot;Sponsorlu&quot; etiketiyle gösterilir.
           </p>
           <p className="text-center text-xs text-ink-72 mt-2">
             Tüm fiyatlara KDV dahil değildir. Lansman kampanyası boyunca premium
@@ -223,47 +197,7 @@ export default async function FiyatlandirmaPage() {
           </p>
         </section>
 
-        {/* İLAN ÖNE ÇIKARMA */}
-        <section className="border-t border-line bg-card">
-          <div className="max-w-5xl mx-auto px-6 md:px-12 py-16 md:py-20">
-            <div className="text-center mb-12">
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-brand-ink mb-3">
-                İlan öne çıkarma
-              </p>
-              <h2 className="font-display font-semibold text-3xl md:text-4xl text-ink tracking-tight">
-                İlanını{' '}
-                <em className="text-brand-ink not-italic italic font-medium">
-                  öne çıkar
-                </em>
-              </h2>
-              <p className="text-ink-72 mt-3 max-w-xl mx-auto">
-                Tek seferlik öne çıkarma seçenekleriyle ilanın daha fazla
-                profesyonele ulaşsın.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {BOOSTS.map((boost) => (
-                <div
-                  key={boost.name}
-                  className="flex items-start justify-between gap-4 bg-card border border-line rounded-xl p-5"
-                >
-                  <div className="min-w-0">
-                    <h3 className="font-display text-lg text-ink">
-                      {boost.name}
-                    </h3>
-                    <p className="text-sm text-ink-72 mt-1 leading-relaxed">
-                      {boost.desc}
-                    </p>
-                  </div>
-                  <span className="font-display text-lg text-brand-ink font-medium shrink-0">
-                    {boost.price}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Duzeltme 41: "Ilan one cikarma" bolumu kalkti (ilanlar kapandi). */}
 
         {/* KOMİSYON NOTU */}
         <section className="max-w-3xl mx-auto px-6 md:px-12 py-14 text-center">

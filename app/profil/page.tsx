@@ -262,8 +262,6 @@ export default async function ProfilPage() {
   let stats = {
     views: 0,
     favorites: 0,
-    applications: 0,
-    accepted: 0,
     completedJobs: 0,
     reviewCount: 0,
     averageRating: 0,
@@ -308,8 +306,6 @@ export default async function ProfilPage() {
     if (proIsPremium) {
       const [
         { count: favCount },
-        { count: appCount },
-        { count: acceptedCount },
         { count: completedCount },
         { data: ratingData },
       ] = await Promise.all([
@@ -317,15 +313,6 @@ export default async function ProfilPage() {
           .from('favorites')
           .select('id', { count: 'exact', head: true })
           .eq('provider_id', user.id),
-        supabase
-          .from('applications')
-          .select('id', { count: 'exact', head: true })
-          .eq('applicant_id', user.id),
-        supabase
-          .from('applications')
-          .select('id', { count: 'exact', head: true })
-          .eq('applicant_id', user.id)
-          .eq('status', 'accepted'),
         supabase
           .from('bookings')
           .select('id', { count: 'exact', head: true })
@@ -341,8 +328,6 @@ export default async function ProfilPage() {
       stats = {
         views: (profile.views_count as number) ?? 0,
         favorites: favCount ?? 0,
-        applications: appCount ?? 0,
-        accepted: acceptedCount ?? 0,
         completedJobs: completedCount ?? 0,
         reviewCount: ratingData?.review_count ?? 0,
         averageRating: ratingData?.average_rating ?? 0,
@@ -402,7 +387,8 @@ export default async function ProfilPage() {
   let kpiBeklenenGelir = 0;
   let kpiBeklenenIs = 0;
   let kpiToplamKazanc = 0;
-  let kpiAcikIlan = 0;
+  // Duzeltme 41: "Acik ilan" kutusu kalkti; yerinde acik teklif talebi var.
+  let kpiAcikTalep = 0;
   let kpiGelenTeklif = 0;
   let kpiEtkinlik = 0;
 
@@ -535,16 +521,11 @@ export default async function ProfilPage() {
   }
 
   if (isClientUser) {
-    const [ilanSonuc, talepSonuc, rezervasyonSonuc, etkinlikSonuc] =
+    const [talepSonuc, rezervasyonSonuc, etkinlikSonuc] =
       await Promise.all([
         supabase
-          .from('listings')
-          .select('id')
-          .eq('creator_id', user.id)
-          .eq('status', 'published'),
-        supabase
           .from('quote_requests')
-          .select('id, quote_request_recipients(id, status)')
+          .select('id, status, quote_request_recipients(id, status)')
           .eq('customer_id', user.id),
         supabase
           .from('bookings')
@@ -552,7 +533,9 @@ export default async function ProfilPage() {
           .eq('customer_id', user.id),
         supabase.from('events').select('id').eq('owner_user_id', user.id),
       ]);
-    kpiAcikIlan = (ilanSonuc.data ?? []).length;
+    kpiAcikTalep = (
+      (talepSonuc.data ?? []) as unknown as { status: string }[]
+    ).filter((t) => t.status === 'active').length;
     // Gelen teklif = taleplerine YANIT vermis profesyonel sayisi.
     kpiGelenTeklif = (
       (talepSonuc.data ?? []) as unknown as {
@@ -703,10 +686,10 @@ export default async function ProfilPage() {
       {isClientUser && (
         <KpiSatir>
           <KpiKutu
-            etiket="Açık ilan"
-            deger={kpiAcikIlan}
-            altNot="Yayında"
-            href="/ilanlarim"
+            etiket="Açık talep"
+            deger={kpiAcikTalep}
+            altNot="Teklif topluyor"
+            href="/teklif-taleplerim"
           />
           <KpiKutu
             etiket="Gelen teklif"
@@ -1277,25 +1260,6 @@ export default async function ProfilPage() {
             </div>
           )}
 
-          {/* PROFESYONEL: Başvurularım */}
-          {isPro && (
-            <div className="mt-5 bg-card border border-line rounded-xl p-6">
-              <div className="flex items-center justify-between mb-5 gap-4 flex-wrap">
-                <h2 className="font-display font-semibold text-xl text-ink">Başvurularım</h2>
-                <Link
-                  href="/basvurularim"
-                  className="text-sm font-display font-medium text-brand-ink hover:underline"
-                >
-                  Tümünü gör →
-                </Link>
-              </div>
-              <p className="text-ink-72 text-sm">
-                İlan tahtasından başvurduğun ilanları ve başvuru durumlarını
-                buradan takip et.
-              </p>
-            </div>
-          )}
-
           {/* PROFESYONEL: Üye olduğum ajanslar */}
           {isPro && (
             <div className="mt-5 bg-card border border-line rounded-xl p-6">
@@ -1456,7 +1420,7 @@ export default async function ProfilPage() {
               {businessMemberCount === 0 ? (
                 <p className="text-ink-72 text-sm">
                   Kurum hesabını birlikte yönetecek ekip üyen yok. Email ile
-                  davet et, kabul edince ilan ve tekliflerini birlikte
+                  davet et, kabul edince teklif taleplerini birlikte
                   yönetebilirsiniz.
                 </p>
               ) : (
@@ -1464,34 +1428,6 @@ export default async function ProfilPage() {
                   Ekip üyelerini yönet, yeni üyeler davet et, rolleri ayarla.
                 </p>
               )}
-            </div>
-          )}
-
-          {/* KURUMSAL / MÜŞTERİ: İlanlarım */}
-          {(isBusinessUser || isClientUser) && (
-            <div className="mt-5 bg-card border border-line rounded-xl p-6">
-              <div className="flex items-center justify-between mb-5 gap-4 flex-wrap">
-                <h2 className="font-display font-semibold text-xl text-ink">İlanlarım</h2>
-                <div className="flex items-center gap-4">
-                  <Link
-                    href="/ilanlarim"
-                    className="text-sm font-display font-medium text-brand-ink hover:underline"
-                  >
-                    Tümünü yönet →
-                  </Link>
-                  <Link
-                    href="/ilanlar/yeni"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] transition-all"
-                  >
-                    <span className="text-base leading-none">+</span>
-                    Yeni ilan aç
-                  </Link>
-                </div>
-              </div>
-              <p className="text-ink-72 text-sm">
-                Etkinliğin için açtığın ilanlara gelen başvuruları görüntüle, kısa
-                liste yap, ilanlarını yönet.
-              </p>
             </div>
           )}
 
@@ -1588,20 +1524,6 @@ export default async function ProfilPage() {
                     {stats.favorites}
                   </p>
                   <p className="text-xs text-ink-72 mt-1.5">Favoriye eklenme</p>
-                </div>
-                <div className="bg-paper rounded-lg p-4">
-                  <p className="font-display text-3xl text-ink leading-none">
-                    {stats.applications}
-                  </p>
-                  <p className="text-xs text-ink-72 mt-1.5">
-                    Yaptığın başvuru
-                    {stats.applications > 0 && (
-                      <span className="text-moss">
-                        {' '}
-                        · {stats.accepted} kabul
-                      </span>
-                    )}
-                  </p>
                 </div>
                 <div className="bg-paper rounded-lg p-4">
                   <p className="font-display text-3xl text-ink leading-none">

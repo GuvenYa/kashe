@@ -41,7 +41,6 @@ function adminMenusu(acikItiraz: number): PanelMenuGrubu[] {
       maddeler: [
         { href: '/admin', etiket: 'Dashboard', ikon: 'gosterge' },
         { href: '/admin/profiller', etiket: 'Profiller', ikon: 'profil' },
-        { href: '/admin/ilanlar', etiket: 'İlanlar', ikon: 'ilan' },
         { href: '/admin/kullanicilar', etiket: 'Kullanıcılar', ikon: 'havuz' },
         {
           href: '/admin/kategori-talepleri',

@@ -104,10 +104,9 @@ export function DuzenleForm({ profile, cities, categories }: Props) {
 
   const showProfessionalFields = isProfessional(profile);
   const showBusinessFields = isBusiness(profile);
-  // İlan açabilen roller (client/business) başvuru kısıtı varsayılanını görür.
-  // professional/agency ilana başvuran taraftır, ilan açmaz.
-  const showApplicantRolesDefault =
-    profile.role === 'client' || profile.role === 'business';
+  // Duzeltme 41: ilanlar bolumu kapandi; "ilanlarima kimler basvursun"
+  // varsayilani artik sorulmaz. Kayitli deger oldugu gibi kalir.
+  const showApplicantRolesDefault: boolean = false;
 
   /**
    * Paket 38 (Fahri Word yaniti 3): ajans "yaptigi etkinlik turleri"ni isaretler.

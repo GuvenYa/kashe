@@ -8,11 +8,7 @@ export default function IlanlarLoading() {
       <main className="min-h-screen bg-paper px-6 md:px-12 py-16">
         <div className="max-w-7xl mx-auto">
           <Loading
-            messages={[
-              "İlan tahtası hazırlanıyor...",
-              "Açık ilanlar toplanıyor...",
-              "Perde açılıyor...",
-            ]}
+            messages={["Sayfa hazırlanıyor..."]}
           />
         </div>
       </main>

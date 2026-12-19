@@ -44,7 +44,7 @@ function Sutun({ baslik, linkler }: { baslik: string; linkler: AltLink[] }) {
  * Eski uc baglanti `/kesfet?kategori=1|6|4` idi: SABIT KIMLIK, ortama gore
  * degisiyor (dalda yanlis kategoriye gidiyordu). Artik slug'li kategori
  * sayfalari kullanilir. "Tüm profesyoneller" -> "Tüm sağlayıcılar" (ajanslar
- * da listede), ayrica Ilanlar ve ana eylem buraya girdi.
+ * da listede), ayrica ana eylem buraya girdi. (Ilanlar Duzeltme 41 ile kalkti.)
  */
 const KESFET_LINKLERI: AltLink[] = [
   { href: "/kesfet", label: "Tüm sağlayıcılar" },
@@ -52,7 +52,6 @@ const KESFET_LINKLERI: AltLink[] = [
   { href: "/kategori/fotografci", label: "Fotoğrafçılar" },
   { href: "/kategori/sunucu", label: "Sunucular" },
   { href: "/kesfet?tip=ajans", label: "Kurumsal hizmet sağlayıcılar" },
-  { href: "/ilanlar", label: "İlanlar" },
   { href: "/kashe-ai", label: "Etkinliğini planla" },
 ];
 

@@ -42,7 +42,6 @@ export type PanelMenuBaglami = {
 
 const PAZARYERI: PanelMenuMaddesi[] = [
   { href: '/kesfet', etiket: 'Keşfet', ikon: 'kesfet' },
-  { href: '/ilanlar', etiket: 'İlanlar', ikon: 'ilan' },
   { href: '/kashe-ai', etiket: 'Kashe AI', ikon: 'ai' },
 ];
 
@@ -90,12 +89,6 @@ function saticiGrubu(): PanelMenuMaddesi[] {
       oncelik: true,
     },
     {
-      href: '/basvurularim',
-      etiket: 'Başvurularım',
-      ikon: 'basvuru',
-      bolum: 'calisma',
-    },
-    {
       href: '/kazanclarim',
       etiket: 'Kazançlar',
       ikon: 'kazanc',
@@ -121,12 +114,6 @@ function musteriGrubu(): PanelMenuMaddesi[] {
       ikon: 'etkinlik',
       bolum: 'calisma',
       oncelik: true,
-    },
-    {
-      href: '/ilanlarim',
-      etiket: 'İlanlarım',
-      ikon: 'ilan',
-      bolum: 'calisma',
     },
     {
       href: '/odemelerim',
@@ -362,12 +349,6 @@ function kurumsalGrubu(
       bolum: 'calisma',
     });
   }
-  maddeler.push({
-    href: '/ilanlarim',
-    etiket: 'İlanlarım',
-    ikon: 'ilan',
-    bolum: 'calisma',
-  });
 
   // --- Ekip ve kaynaklar ---
   // A7: sahiplik yerine `members.manage` (davetli yonetici de gorur).

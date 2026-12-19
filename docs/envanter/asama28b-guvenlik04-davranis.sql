@@ -212,9 +212,10 @@ DO $$ BEGIN
   INSERT INTO sonuc VALUES (6, 'girissiz yayindaki profesyonel', 'GORUNUR', pg_temp.gorur(NULL, pg_temp.fx('yayindaki_pro')));
 END $$;
 
--- T7 girissiz yayindaki ilanin sahibini okur (/ilanlar)
+-- T7 girissiz ilan sahibini OKUYAMAZ. (Guvenlik 04'te "yayindaki ilanin sahibi
+-- herkese acik"ti; Duzeltme 41 ile ilanlar kapandi ve bu kural kalkti.)
 DO $$ BEGIN
-  INSERT INTO sonuc VALUES (7, 'girissiz ilan sahibi', 'GORUNUR', pg_temp.gorur(NULL, pg_temp.fx('musteri')));
+  INSERT INTO sonuc VALUES (7, 'girissiz ilan sahibi (Duzeltme 41: kapali)', 'GORUNMEZ', pg_temp.gorur(NULL, pg_temp.fx('musteri')));
 END $$;
 
 -- T8 kullanici kendi profilini okur

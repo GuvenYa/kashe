@@ -12,13 +12,14 @@ export type NavLink = {
  * Islevsel kesif — TUM kullanicilara (girisli + girissiz), her iki yuzeyde.
  *
  * Duzeltme 11-A1 (bulgu 73): girissiz ust barda 9 baglanti vardi ve hicbiri
- * kullaniciyi planlamaya itmiyordu. Kesif artik iki satir: Kesfet ve Ilanlar.
- * Blog ve Kashe AI buradan cikti — Blog `HAKKINDA_LINKS`'e, Kashe AI ise
- * `PLANLA_LINK` olarak one cikan dugmeye tasindi.
+ * kullaniciyi planlamaya itmiyordu. Blog ve Kashe AI buradan cikti — Blog
+ * `HAKKINDA_LINKS`'e, Kashe AI ise `PLANLA_LINK` olarak one cikan dugmeye
+ * tasindi.
+ *
+ * Duzeltme 41 (Fahri: Sorular 12-B): "Ilanlar" kalkti; kesif tek satir.
  */
 export const DISCOVERY_LINKS: NavLink[] = [
   { href: '/kesfet', label: 'Keşfet' },
-  { href: '/ilanlar', label: 'İlanlar' },
 ];
 
 /**

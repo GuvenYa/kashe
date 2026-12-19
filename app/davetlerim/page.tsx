@@ -5,7 +5,6 @@ import { DurumKarti } from '@/app/components/panel/durum-karti';
 import { VurguEtiketi } from '@/app/components/ui/vurgu-etiketi';
 import { createClient } from '@/app/lib/supabase-server';
 import { DavetlerimListesi } from './davetlerim-listesi';
-import { IlanDavetleriListesi, type IlanDaveti } from './ilan-davetleri-listesi';
 import { KurumsalDavetlerListesi } from './kurumsal-davetler-listesi';
 import { SuspendedNotice } from '@/app/components/suspended-notice';
 import { getCachedUser } from '@/app/lib/auth';
@@ -125,24 +124,8 @@ export default async function DavetlerimPage() {
       agency: kurulusKarti(d.organization_id),
     }));
 
-  // İlan davetleri (müşteri → profesyonel, bu kullanıcıya gelenler)
-  const { data: listingInvitesData } = await supabase
-    .from('listing_invitations')
-    .select(
-      `
-      id, status, invitation_message, created_at,
-      listing:listings!listing_invitations_listing_id_fkey (
-        id, title, creator_id,
-        creator:profiles!listings_creator_id_fkey ( id, full_name, company_name, avatar_url )
-      ),
-      inviter:profiles!listing_invitations_inviter_id_fkey ( id, full_name, company_name, avatar_url )
-    `
-    )
-    .eq('professional_id', user.id)
-    .order('created_at', { ascending: false });
-
-  const listingInvitations = (listingInvitesData ??
-    []) as unknown as IlanDaveti[];
+  // Duzeltme 41: ilan davetleri kalkti (ilanlar bolumu kapandi); bu sayfa
+  // yalniz ajans ve kurumsal ekip davetlerini gosterir.
 
   // Kurumsal ekip davetleri — ayni satir kumesinden hesap turuyle ayrilir.
   const businessInvitations: BusinessInvitationWithRelations[] = davetSatirlari
@@ -158,7 +141,6 @@ export default async function DavetlerimPage() {
   // yeni sorgu yok; sayilar listelerdeki "Bekleyen ... (n)" ile ayni. Suresi dolan
   // kurulus daveti DB'de `pending` kalir ama yanitlanamaz: bekleyen SAYILMAZ, ayri
   // satirda yazilir.
-  const ozIlan = listingInvitations.filter((d) => d.status === 'pending').length;
   const ozKurum = businessInvitations.filter(
     (d) => d.status === 'pending' && !kurumDavetiSuresiDoldu(d)
   ).length;
@@ -168,13 +150,9 @@ export default async function DavetlerimPage() {
   const ozSuresiDolan =
     businessInvitations.filter((d) => kurumDavetiSuresiDoldu(d)).length +
     invitations.filter((d) => ajansDavetiSuresiDoldu(d)).length;
-  const ozBekleyen = ozIlan + ozKurum + ozAjans;
-  const ozToplam =
-    listingInvitations.length + businessInvitations.length + invitations.length;
+  const ozBekleyen = ozKurum + ozAjans;
+  const ozToplam = businessInvitations.length + invitations.length;
   const ozSatirlar = [
-    ...(ozIlan > 0
-      ? [{ metin: `${ozIlan} ilan daveti yanıtını bekliyor`, tamam: false }]
-      : []),
     ...(ozKurum > 0
       ? [
           {
@@ -219,7 +197,7 @@ export default async function DavetlerimPage() {
               </em>
             </h1>
             <p className="mt-3 text-ink-72 text-base max-w-2xl">
-              Sana gelen ilan, ajans ve kurumsal ekip davetlerini buradan
+              Sana gelen ajans ve kurumsal ekip davetlerini buradan
               görebilir, kabul veya reddedebilirsin.
             </p>
           </header>
@@ -236,18 +214,11 @@ export default async function DavetlerimPage() {
                 ilerleme={(100 * (ozToplam - ozBekleyen)) / ozToplam}
                 satirlar={ozSatirlar}
                 kutular={[
-                  { etiket: 'İlan', deger: ozIlan },
                   { etiket: 'Kurum', deger: ozKurum },
                   { etiket: 'Ajans', deger: ozAjans },
+                  { etiket: 'Süresi doldu', deger: ozSuresiDolan },
                 ]}
               />
-            </div>
-          )}
-
-          {/* İLAN DAVETLERİ (müşteri → profesyonel/ajans) */}
-          {listingInvitations.length > 0 && (
-            <div className="mb-12">
-              <IlanDavetleriListesi invitations={listingInvitations} />
             </div>
           )}
 

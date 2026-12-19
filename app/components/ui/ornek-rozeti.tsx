@@ -1,7 +1,7 @@
 /**
  * ORNEK ROZETI — vitrindeki ornek kartlarin sag ustunde durur.
  *
- * Neden tek bilesen: ana sayfada uc ornek kart var (kurumsal ilan, ajans teklifi,
+ * Neden tek bilesen: ana sayfada uc ornek kart var (kurumsal talep, ajans teklifi,
  * profesyonel profili). Hepsi ayni rozeti tasir; metni ya da tonu degisirse tek
  * yerde degisir. Rozet "bu gercek bir kayit degil" der — uretim verisi gibi
  * okunmalarini onler.

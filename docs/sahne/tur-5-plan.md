@@ -261,6 +261,10 @@ Kalan / bilinen:
 | 9 Iptal rozeti ve KVKK | "A - Metni sen hazirlayabilirsin" | Paket 33'un uretim engeli kalkti |
 | 10 Duvar: kac gorsel | "hic bir gorsel tekrar etmesin her kategoriyi temsil eden goresel olsun A uygun" | Paket 35 (kural eklendi) |
 | 11 Ajans teklifinin alicisi | "B" | Paket 34-H: aliciyi degistirme |
+| 12 Ilanlar sekmesi (19 Ara okumasi) | "B" | Paket 41: modul tamamen kapanir, sahiplere haber (onerimiz A idi) |
+| 13 "Herkese gonder" esigi | "A" | Paket 41: rol + sehir; ust sinir yazilmadi -> onerimizdeki 50 |
+| 14 Kurumsalin toplu teklif almasi | "A" | Paket 41: ayni esik, ayni ust sinir |
+| 15 Duvar gorselleri: onay | "A" | Paket 35: 32 gorsel onayli; `duvar-35` uretime gider |
 
 ### Dikkat isteyen uc nokta
 
@@ -296,13 +300,13 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | 2 | Guvenlik 10 | Yayinda olmayan saglayici kaydi yabanciya kapanir (goc, 4 tablo) | URETIMDE (11 Ara; main = sahne = e28707c) |
 | 3 | 33 | Iptal gecmisi rozeti + KVKK cumlesi | URETIMDE (11 Ara; main = sahne = 86140c6) |
 | 4 | 34-H | Ajans teklifinde rehberden secilen aliciyi degistirme | URETIMDE (11 Ara; main = sahne = 86140c6) |
-| 5 | 35 | Duvar: 24 gorsel, kategori basina bir, tekrar yok; onay sayfasi | Yok (Sorular 10) |
+| 5 | 35 | Duvar: 32 gorsel, 23 kategori, tekrar yok; onay sayfasi | ONAYLANDI (Sorular 15 = A, 19 Ara); `tur5-f` dali ile uretime gider |
 | 6 | 39 | Tek ad: "Etkinligini planla" / "Kashe AI" | URETIMDE (11 Ara; main = sahne = 86140c6) |
 | 7 | 37 | Kashe AI basinda "Kiminle calismak istersin?" | URETIMDE (11 Ara; main = sahne = 752154e) |
 | 8 | 38 | Ajans profilinde etkinlik turleri (+ arama ve eslestirmede kullanim) | URETIMDE (11 Ara; main = sahne = 752154e) |
 | 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) URETIMDE (11 Ara; main = sahne = 4d03770); 40-B (profil on degerlendirme notu) URETIMDE (12 Ara; main = sahne = ae388dc) |
-| 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | Sorular 12 - 14 |
-| 11 | Guvenlik 11 + Duzeltme 42 | Sohbet acma kurali (bulgu 212); mekan "Belirtilmedi" (bulgu 214) | KODLANDI (12 Ara; dal `tur5-e`, iki goc, uygulama kodu degismedi) |
+| 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | KODLANDI (19 Ara; dal `tur5-f`, GOC VAR). Onizleme ve uretim Supabase projeleri acilinca |
+| 11 | Guvenlik 11 + Duzeltme 42 | Sohbet acma kurali (bulgu 212); mekan "Belirtilmedi" (bulgu 214) | URETIMDE (12 Ara; main = sahne = ecb2544; iki goc, uygulama kodu degismedi) |
 
 3 - 6 kucuk paketler; tek dalda toplanabilir (tek onizleme turu, tek uretim itisi).
 
@@ -758,7 +762,7 @@ Sahne adresi yeni surumu sunuyor. URETIMDE DAVRANIS DENENMEDI (kural): ilk gerce
 "Onay Bekleyen" sekmesini actiginda uretilecek.
 Ayni birlestirmede: `/gizlilik` yazim duzeltmesi ("bazi verilerin ... islenmekte" -> "bazi verileriniz ...").
 
-### Guvenlik 11 + Duzeltme 42 (12 Ara; KODLANDI, dal `tur5-e`, IKI GOC, uygulama kodu DEGISMEDI)
+### Guvenlik 11 + Duzeltme 42 (12 Ara; dal `tur5-e`, IKI GOC, uygulama kodu DEGISMEDI; URETIMDE - asagidaki bolum)
 
 Fahri'nin yanitini beklemeyen iki kucuk is (Guven onayi, 12 Ara): bulgu 212 ve bulgu 214.
 
@@ -797,3 +801,126 @@ YEREL TESTLER (harness; oncesi `/tmp/kashe_h31_t5e_onceki.dump`):
   `40b` 34, `42b` 34, `43b` 16; yapi kontrolleri 31, 38, 39, 40, 41, 42, 43 ESIT.
 ONIZLEMEDE BAKILACAK (uygulama kodu degismedi; Sahne adresi de olur): sihirbazda mekan bos -> sayfada "Belirtilmedi";
 teklif topla yanitinda yeni sohbet aciliyor; musteri "Teklif Al" ile sohbet aciyor.
+
+### Guvenlik 11 + Duzeltme 42 - Sahne, onizleme ve uretim (12 Ara; main = sahne = ecb2544) - TAMAM
+
+SAHNE VERITABANI (goc sonrasi): `asama44` K1 - K8 ESIT; `asama44b` 23 / 23, kalinti yok. Geri doldurma 15 etkinligi
+"belirtilmedi" yapti (K9 = 15); kullanicinin sectigi 2 "mekan araniyor" ve surumu olmayan 28 etkinlik degismedi.
+
+ONIZLEME (`tur5-e`, Sahne verisi):
+- Eski deneme etkinligi (`b30240f0`, 11 Ara'da mekan bos birakilarak acilmis, "Mekan araniyor" gosteriyordu) artik
+  "Mekan: Belirtilmedi".
+- Sihirbazla mekan bos birakilarak yeni etkinlik ("Tur 5-e denemesi (silinecek)", `f47fea5c`): sayfada "Belirtilmedi";
+  sonra iptal edildi.
+- Profesyonel tarafi: Enes Ozdemir, Kaan Erol'un acik teklif topla talebine teklif verdi; yeni sohbet acildi
+  (`d4f010b1`: 2 mesaj, 1 teklif, alici satiri `quoted`).
+- Musteri tarafi: Kaan Erol, sohbeti olmayan Can Aydin'a "Teklif Al" ile yazdi; sohbet acildi (`bef39fea`).
+- Arayuzde DENENEMEYEN: profesyonelin talep olmadan sohbet acamamasi (boyle bir dugme yok); `asama44b` T2, T5 - T9
+  kanitliyor. Kurum uyesinin kurum adina sohbet acmasi bu turda arayuzde denenmedi (politikasi degismedi, K3).
+
+URETIM (12 Ara): iki goc uygulandi; korumali tek SELECT ile `asama44` K1 - K8 ESIT. Geri doldurma 4 etkinligi
+"belirtilmedi" yapti (K9 = 4); 1 "mekan araniyor" (kullanici secimi) degismedi; surumsuz etkinlik yok (K11 = 0).
+kashe.net (girissiz): ana sayfa, Kesfet, sihirbaz ve Teklif Topla 200. URETIMDE DAVRANIS DENENMEDI (kural).
+Sahne'de kalan deneme verisi: iptal edilmis `f47fea5c` etkinligi, `bef39fea` ve `d4f010b1` sohbetleri (Kaan Erol).
+
+### Test rehberi 4.5 (12 Ara) - Fahri'ye gidecek surum
+
+`docs/sahne/test-rehberi/` (kaynak `test-rehberi.html`, PDF 57 sayfa; 4.4: 51). Degisenler:
+- "Bu surumde ne degisti" tablosu Tur 5'e gore yeniden yazildi (12 satir: Paket 37, 38, 33, 34-H, 40-A, 40-B, 39,
+  Duzeltme 42, 36, 215, yasal metinler, gorunmeyen guvenlik isleri). 4.4 tablosu kalkti (yenilikleri hikayelerde).
+- YENI bolum "Tur 5 kisa turu": 11 adim, rehber hesaplariyla (Irem, Mavi Sahne, Burcu Ates, yonetici); 8 yeni ekran
+  goruntusu (`shots/33` - `40`; Sahne adresinden, Kaan Erol / Lumen / Can Aydin / yonetici hesaplariyla, yalniz
+  goruntuleme).
+- Hikayelerde: "Yeni etkinlik" -> "Etkinligini planla" (Hikaye 2 menu ve gezinti, Hikaye 3 adim 8); ajans adina
+  kurulan etkinlikte "Kiminle" sorulmaz notu; Hikaye 1 adim 5'te iptal gecmisi; Hikaye 4'te ON DEGERLENDIRME NOTU ve
+  onaylanacak profil MELIH ARSLAN (Melih Basak Sahne'de zaten onayli); Bolum 5 adim 1'de guven kartlari.
+- Bolum 3 "Onceki turlarindan kalanlar": Hikaye 4 notu + bizim Tur 5 denemelerimiz ("(silinecek)" etkinlikler, Kaan
+  Erol sohbetleri, sikayet kuyrugundaki uc "Tur 5-c denemesi" kaydi).
+- Bolum 12: siradakiler Sorular 5, 12 - 15; "Bilerek boyle"ye uc madde (tarama engellemez, rezervasyonlu sohbette
+  iletisim ifadesi isaretlenmez, not karar degil). Bolum 13: sari satirlar 5 ve 12 - 15. Ek A'ya yasal sayfalar, Ek
+  B'ye uc terim.
+PDF Playwright Chromium ile uretildi (A4, `preferCSSPageSize`); tum gorseller yuklendi.
+
+### Duzeltme 41 + duvar (19 Ara; dal `tur5-f`, GOC VAR; KODLANDI - onizleme ve uretim BEKLIYOR)
+
+Paket basinda tablo yeniden okundu (19 Ara): "Sorular" 12 = B, 13 = A, 14 = A, 15 = A; 5 hala bos. Bulgu sekmesinde
+iki yeni not (65 - 66. satirlar, Fahri "Durum" sutununa yazmis): teklif isterken iletisim yolu secimi (gigbi ornegi)
+ve kurumsal hesapta kisi adinin "Ad S." gosterimi. Ikisi de karar istiyor -> Sorular 16 ve 17.
+
+ALTYAPI (bulgu 225): paket basinda iki Supabase projesi de duraklatilmis bulundu; panelde odenmemis fatura uyarisi
+var. kashe.net veri gosteremiyor. Fatura ve "Resume project" Guven'de; biz dugmeye basmadik. Bu yuzden bu paketin
+tamami YEREL harness, tsc ve eslint ile dogrulandi; Sahne'ye goc, onizleme turu ve uretim projeler acilinca.
+
+#### Ilanlar kapanir (Sorular 12 = B)
+
+Goc: `supabase/migrations/20261219100000_duzeltme_41_ilanlar_kapanir_herkese_gonder.sql`.
+
+1. HABER: acik ilani (yayinda / onay bekleyen / revizyonda) olan her sahibe ve bu ilanlarda yanit bekleyen basvurusu
+   olan her profesyonele kisi basina BIR uygulama ici bildirim (tur `message`, baglanti `/ilanlar`). E-posta kuyruguna
+   girmez (kuyruk yalniz rfp / proposal / task / crm turlerini tarar). Basvuru sahiplerine haber Fahri'nin yanitinda
+   yok; yanit bekleyen kisi sessizce bosta kalmasin diye eklendi.
+2. Acik ilanlar `closed` olur. Dolu / iptal / reddedilmis / taslak ilanlara ve basvuru satirlarina dokunulmaz.
+3. Yanit bekleyen ilan davetleri `cancelled` olur.
+4. KAPI `fn_duz41_ilanlar_kapali` (uc tetikleyici): oturumlu hic kimse (yonetici dahil) yeni ilan, basvuru ya da ilan
+   daveti ekleyemez; ilan yeniden yayina / onaya alinamaz. Oturumsuz baglam (goc, servis) serbest. Iptal, taslaga
+   geri alma, metin duzeltme, basvuruyu geri cekme eskisi gibi.
+5. Tablolar ve gecmis veri DURUR (hicbir satir silinmedi); eski basvurudan dogan sohbetler Mesajlar'da.
+6. GORUNURLUK (bulgu 221): `fn_guv04_profil_gorunur` icindeki "ilan sahibi herkese acik" kurali kalkti.
+
+Uygulama:
+
+- `/ilanlar` artik kapanis notu sayfasi (ziyaretciye gore: satici -> Islerim, alici / girissiz -> Teklif Topla).
+  `/ilanlar/...`, `/ilanlarim`, `/basvurularim` oraya, `/admin/ilanlar` `/admin`'e yonlenir (`next.config.ts`, 307).
+  Eski sayfa dosyalari tek satirlik yonlendirmeye indi: modulun bilesen ve eylemleri derlemeye girmez.
+- Menuler: ust bar ve mobil menu ("Ilanlar"), panel menusu ("Ilanlar", "Ilanlarim" x2, "Basvurularim"), alt bilgi,
+  yonetim menusu ("Ilanlar"), site haritasi.
+- Sayfalar: profil merkezi ("Acik ilan" kutusu -> "Acik talep"; "Ilanlarim" ve "Basvurularim" kartlari, premium
+  istatistiginde "Yaptigin basvuru" kalkti), kamu profili ("Ilanima davet et" iki yerde), etkinlik sayfasi ("Ilan ac"
+  baglantisi ve bagli ilan satirlari), Davetlerim (ilan davetleri), kategori sayfasi ve kurumsal panel ("Ilan ac" /
+  "Ilan yayinla" -> Teklif Topla), Islerim bos durumu, profil duzenle ("Ilanlarima kimler basvursun"), yonetim
+  istatistikleri ("Bekleyen ilanlar" kutusu).
+- Metinler: ana sayfa kurumsal bolumu ("Sirket adiyla talep."), alt cagri, uye ol (kurumsal), hakkimizda, kategori
+  tanitimi (ajanslar), hos geldin e-postasi (kurumsal: "Teklif topla"), askiya alma notu, Teklif Topla girisi.
+- Fiyatlandirma: "Ilan one cikarma" bolumu ve Plus'taki "Daha fazla ilan basvurusu" kalkti (Sorular 18).
+- DOKUNULMADI: KVKK / gizlilik / kullanim kosullari metinleri ("ilan" gecen cumleler gecmis veriyi ve ileriye donuk
+  ucretlendirmeyi anlatiyor; hukukcu okumasina birakildi).
+- Olu kod (bulgu 226): modulun bilesen / eylem dosyalari depoda duruyor; sonraki dalda silinecek.
+
+#### Teklif Topla "Herkese gonder" (Sorular 13 = A, 14 = A)
+
+- Formda dorduncu secenek: "Herkese gonder" (5 / 10 / 20 duruyor, varsayilan 10). Rolu (kategori) VE sehri tutan,
+  onayli ve yayinda herkese gider; tek talep en cok 50 alici. Sehir secilmeden gonderilemez (form ve sunucu).
+  50'den kalabalik havuzda bugunku kotali secim 50 kisi secer (premium %30, kalite %40, yeni %20, rotasyon %10).
+- Bireysel ve kurumsal hesap icin AYNI (kurum adina acilan talep de ayni formu kullanir).
+- Sunucu artik alici sayisini dogruluyor: yalniz 5 / 10 / 20 ya da "herkese" (bulgu 220).
+- Veritabani: `fn_duz41_alici_ust_siniri` bir talebe 51. alici satirini reddeder (talep basina kilit).
+
+#### Duvar (Sorular 15 = A)
+
+`duvar-35` dali (32 gorsel, 23 kategori) `tur5-f` ile birlesir. `hero-3d.tsx` ve `public/images/hero` `86140c6`'dan
+beri main'de degismedi; birlesme cakismasiz.
+
+#### Dogrulama (yerel)
+
+- `asama45` K1 - K10 ESIT (goc oncesi 6 FARKLI). `asama45b` 29 / 29, kalinti yok.
+- Mutasyon: kapi tetikleyicileri kapali -> 13 / 24; ust sinir kapali -> 20 / 24; eski gorunurluk fonksiyonu -> 27 / 29.
+- Goc verisi (kopya veritabani, alti durumda ilan + bekleyen davet): 19 bildirim (7 sahip + 12 basvuru sahibi),
+  yalniz acik 8 ilan `closed`, basvurular ve `updated_at` degismedi, bekleyen davet iptal; ikinci calistirmada yeni
+  bildirim yok. Asil harness: 12 ilan kapandi, 30 bildirim.
+- Gerileme: asama4 44; 25b 25, 27b 24, 29b 32, 30b 10, 31b 33, 32b 9, 34b 14, 35b 13, 36b 14, 37b 23, 38b 31,
+  39b 25, 40b 34, 41b 30, 42b 34, 43b 16, 44b 23 - hepsi goc oncesiyle AYNI. BEKLENEN iki degisiklik:
+  `asama26b` 26 -> 12 (ilan akisi artik kapali; dosyanin basina not dustu) ve `asama28b` T7 ("girissiz ilan sahibi":
+  beklenti GORUNMEZ olarak guncellendi, 32 / 32).
+- tsc temiz; eslint degisen 40 dosyada 0 hata (tek uyari eski: `istatistikler` icinde kullanilmayan `flat`).
+- Yerelde DENENEMEYEN: ekranlar (kapanis notu, form, menuler) - onizleme turunda bakilacak.
+
+#### Fahri'ye yeni sorular (tabloya YAZILDI, 19 Ara)
+
+"Sorular" sekmesinde 12 - 15'in sarisi kaldirildi; 17 - 19. satirlara 16 - 18. sorular eklendi (sari), aciklama notu
+20. satira indi. Bulgu sekmesinde 65 - 66. satirlara numara, L sutununa "Sorular 16 / 17" notu, sari dolgu.
+
+16. Teklif isterken iletisim yolu (gigbi ornegi): (A) eklemeyelim; (B) yalniz tercih notu, numara yine rezervasyonda;
+    (C) musteri secerse numarasi alicilara acilsin. Onerimiz A; istersen B.
+17. Kurumsal hesapta kisi adi: (A) sirket adi aynen, sirket adina yazan kisi "Ad S."; (B) kisi adi hic gorunmesin;
+    (C) bugunku gibi. Ek: bireysel musteri de ayni kurala girsin mi? Onerimiz A + evet.
+18. Fiyatlandirma, Plus paketi: (A) boyle kalsin; (B) "Teklif taleplerinde oncelik" yazilsin; (C) baska. Onerimiz B.

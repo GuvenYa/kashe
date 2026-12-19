@@ -58,7 +58,7 @@ const SECTIONS: Section[] = [
     title: 'Profesyoneller için',
     body: [
       `Kashe'de profilin bir ilan değil, bir vitrin. Kategorine özel alanlarla kendini tam anlatırsın: DJ'sen repertuarın ve sahne bilgilerin, modelsen ölçülerin ve çalışma şeklin, tercümansan dil çiftlerin. Deneyimlerini, eğitimlerini ve ödüllerini ekle, portföyünü yükle. Hizmetlerini ister sabit fiyatla, ister aralıkla, ister "fiyat görüşülür" olarak yayınla. Birden çok hizmeti tek pakette topla.`,
-      `Müşteriler sana Teklif Al ve Rezervasyon Talebi ile ulaşır. İlan tahtasındaki işlere sen de başvurursun. "Doğrulanmış" ve "Tekrar tercih ediliyor" gibi rozetler gerçek performansından beslenir. Profil metnin için Kashe AI'dan destek al; daha fazla görünürlük istersen Premium profiller "Sponsorlu" etiketiyle ayrı bir alanda öne çıkar; organik sıralama ve yapay zeka önerisi satın alınamaz.`,
+      `Müşteriler sana Teklif Al, Teklif Topla ve Rezervasyon Talebi ile ulaşır. "Doğrulanmış" ve "Tekrar tercih ediliyor" gibi rozetler gerçek performansından beslenir. Profil metnin için Kashe AI'dan destek al; daha fazla görünürlük istersen Premium profiller "Sponsorlu" etiketiyle ayrı bir alanda öne çıkar; organik sıralama ve yapay zeka önerisi satın alınamaz.`,
       `Telefonun ve e-postan, anlaşma netleşene kadar gizli kalır — vitrindesin ama kontrol sende.`,
     ],
     ctas: [

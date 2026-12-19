@@ -117,7 +117,9 @@ export async function TopNav() {
             (Kesfet · Ilanlar · Fiyatlandirma), girislide dorde (Kesfet ·
             Ilanlar · Etkinligini planla · Teklif Topla). Eskiden girissizde 9
             baglanti vardi, 1024-1279 px'te sigmiyordu ve dordu `xlOnly` ile
-            gizleniyordu; o kural ve sinif artik gereksiz. */}
+            gizleniyordu; o kural ve sinif artik gereksiz.
+            Duzeltme 41: "Ilanlar" kalkti; girissizde iki, girislide uc
+            baglanti kaldi. */}
         <div className="hidden lg:flex items-center gap-7">
           {/* İşlevsel keşif — her kullanıcıya */}
           {DISCOVERY_LINKS.map((link) => (

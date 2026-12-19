@@ -3,6 +3,7 @@
 import { useState, useTransition, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createQuoteRequest } from './actions';
+import { HERKESE_UST_SINIR } from './select-recipients';
 import { createClient } from '@/app/lib/supabase-browser';
 import { useEtkinlikTurleri } from '@/app/components/etkinlik-turleri-provider';
 import {
@@ -62,6 +63,12 @@ const RECIPIENT_OPTIONS: Secenek<number>[] = [
   { deger: 5, etiket: '5 profesyonel', ipucu: 'Dar ve kontrollü' },
   { deger: 10, etiket: '10 profesyonel', ipucu: 'Önerilen' },
   { deger: 20, etiket: '20 profesyonel', ipucu: 'Daha fazla teklif' },
+  // Duzeltme 41 (Sorular 13-A, 14-A): rolu ve sehri tutan herkes, en cok 50.
+  {
+    deger: HERKESE_UST_SINIR,
+    etiket: 'Herkese gönder',
+    ipucu: 'Rolü ve şehri tutan herkes',
+  },
 ];
 
 const DEADLINE_OPTIONS: Secenek<number>[] = [
@@ -184,6 +191,8 @@ export function TeklifToplaFormu({
     return bas;
   });
   const [recipientCount, setRecipientCount] = useState(10);
+  /** Duzeltme 41: dorduncu secenek ust sinirin kendisidir. */
+  const herkese = recipientCount === HERKESE_UST_SINIR;
   const [deadlineDays, setDeadlineDays] = useState(3);
   const [shareBudget, setShareBudget] = useState(true);
   const [targetRole, setTargetRole] = useState<HedefRol>('both');
@@ -315,6 +324,14 @@ export function TeklifToplaFormu({
       return;
     }
 
+    // Duzeltme 41: herkese gonderim sehre gore yapilir (sunucu da dogrular).
+    if (herkese && cityId === '') {
+      setError(
+        'Herkese göndermek için şehir seç; talep o şehirdeki profesyonellere gider.'
+      );
+      return;
+    }
+
     const targetRoles: ('professional' | 'agency')[] =
       targetRole === 'both'
         ? ['professional', 'agency']
@@ -379,6 +396,7 @@ export function TeklifToplaFormu({
         share_budget: shareBudget,
         response_deadline_days: deadlineDays,
         recipient_count: recipientCount,
+        herkese,
         target_roles: targetRoles,
         attachment,
         event_id: etkinlikId,
@@ -412,11 +430,15 @@ export function TeklifToplaFormu({
     return f.required && !(briefValues[f.key] ?? '').trim();
   }).length;
   const kategoriSecili = categoryId !== '';
-  const detayTamam = kategoriSecili && eksikZorunlu === 0;
+  // Duzeltme 41: "herkese gonder" sehir ister; sehir yokken talep hazir sayilmaz.
+  const sehirEksik = herkese && cityId === '';
+  const detayTamam = kategoriSecili && eksikZorunlu === 0 && !sehirEksik;
   const sureEtiketi =
     DEADLINE_OPTIONS.find((o) => o.deger === deadlineDays)?.etiket ?? '';
   const butceGirildi = !!(budgetMin.trim() || budgetMax.trim());
-  const gonderimOzeti = `${recipientCount} ${HEDEF_METNI[targetRole]} · ${sureEtiketi} içinde dönüş`;
+  const gonderimOzeti = herkese
+    ? `Uyan herkese (en çok ${HERKESE_UST_SINIR}) · ${sureEtiketi} içinde dönüş`
+    : `${recipientCount} ${HEDEF_METNI[targetRole]} · ${sureEtiketi} içinde dönüş`;
 
   // Hata formun sonunda yazilir; gonder seridi sabit oldugu icin kullanici
   // yukaridayken gorunmuyordu. Hata cikinca gorunur alana kaydirilir.
@@ -448,13 +470,15 @@ export function TeklifToplaFormu({
             metin: kategoriAdi ? `Kategori: ${kategoriAdi}` : 'Kategori seç',
           },
           {
-            tamam: kategoriSecili,
+            tamam: kategoriSecili && !sehirEksik,
             metin: sehirAdi
               ? `Şehir: ${sehirAdi}`
-              : 'Şehir seçilmedi: tüm şehirlere gider',
+              : herkese
+                ? 'Şehir seç: herkese gönderim şehre göre yapılır'
+                : 'Şehir seçilmedi: tüm şehirlere gider',
           },
           {
-            tamam: detayTamam,
+            tamam: kategoriSecili && eksikZorunlu === 0,
             metin: !kategoriSecili
               ? 'Etkinlik detayları'
               : eksikZorunlu > 0
@@ -467,7 +491,7 @@ export function TeklifToplaFormu({
           },
         ]}
         kutular={[
-          { etiket: 'Kime', deger: recipientCount },
+          { etiket: 'Kime', deger: herkese ? 'Herkes' : recipientCount },
           { etiket: 'Dönüş', deger: sureEtiketi },
           {
             etiket: 'Bütçe',
@@ -663,6 +687,17 @@ export function TeklifToplaFormu({
                 deger={recipientCount}
                 onDegis={setRecipientCount}
               />
+              {herkese && (
+                <p
+                  className={`text-xs mt-1.5 ${
+                    cityId === '' ? 'text-danger' : 'text-ink-72'
+                  }`}
+                >
+                  {cityId === ''
+                    ? 'Herkese göndermek için yukarıdan şehir seç.'
+                    : `Talep, bu kategoride ve şehirde yayında olan herkese gider (en çok ${HERKESE_UST_SINIR} kişi).`}
+                </p>
+              )}
             </div>
 
             <div>

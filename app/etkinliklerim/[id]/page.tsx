@@ -6,7 +6,6 @@ import { TopNav } from '@/app/components/sections/top-nav';
 import { getCachedUser } from '@/app/lib/auth';
 import { createClient } from '@/app/lib/supabase-server';
 import { STATUS_LABELS as TALEP_DURUMLARI } from '@/app/teklif-taleplerim/page';
-import { LISTING_STATUS_OPTIONS } from '@/app/ilanlar/listings-data';
 import { getCrewContext } from '@/app/lib/org-context';
 import {
   REZERVASYON_DURUM_ETIKETLERI,
@@ -96,16 +95,6 @@ const ACILIYET_ETIKETLERI: Record<string, string> = {
   urgent: 'Acil',
   flexible: 'Esnek',
 };
-
-/**
- * Ilan durum etiketleri. Kaynak `listings-data.ts` — ilan alan adlarinin ve
- * sabitlerinin yasadigi, istemciye bagli OLMAYAN modul. (Sekme listesi
- * `ilanlarim-listesi.tsx` icinde ama o dosya `'use client'`; oradan sunucu
- * bilesenine import etmek sayfa verisi toplamayi kiriyor.)
- */
-const ILAN_DURUMLARI: Record<string, string> = Object.fromEntries(
-  LISTING_STATUS_OPTIONS.map((o) => [o.key, o.label])
-);
 
 type Gereksinim = {
   id: string;
@@ -243,12 +232,6 @@ export default async function EtkinlikDetayPage({
     category_id: number | null;
     service_categories: { name_tr: string } | null;
   };
-  type BagliIlan = {
-    id: string;
-    title: string;
-    status: string;
-    created_at: string;
-  };
   type BagliSohbet = {
     id: string;
     professional_id: string;
@@ -273,7 +256,6 @@ export default async function EtkinlikDetayPage({
   // bagli kayitlar, eslestirme kosulari, kurulus baglami ve ekip.
   const [
     talepRes,
-    ilanRes,
     sohbetRes,
     rezervasyonRes,
     kosuRes,
@@ -287,7 +269,6 @@ export default async function EtkinlikDetayPage({
       )
       .eq('event_id', id)
       .order('created_at', { ascending: false }),
-    supabase.from('listings').select('id, title, status, created_at').eq('event_id', id),
     supabase
       .from('conversations')
       .select(
@@ -325,13 +306,11 @@ export default async function EtkinlikDetayPage({
   ]);
 
   const talepler = (talepRes.data ?? []) as unknown as BagliTalep[];
-  const ilanlar = (ilanRes.data ?? []) as unknown as BagliIlan[];
   const sohbetler = (sohbetRes.data ?? []) as unknown as BagliSohbet[];
   const bagliRezervasyonlar = (rezervasyonRes.data ??
     []) as unknown as BagliRezervasyon[];
   const bagliVar =
     talepler.length > 0 ||
-    ilanlar.length > 0 ||
     sohbetler.length > 0 ||
     bagliRezervasyonlar.length > 0;
 
@@ -1341,12 +1320,6 @@ export default async function EtkinlikDetayPage({
                       ['butce_min', etkinlik.budget_min],
                       ['butce_max', etkinlik.budget_max],
                     ]);
-                  const ilanLinki =
-                    '/ilanlar/yeni' +
-                    sorguDizesi([
-                      ['etkinlik', etkinlik.id],
-                      ['kategori', kategoriId],
-                    ]);
                   return (
                     <div
                       key={g.id}
@@ -1379,12 +1352,6 @@ export default async function EtkinlikDetayPage({
                         >
                           Teklif topla
                         </Link>
-                        <Link
-                          href={ilanLinki}
-                          className="kashe-tap text-sm text-brand-ink hover:underline"
-                        >
-                          İlan aç
-                        </Link>
                       </div>
                     </div>
                   );
@@ -1393,14 +1360,15 @@ export default async function EtkinlikDetayPage({
             )}
           </div>
 
-          {/* Bagli kayitlar — etkinlikten baslatilan talep / ilan / sohbet */}
+          {/* Bagli kayitlar — etkinlikten baslatilan talep / sohbet
+              (Duzeltme 41: ilanlar kapandi, bagli ilan satiri kalkti) */}
           <div className="mt-6">
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-72 mb-3">
               Bağlı kayıtlar
             </p>
             {!bagliVar ? (
               <div className="bg-card border border-line rounded-lg p-6 text-sm text-ink-72">
-                Henüz bağlı talep/ilan/sohbet yok.
+                Henüz bağlı talep/sohbet yok.
               </div>
             ) : (
               <div className="space-y-3">
@@ -1440,20 +1408,6 @@ export default async function EtkinlikDetayPage({
                       <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
                         {TALEP_DURUMLARI[t.status] ?? t.status} ·{' '}
                         {t.recipient_count} profesyonel
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-                {ilanlar.map((i) => (
-                  <Link
-                    key={i.id}
-                    href={`/ilanlar/${i.id}`}
-                    className="block bg-card border border-line rounded-lg p-4 hover:border-brand-ink transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <span className="text-sm text-ink">İlan · {i.title}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-72">
-                        {ILAN_DURUMLARI[i.status] ?? i.status}
                       </span>
                     </div>
                   </Link>

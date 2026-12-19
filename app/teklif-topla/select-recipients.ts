@@ -10,6 +10,17 @@
 
 import { NEW_BADGE_DAYS } from '@/app/lib/badges';
 
+/**
+ * Duzeltme 41 (Fahri: Sorular 13-A ve 14-A): "Herkese gonder" bir talebi rolu
+ * VE sehri tutan herkese yollar; tek talep en cok bu kadar aliciya gider.
+ * Bireysel ve kurumsal hesap icin ayni. Ayni sinir veritabaninda da tutulur
+ * (`fn_duz41_alici_ust_siniri`): uygulama atlansa bile 51. alici eklenemez.
+ */
+export const HERKESE_UST_SINIR = 50;
+
+/** Kotali secimin gecerli alici sayilari (formdaki 5 / 10 / 20 secenekleri). */
+export const ALICI_SAYILARI: readonly number[] = [5, 10, 20];
+
 export type PoolItem = {
   id: string;
   premiumTier: string | null;

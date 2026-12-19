@@ -5,7 +5,6 @@ import { IletisimButton } from './iletisim-button';
 import { GuvenCipleri } from '@/app/components/guven-cipleri';
 import { FiyatTakvimKarti } from '@/app/components/fiyat-takvim-karti';
 import { RezervasyonButton } from './rezervasyon-button';
-import { DavetButton } from './davet-button';
 import FavoriteButton from '@/app/components/FavoriteButton';
 import { SikayetButton } from '@/app/sikayet/sikayet-button';
 import { YorumButton } from './yorum-button';
@@ -434,10 +433,6 @@ export async function ProfessionalProfile(props: ProfessionalProfileProps) {
         : ' üzerinden alıyor. Talebin ajansa iletilir, teklifi ajans verir.'}
     </p>
   ) : null;
-  // "İlanıma Davet Et" MEVCUT davranışında kalır (plain professional'da gösterilmez).
-  const canInvite =
-    !isOwnProfile && (!currentUserIsProfessional || writableBusinesses.length > 0);
-
   // ── Aksiyon çubuğu: Davet / Favori / Paylaş / Şikayet — tek tutarlı dizi, eşit ağırlık
   //    (flex-1 hücreler + ayırıcı). Her bileşen kendi 'bare' varyantını render eder →
   //    hücrenin TAMAMI (ikon + etiket) tıklanabilir tetik. Sarmalayıcı hack / !important YOK.
@@ -464,17 +459,6 @@ export async function ProfessionalProfile(props: ProfessionalProfileProps) {
     // Hucreler en az 4 rem: kimlik satirinin sag grubunda (`shrink-0`) icerik
     // genisligine dusup etiketler ("Sikayet") ust uste biniyordu.
     <div className="flex items-stretch rounded-xl border border-line overflow-hidden bg-card divide-x divide-line [&>*]:min-w-16">
-      {canInvite && (
-        <DavetButton
-          professionalId={profile.id}
-          professionalName={displayName}
-          isLoggedIn={isLoggedIn}
-          currentUserIsProfessional={currentUserIsProfessional}
-          isOwnProfile={isOwnProfile}
-          writableBusinesses={writableBusinesses}
-          variant="bare-icon"
-        />
-      )}
       {showFavoriteButton && (
         <FavoriteButton
           professionalId={profile.id}

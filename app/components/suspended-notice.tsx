@@ -24,7 +24,7 @@ export function SuspendedNotice() {
             </em>
           </h1>
           <p className="text-ink-72 mb-8">
-            Bu durumda profilini, mesajlarını, ilanlarını ve diğer işlemlerini
+            Bu durumda profilini, mesajlarını, taleplerini ve diğer işlemlerini
             yönetemezsin. Hesabın geri açıldığında bildirim alacaksın.
             Sorularınız için destek ekibiyle iletişime geçebilirsin.
           </p>

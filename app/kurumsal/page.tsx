@@ -347,11 +347,13 @@ export default async function KurumsalPanelPage() {
                   Teklif talebi aç →
                 </Link>
               )}
+              {/* Duzeltme 41: "Ilan yayinla" kalkti; profesyonellerden teklif
+                  Teklif Topla ile alinir ("Herkese gonder" dahil). */}
               <Link
-                href="/ilanlar/yeni"
+                href="/teklif-topla"
                 className="kashe-tap block text-sm text-brand-ink hover:underline"
               >
-                İlan yayınla →
+                Profesyonellerden teklif topla →
               </Link>
             </div>
           </PanelKart>

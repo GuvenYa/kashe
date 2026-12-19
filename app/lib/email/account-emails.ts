@@ -111,9 +111,9 @@ export function hosgeldinEmail(opts: {
       path = '/kesfet';
       break;
     case 'business':
-      line = 'İhtiyacın için ilan oluşturabilir, gelen başvurular arasından doğru profesyoneli seçebilirsin.';
-      ctaText = 'İlan oluştur';
-      path = '/ilanlar/yeni';
+      line = 'İhtiyacını bir kez yazıp çok sayıda profesyonelden teklif toplayabilir, gelen teklifler arasından seçimini yapabilirsin.';
+      ctaText = 'Teklif topla';
+      path = '/teklif-topla';
       break;
     default:
       line = 'Etkinlikler ve yetenekler bir arada — Kashe\'yi keşfetmeye başlayabilirsin.';

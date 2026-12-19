@@ -81,7 +81,10 @@ export function SecimKutulari<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={etiket}
-      className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+      // Dort secenek iki sutuna dizilir (ucuncu satirda tek kutu kalmasin).
+      className={`grid grid-cols-1 gap-2 ${
+        secenekler.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+      }`}
     >
       {secenekler.map((s) => {
         const secili = s.deger === deger;

@@ -130,8 +130,8 @@ export default async function TeklifToplaPage({
           </h1>
           <p className="mt-3 text-ink-72 text-base max-w-2xl">
             İhtiyacını bir kez yaz; Kashe uygun profesyonellere özel olarak
-            iletsin. Talebin ilan tahtasında görünmez, yalnız seçilen
-            profesyoneller görür ve sana teklif verir.
+            iletsin. Talebini yalnız gönderildiği profesyoneller görür ve
+            sana teklif verir.
           </p>
         </header>
 

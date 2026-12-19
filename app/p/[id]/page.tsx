@@ -23,7 +23,6 @@ import type {
   EkipSecenegi,
   HizmetSecenegi,
 } from '@/app/lib/teklif-secenekleri';
-import { DavetButton } from './davet-button';
 import { YorumButton } from './yorum-button';
 import FavoriteButton from '@/app/components/FavoriteButton';
 import { isFavorited as checkIsFavorited, getFavoritedIds } from '@/app/favoriler/actions';
@@ -1794,8 +1793,8 @@ export default async function PublicProfilePage({
               {/* CTA'lar KARTIN ICINDE (D2-ek): Teklif Al / Rezervasyon Talebi
                   karttaki Tarih/Sehir/Kisi degerlerini on-doldurma olarak alir.
                   Ayri bir "Bu profesyonelle calis" kutusunda dursalardi bu
-                  degerler onlara ulasmazdi (sunucu bileseni arada). Davet
-                  MEVCUT kapisiyla kartin altinda. */}
+                  degerler onlara ulasmazdi (sunucu bileseni arada).
+                  Duzeltme 41: kartin altindaki "Ilanima davet et" kalkti. */}
               <FiyatTakvimKarti
                 enDusukFiyat={ajansEnDusukFiyat}
                 blockedDates={blockedDates}
@@ -1821,19 +1820,6 @@ export default async function PublicProfilePage({
                         etkinlikId,
                       }
                     : undefined
-                }
-                altAlan={
-                  !isOwnProfile &&
-                  (!currentUserIsProfessional || writableBusinesses.length > 0) ? (
-                    <DavetButton
-                      professionalId={profile.id}
-                      professionalName={displayName}
-                      isLoggedIn={isLoggedIn}
-                      currentUserIsProfessional={currentUserIsProfessional}
-                      isOwnProfile={isOwnProfile}
-                      writableBusinesses={writableBusinesses}
-                    />
-                  ) : null
                 }
               />
 

@@ -1197,18 +1197,13 @@ export default function IstatistiklerPage() {
               <div className="mb-3">
                 <Eyebrow>Bekleyen kuyruk</Eyebrow>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {/* Duzeltme 41: "Bekleyen ilanlar" kutusu kalkti (ilanlar kapandi). */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <QueueCard
                   label="Bekleyen profiller"
                   count={num(queue?.pending_profiles)}
                   href="/admin/profiller"
                   accent={C.brandAccent}
-                />
-                <QueueCard
-                  label="Bekleyen ilanlar"
-                  count={num(queue?.pending_listings)}
-                  href="/admin/ilanlar"
-                  accent={C.brandInk}
                 />
                 <QueueCard
                   label="Kategori talepleri"

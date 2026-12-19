@@ -79,7 +79,7 @@ const roleConfig = {
     label: "Kurumsal",
     eyebrow: "Kurumsal hesap",
     title: "Şirketiniz için Kashe.",
-    description: "Otel, fuar veya kurumsal etkinlik ekibi misiniz? Şirket adınızla ilan açın, çok sayıda profesyonelden teklif toplayın.",
+    description: "Otel, fuar veya kurumsal etkinlik ekibi misiniz? Şirket adınızla çok sayıda profesyonelden teklif toplayın.",
     role: "business" as Role,
   },
 };

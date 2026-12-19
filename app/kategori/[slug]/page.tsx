@@ -485,7 +485,7 @@ export default async function KategoriPage({ params }: Props) {
           </div>
         </section>
 
-        {/* CTA — ilan aç / teklif topla */}
+        {/* CTA — teklif topla (Duzeltme 41: "Ilan ac" kalkti) */}
         <section className="border-t border-line bg-card">
           <div className="max-w-5xl mx-auto px-6 md:px-12 py-14 text-center">
             <h2 className="font-display text-3xl md:text-4xl text-ink tracking-tight">
@@ -505,12 +505,6 @@ export default async function KategoriPage({ params }: Props) {
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] transition-all"
               >
                 Teklif topla
-              </Link>
-              <Link
-                href="/ilanlar/yeni"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-transparent border border-ink text-ink rounded-lg font-display font-semibold text-sm hover:bg-ink hover:text-paper transition-all"
-              >
-                İlan aç
               </Link>
             </div>
           </div>

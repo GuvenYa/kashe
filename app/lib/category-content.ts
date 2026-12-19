@@ -50,7 +50,7 @@ export const USE_CASES: { role: string; text: string }[] = [
   },
   {
     role: "Ajanslar",
-    text: "Proje veya etkinlik bazlı ihtiyaçlar için ilan açabilir, başvuru toplayabilir, uygun profilleri davet edebilir ve paket hizmet kurgulayabilir.",
+    text: "Proje veya etkinlik bazlı işler için ekip kurabilir, uygun profilleri ekibine davet edebilir ve paket hizmet kurgulayabilir.",
   },
 ];
 

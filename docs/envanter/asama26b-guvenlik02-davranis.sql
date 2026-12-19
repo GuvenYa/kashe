@@ -6,6 +6,13 @@
 -- Kimlik: istek basina `request.jwt.claims` + `SET LOCAL ROLE` (PostgREST gibi).
 -- Saldirilar ENGEL, uygulamanin mesru akislari YAPILDI bekler.
 -- Sonuc tablosunda hepsi GECTI olmali (26 test).
+--
+-- DUZELTME 41 SONRASI (19 Aralik 2026): ilanlar bolumu kapandi; yeni ilan,
+-- yeniden yayin ve basvuru veritabaninda reddediliyor. Bu yuzden ilan akisini
+-- sinayan satirlar (3 - 11, 13 - 16, 26) artik KALDI gorunur: 12 GECTI / 26
+-- BEKLENEN sonuctur. Ilan ve basvurunun guncel davranisi asama45b'de sinanir;
+-- ekleme korumalari (1, 2, 12), goruntulenme sayaci (17, 18) ve teklif topla
+-- alicisi satirlari (19 - 25) burada gecerli kalir.
 -- =============================================================================
 
 BEGIN;

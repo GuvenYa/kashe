@@ -104,7 +104,7 @@
     <span class="pill">Sahne · test ortamı</span>
   </div>
   <div class="title">
-    <div class="eyebrow">Test rehberi · Sürüm 4.4 · 1 Aralık 2026</div>
+    <div class="eyebrow">Test rehberi · Sürüm 4.5 · 12 Aralık 2026</div>
     <h1>Kashe'yi baştan sona<br>deneyimle.</h1>
     <p class="lead">Dört rol, dört uçtan uca hikaye, bir de perde arkası: ne yaptığını, ekranda ne görmen gerektiğini ve nereye not edeceğini adım adım anlatan rehber. Teknik bilgi gerekmez; merak ve dikkat yeter.</p>
   </div>
@@ -119,7 +119,8 @@
   <div class="eyebrow">İçindekiler</div>
   <h2>Yol haritası</h2>
   <ol>
-    <li><span>Sürüm 4 · Bu sürümde ne değişti, neyi yeniden deneyeceksin</span><span>Yeni</span></li>
+    <li><span>Sürüm 4.5 · Bu sürümde ne değişti</span><span>Yeni</span></li>
+    <li><span>Tur 5 kısa turu: yeni işleri sırayla dene</span><span>Yeni</span></li>
     <li><span>1 · Hoş geldin: bu rehber ne, senden ne bekliyoruz</span><span>Bölüm 1</span></li>
     <li><span>2 · Başlamadan: adres, hesaplar, kurallar, küçük hileler</span><span>Bölüm 2</span></li>
     <li><span>3 · Oyuncu kadrosu: hangi hesapla kimi oynayacaksın</span><span>Bölüm 3</span></li>
@@ -137,33 +138,104 @@
   </ol>
 </section>
 
-<!-- ============================ SURUM 3 ============================ -->
+<!-- ============================ SURUM 4.5 ============================ -->
 <section class="section">
-  <div class="eyebrow">Sürüm 4.4 · 1 Aralık 2026</div>
+  <div class="eyebrow">Sürüm 4.5 · 12 Aralık 2026</div>
   <h2>Bu sürümde ne değişti</h2>
-  <p class="lead">İkinci turunda yazdığın 18 bulgunun 16'sı yapıldı; biri yarım (profilleri değerlendiren yapay zeka), biri sırada. Bu sürümde değişenler ve nerede deneyeceğin:</p>
+  <p class="lead">5 Aralık'ta Word belgesinde ve Sorular sekmesinde verdiğin kararların yedisi canlıda (Tur 5). Değişenler ve nerede deneyeceğin aşağıda; hepsini tek oturumda görmek için bir sonraki bölümdeki <b>Tur 5 kısa turu</b>nu izle. 4.4'te gelen yenilikler artık hikayelerin içinde anlatılıyor.</p>
 
   <table>
     <thead><tr><th style="width:58%">Ne değişti</th><th style="width:22%">Nerede</th><th>Rehberde</th></tr></thead>
     <tbody>
-      <tr><td><b>Yeni · Sohbetteki "İşin durumu" kartı ajans teklifini de gösterir:</b> teklif geldi, revizyon istendi, güncelleniyor, onaylandı, rezervasyon oluştu. Ajans rezervasyonu oluşturunca telefon ve e-posta iki tarafa açılır (iptalde kapanır). Aynı sohbetten gelen sonraki talep "Yeni talep #2" olarak ayrılır.</td><td><code>/mesajlar/…</code></td><td>Hikaye 2 · Perde 6–7</td></tr>
-      <tr><td><b>Yeni · Ajans teklifi müşteriye sohbetten gider:</b> talebi "Bu talebi Kashe AI'da planla" ile planladıysan, o etkinlikten açtığın teklifte alıcı kendiliğinden talebin müşterisidir; ad ve e-posta yazmazsın. Gönderince müşteriye bildirim gider ve sohbetine "Teklif" kartı düşer; müşteri karttan açıp onaylar ya da revizyon ister. Onay, revizyon isteği ve yeni sürüm sohbette satır olarak görünür.</td><td><code>/ajans/teklifler/…</code>, <code>/mesajlar/…</code></td><td>Hikaye 2 · Perde 5–6</td></tr>
-      <tr><td><b>Yeni · Teklif özeti (PDF):</b> sohbetteki her teklif kartında ve rezervasyon sayfasında "Teklif özeti (PDF)": taraflar, etkinlik, kapsam, tutar, geçerlilik, iptal politikası; altında "sözleşme yerine geçmez" notu. Ajans teklif dosyasında "PDF indir" de çalışıyor (müşterinin gördüğü kalemler; iç maliyet girmez).</td><td><code>/mesajlar/…</code>, <code>/rezervasyon/…</code>, <code>/ajans/teklifler/…</code></td><td>Hikaye 1 · Perde 2–3; Hikaye 2 · Perde 5</td></tr>
-      <tr><td><b>Yeni · Sözleşme eki:</b> profesyonel teklif gönderirken kendi sözleşmesini PDF olarak ekleyebilir (en çok 10 MB). Müşteri teklif kartından ve rezervasyon sayfasından açar.</td><td>Teklif formu</td><td>Hikaye 1 · Perde 2</td></tr>
-      <tr><td><b>Sohbetten planlama:</b> ajans hesabında, gelen talebin özetinin altında "Bu talebi Kashe AI'da planla". Tür, tarih, yer, kişi sayısı, bütçe ve müşterinin notu sihirbaza dolu gider; yeniden yazmazsın.</td><td><code>/mesajlar/…</code></td><td>Hikaye 2 · Perde 2</td></tr>
-      <tr><td><b>Sihirbaz özeti:</b> "Etkinliğini anladım." kutularından birine basınca düzenlenecek alan ekranın ortasına gelir ve pembe çerçeveyle işaretlenir.</td><td>Yeni etkinlik</td><td>Hikaye 2 · Perde 2</td></tr>
-      <tr><td><b>Adaylar:</b> "Profili gör" artık sayfadan çıkarmaz, hızlı bakış penceresi açar. "Kendi ekibimle devam et" ayrı bir seçenek kutusu. Kendi ekibinden olan adayda "Ekibinden", ekibe alınmış adayda "Ekipte" etiketi.</td><td>Etkinlik → Adaylar</td><td>Hikaye 2 · Perde 2</td></tr>
-      <tr><td><b>Ekip sekmesi baştan düzenlendi:</b> her rol bir şerit; başlıkta "Kaç kişi?", altında ekipteki kişiler, en altta üç kaynak yan yana. Aynı kişi iki kez eklenemez; işlemden sonra düğmelerin gri kalması giderildi.</td><td>Etkinlik → Ekip</td><td>Hikaye 2 · Perde 3</td></tr>
-      <tr><td><b>Etkinlik sayfası:</b> üstte verdiğin teklifin özeti ("Teklif" kutusu). "Etkinliği iptal et" düğmesi (silinmez, "Sonuçlanmayan"a düşer); iptal edilen ya da tamamlanan etkinlik yalnız görüntülenir.</td><td><code>/etkinliklerim/…</code></td><td>Hikaye 2 · Perde 3</td></tr>
-      <tr><td><b>Ekibe alınan profesyonel:</b> bildirim iş özeti sayfasını açar; İşlerim'de "Ekip işleri" sekmesi. Fiyat ve müşteri görünmez; kabul / ret yok.</td><td><code>/islerim</code></td><td>Hikaye 2 · Perde 4</td></tr>
-      <tr><td><b>Yönetici · Profiller:</b> "Onaylı" ve "Askıda" sekmeleri; Profiller ve Kullanıcılar sayfalarında kapsam notu ve rol rol sayılar (iki sayfa artık tutuyor). "Önizle" yerine "Hızlı bakış" penceresi ve "Yeni sekmede aç".</td><td><code>/admin/profiller</code>, <code>/admin/kullanicilar</code></td><td>Hikaye 4 · Perde 2</td></tr>
-      <tr><td><b>Yönetici · İtirazlar ve Zeka:</b> itirazlar ayrı sayfa ve menü maddesi; Zeka'daki beş blokta "ne ölçer, nereden gelir, nasıl hesaplanır" notu.</td><td><code>/admin/itirazlar</code>, <code>/admin/zeka</code></td><td>Hikaye 4 · Perde 3</td></tr>
-      <tr><td><b>Yönetici · Dashboard:</b> "Talepten anlaşmaya" kartı: istediğin üç dönüşüm oranı, sayıları ve tanımıyla.</td><td><code>/admin</code></td><td>Hikaye 4 · Perde 1</td></tr>
-      <tr><td><b>Profesyonel:</b> yayında olmayan profilini "Profilimi önizle" ile görür (eskiden "sayfa bulunamadı"). Revizyon bandında "Tekrar onaya gönder" düğmesi.</td><td><code>/profil</code>, <code>/p/…</code></td><td>Hikaye 4 · Perde 2</td></tr>
+      <tr><td><b>Yeni · "Kiminle çalışmak istersin?":</b> "Etkinliğini planla"nın en başında üç seçenek: <b>Bir ajansla</b>, <b>Profesyonellerle</b>, <b>Fark etmez</b>. Adaylar ekranı verdiğin yanıtla açılır ve kısa bir not bunu söyler; başka yola geçmek serbest. Ajans kendi adına etkinlik kurarken soru sorulmaz.</td><td><code>/etkinlik-sihirbazi</code>, Etkinlik → Adaylar</td><td>Tur 5 · Adım 1–2</td></tr>
+      <tr><td><b>Yeni · Ajans profilinde etkinlik türleri:</b> ajans, profil düzenleme sayfasında yaptığı etkinlik türlerini işaretler. Seçimler herkese açık profilde "Yaptığı etkinlik türleri" olarak görünür, Keşfet'teki "Etkinlik türü" süzgeci bunlara bakar, aday listesinde türü tutan ajansın kartında "Etkinlik türü uyumlu" yazar. Hiç seçmemiş ajansın panelinde hatırlatma kartı çıkar.</td><td><code>/profil/duzenle</code>, <code>/p/…</code>, <code>/kesfet</code></td><td>Tur 5 · Adım 3–4</td></tr>
+      <tr><td><b>Yeni · Müşterinin iptal geçmişi:</b> profesyonel ve ajans, teklif vermeden önce müşterinin son 12 ayda kendi iptal ettiği rezervasyon sayısını görür ("Son 12 ayda 2 iptal" ya da "İptal yok"): İşlerim kartlarında, teklif talebi kartında ve sohbetin sağ panelinde. Yalnız müşterinin talep gönderdiği profesyonel görür; iptalin nedeni ve karşı taraf yazmaz. (Soru 9'daki kararın.)</td><td><code>/islerim</code>, <code>/teklif-talepleri</code>, <code>/mesajlar/…</code></td><td>Tur 5 · Adım 5; Hikaye 1 · Perde 2</td></tr>
+      <tr><td><b>Yeni · Rehberden alıcı:</b> ajansın talepten açılmayan teklifinde "Rehberden alıcı" seçicisi: alıcıyı rehberden seçer ya da başka biriyle değiştirir; listede olmayan kişi elle yazılıp "Kişi olarak ekle" ile rehbere eklenir. (Soru 11'deki B kararın.)</td><td><code>/ajans/teklifler/…</code></td><td>Tur 5 · Adım 6</td></tr>
+      <tr><td><b>Yeni · Mesaj şikayeti ve otomatik tarama:</b> sohbette karşı tarafın her mesajında küçük bir bayrak: "Bu mesajı şikayet et". Yeni mesajlar küfür, tehdit ve platform dışına çekme ifadeleri için kendiliğinden taranır; işaretlenen mesaj yönetici kuyruğuna düşer. Mesaj engellenmez, kararı insan verir; yönetici yalnız o mesajın kopyasını görür.</td><td><code>/mesajlar/…</code>, <code>/admin/sikayetler</code></td><td>Tur 5 · Adım 7–9</td></tr>
+      <tr><td><b>Yeni · Profil ön değerlendirme notu:</b> yöneticinin Profiller sayfasında, onay bekleyen her profil için yapay zekanın yazdığı kısa not: fotoğraflar, dil ve üslup, iletişim bilgisi, ne iş yaptığı. Onay ya da ret önermez; düğmeler aynı, karar yöneticide. (Soru 7'deki yanıtın.)</td><td><code>/admin/profiller</code></td><td>Tur 5 · Adım 10; Hikaye 4 · Perde 2</td></tr>
+      <tr><td><b>Tek ad:</b> planlama her yerde "<b>Etkinliğini planla</b>", asistanın adı "<b>Kashe AI</b>". "Yeni etkinlik" ve "Etkinlik sihirbazı" adları kalktı (ajans ve kurum menüsünde de).</td><td>Menüler</td><td>Hikaye 2 · Perde 2; Hikaye 3 · Perde 3</td></tr>
+      <tr><td><b>Mekan "Belirtilmedi":</b> planlarken mekan sorusunu boş bırakırsan etkinlik sayfasında artık "Mekan aranıyor" değil "Belirtilmedi" yazar.</td><td><code>/etkinliklerim/…</code></td><td>Tur 5 · Adım 1</td></tr>
+      <tr><td><b>Ana sayfadaki güven kartları</b> (senin 55. satırın): dört kart bugünkü ürüne göre yeniden yazıldı: Onaylı profiller, Ödeme, Yazılı teklif, Destek.</td><td><code>/</code></td><td>Bölüm 5 · Adım 1</td></tr>
+      <tr><td><b>Hata metinleri:</b> "Etkinliğini planla"daki uyarılar Türkçe harflerle ("En az bir ihtiyaç seç.").</td><td><code>/etkinlik-sihirbazi</code></td><td>Tur 5 · Adım 1</td></tr>
+      <tr><td><b>Yasal metinler:</b> aydınlatma metnine mesajların taranması, profil ön değerlendirmesi ve iptal sayısı; gizlilik politikasına iptal sayısı ve yapay zeka hizmet sağlayıcısı (Anthropic, ABD); kullanım koşullarına mesaj denetimi (§05) eklendi. Bu metinleri senin okuman önemli; bir hukukçunun da okumasını öneriyoruz.</td><td><code>/kvkk</code>, <code>/gizlilik</code>, <code>/kullanim-kosullari</code></td><td>Tur 5 · Adım 11</td></tr>
+      <tr><td><b>Ekranda görünmeyen güvenlik işleri:</b> yönetici sayfalarının kapısı güçlendirildi; yayında olmayan bir profil yalnız sahibine, yöneticiye ve iş ilişkisi olanlara açık; profesyonel bir müşteriyle ancak onun teklif talebine yanıt verirken yeni sohbet açabilir. Daha önce açılan bir sayfa artık açılmıyorsa yaz.</td><td>—</td><td>—</td></tr>
     </tbody>
   </table>
 
-  <div class="box tip"><div class="label">Yeniden denerken</div>Bulgu tablosunun "Durum" sütununda her satıra ne yapıldığını yazdık; denedikten sonra hücrenin sonuna <b>doğrulandı</b> ya da <b>hala var</b> ekle. <b>Sarı satırlar senden yanıt bekliyor:</b> sorular ikinci sekmede, <b>Sorular (Fahri yanıtlar)</b> (şu an 5–11. sorular). Ayrıntı Bölüm 13'te, sırada olan işler Bölüm 12'de.</div>
+  <div class="box tip"><div class="label">Yeniden denerken</div>Tur 5'in işleri bulgu tablosunda 46, 50, 55, 58 ve 61–64. satırlarda; "Durum" hücresinde ne yapıldığı yazıyor. Denedikten sonra hücrenin sonuna <b>doğrulandı</b> ya da <b>hala var</b> ekle. <b>Sarı satırlar senden yanıt bekliyor:</b> Sorular sekmesinde 12–15 (İlanlar sekmesi, "herkese gönder" eşiği, kurumsalın toplu teklif alması, duvar görselleri). Sırada olanlar Bölüm 12'de.</div>
+</section>
+
+<!-- ============================ TUR 5 KISA TURU ============================ -->
+<section class="section">
+  <div class="eyebrow">Tur 5 · 45 dakika · <span class="role-chip musteri">Müşteri</span> <span class="role-chip ajans">Ajans</span> <span class="role-chip pro">Profesyonel</span> <span class="role-chip admin">Yönetici</span></div>
+  <h2>Tur 5 kısa turu: yeni işleri sırayla dene</h2>
+  <p class="lead">Hikayelere girmeden bu sürümde eklenen her şeyi tek oturumda görmek için. Hesaplar Bölüm 3'tekilerle aynı; parola <code>Sahne!2026</code>.</p>
+
+  <div class="box acct"><div class="label">Bu turun hesapları</div>
+    <div class="kv">
+      <b>Müşteri</b><span>İrem Güneş · <code>sahne+irem-gunes@kashe.net</code></span>
+      <b>Ajans</b><span>Mavi Sahne · <code>sahne+ajans-mavi-sahne@kashe.net</code></span>
+      <b>Profesyonel</b><span>Burcu Ateş · <code>sahne+burcu-ates@kashe.net</code></span>
+      <b>Yönetici</b><span><code>sahne+admin@kashe.net</code></span>
+    </div>
+  </div>
+
+  <h3>Planlama: "Kiminle çalışmak istersin?"</h3>
+  <ol class="steps">
+    <li data-n="1"><span class="role">müşteri</span> İrem ile gir, sağ üstteki <span class="ui">Etkinliğini planla</span>. En üstte "<b>Kiminle çalışmak istersin?</b>": <span class="ui">Bir ajansla</span>'yı seç. Etkinliği bir cümleyle anlat ya da <span class="ui">Atla, formu kendim doldurayım</span>: tür Kurumsal, şehir İstanbul, tarih, kişi sayısı; mekan sorusunu <b>boş bırak</b>. İhtiyaç adımında önce hiçbir rol seçmeden ilerlemeyi dene, sonra bir iki rol seç (ör. DJ, Ses & Işık). Son adımda aynı soru küçük haliyle yine durur. <span class="ui">Onayla ve etkinliği oluştur</span>.
+      <span class="see-inline">Rolsüz ilerlerken uyarı Türkçe harflerle: "En az bir ihtiyaç seç." Etkinlik sayfası Adaylar sekmesinde açılır ve <span class="ui">Tüm işi ajansa ver</span> seçili gelir; altında "Planlarken “Bir ajansla” demiştin; liste buna göre açıldı. Yolu üstteki seçenekten değiştirebilirsin." notu. Etkinliğin bilgilerinde "Mekan: <b>Belirtilmedi</b>".</span></li>
+    <li data-n="2"><span class="role">müşteri</span> Adaylar'da <span class="ui">Tekil profesyonellerden ekip</span> yoluna geç, sonra <span class="ui">Tüm işi ajansa ver</span>'e dön.
+      <span class="see-inline">Not başka yola geçince kalkar, kendi seçtiğin yola dönünce yeniden çıkar. "Fark etmez" dersen Hibrit ekip açılır ve not çıkmaz. Soru ve seçenek adları anlaşılır mı?</span></li>
+  </ol>
+
+  <div class="box shot"><div class="label">Ekran görüntüsü · "Etkinliğini planla"nın başında "Kiminle çalışmak istersin?"</div><img src="shots/33-kiminle.jpg" alt=""></div>
+  <div class="box shot"><div class="label">Ekran görüntüsü · Adaylar: verilen yanıtla açılan yol ve altındaki not</div><img src="shots/34-adaylar-kiminle.jpg" alt=""></div>
+
+  <h3>Ajansın etkinlik türleri</h3>
+  <ol class="steps" start="3">
+    <li data-n="3"><span class="role">ajans</span> Mavi Sahne ile gir, <code>/profil/duzenle</code>: "Hakkımda"nın altında "<b>Yaptığın etkinlik türleri</b>" çipleri; Mavi Sahne'de altı tür seçili gelir. Birini kaldır, bir tane ekle (ör. Gala), <span class="ui">Kaydet</span>.
+      <span class="see-inline">Herkese açık profilde (Hakkımda'nın altında) "Yaptığı etkinlik türleri" çipleri. Giriş yapmadan Keşfet'te Kim: <span class="ui">Kurumsal hizmet sağlayıcılar</span>, Etkinlik türü: <span class="ui">Gala</span> → Mavi Sahne listede. Bütün türleri kaldırıp kaydedersen <code>/ajans</code> genel bakışta "<b>Yaptığın etkinlik türlerini işaretle</b>" kartı çıkar; denedikten sonra türleri geri seç.</span></li>
+    <li data-n="4"><span class="role">müşteri</span> İrem'in 1. adımdaki (Kurumsal) etkinliğinde Adaylar → <span class="ui">Tüm işi ajansa ver</span>.
+      <span class="see-inline">Kurumsal'ı seçmiş ajansların kartında ilk gerekçe "<b>Etkinlik türü uyumlu</b>". Bu etiket yalnız ajans kartlarında var.</span></li>
+  </ol>
+
+  <div class="box shot"><div class="label">Ekran görüntüsü · Ajansın profil düzenleme sayfasında "Yaptığın etkinlik türleri" (örnek: Lumen Prodüksiyon)</div><img src="shots/37-ajans-etkinlik-turleri.jpg" alt=""></div>
+
+  <h3>Müşterinin iptal geçmişi ve rehberden alıcı</h3>
+  <ol class="steps" start="5">
+    <li data-n="5"><span class="role">pro</span> Burcu Ateş ile gir, <span class="ui">İşlerim</span>. Sonra İrem'le sohbeti aç.
+      <span class="see-inline">Müşterinin talep gönderdiği kartlarda yeni satır: "<b>Son 12 ayda N iptal</b>" ya da "<b>İptal yok</b>" (üzerine gelince açıklaması çıkar). Sohbetin sağ panelinde "İptal geçmişi" kutusu. Sayı yalnız müşterinin kendi iptallerini sayar ve yalnız talep gönderdiği profesyonele görünür; müşteri tarafında yok. Rozetin dili ve yeri doğru mu?</span></li>
+    <li data-n="6"><span class="role">ajans</span> Mavi Sahne: sol menü <span class="ui">Teklifler</span> → <span class="ui">Yeni teklif</span> (bir talebe bağlı olmayan teklif). Alıcının adını ve e-postasını yaz → <span class="ui">Kişi olarak ekle</span>. Sonra <span class="ui">Rehberden alıcı</span> seçicisinden başka bir kişi seç.
+      <span class="see-inline">Ad ve e-posta seçtiğin kişiden dolar; seçicideki "Rehber bağını kaldır" bağı kaldırır. E-postayı elle başka bir adrese çevirirsen bağ kendiliğinden düşer ve "Kişi olarak ekle" yeniden çıkar. Gönderilmiş bir teklifi yeni alıcıya iletmek için yeni sürüm açman gerekir (ekranda yazar). Talepten açılan teklifte (Hikaye 2) seçici yok; alıcı talebin müşterisidir.</span></li>
+  </ol>
+
+  <div class="box shot"><div class="label">Ekran görüntüsü · Profesyonelin İşlerim merkezi: kartlarda "Son 12 ayda 4 iptal" ve "İptal yok"</div><img src="shots/40-iptal-gecmisi.jpg" alt=""></div>
+
+  <h3>Mesaj şikayeti ve otomatik tarama</h3>
+  <ol class="steps" start="7">
+    <li data-n="7"><span class="role">müşteri</span> İrem ile Burcu sohbetini aç. Burcu'nun bir mesajının sağ altındaki küçük bayrağa bas → "<b>Bu mesajı şikayet et</b>" → sebep seç (ör. Diğer), istersen açıklama yaz → <span class="ui">Şikayeti gönder</span>.
+      <span class="see-inline">"Şikayetin alındı". Aynı mesajı yeniden şikayet edersen "Bu mesajı zaten şikayet ettin." Pencerenin altında: Kashe ekibine yalnız bu mesajın kopyası gider, sohbetin geri kalanı açılmaz, karşı tarafa bildirim gitmez. Kendi mesajlarında bayrak yok. Telefonda bayrağa dokunmak kolay mı?</span></li>
+    <li data-n="8"><span class="role">müşteri</span> Rezervasyonu olmayan bir sohbette (ör. İrem'in daha önce yazışmadığı bir profesyonele <span class="ui">Teklif Al</span> ile açtığın sohbet) "WhatsApp'tan devam edelim mi?" yaz ve gönder; bir mesajda da hafif bir hakaret kullan (ör. "aptal").
+      <span class="see-inline">İki mesaj da normal gider, uyarı çıkmaz. Telefon numarası, e-posta ve IBAN ise eskisi gibi gönderilmeden önce durdurulur. Rezervasyonu onaylanmış sohbette (iletişim zaten açık) "WhatsApp" gibi ifadeler işaretlenmez; küfür ve hakaret her sohbette işaretlenir.</span></li>
+    <li data-n="9"><span class="role">admin</span> Yönetici ile <code>/admin/sikayetler</code>.
+      <span class="see-inline">7. adımdaki şikayet "Mesaj" hedefiyle ve "Şikayet eden: İrem Güneş" satırıyla; 8. adımdaki iki mesaj "<b>Otomatik tarama</b>" etiketiyle ve kategorisiyle ("İletişim bilgisi", "Küfür / hakaret"). Her kartta "<b>Mesajın kopyası</b>" ve mesajı yazan kişinin adı (tıklayınca Kullanıcılar'da o kişi). <span class="ui">İncelemeye al · Çözüldü · Reddet</span> eskisi gibi. Yönetici sohbetin kendisini göremez. Kuyruktaki bilgi karar vermene yetiyor mu?</span></li>
+  </ol>
+
+  <div class="box shot"><div class="label">Ekran görüntüsü · Sohbette karşı tarafın mesajının sağ altındaki şikayet bayrağı</div><img src="shots/35-mesaj-bayrak.jpg" alt=""></div>
+  <div class="box shot"><div class="label">Ekran görüntüsü · "Bu mesajı şikayet et" penceresi</div><img src="shots/36-mesaj-sikayet-penceresi.jpg" alt=""></div>
+  <div class="box shot"><div class="label">Ekran görüntüsü · Yöneticinin şikayet kuyruğu: otomatik tarama işaretleri, kullanıcı şikayeti ve mesajın kopyası</div><img src="shots/39-sikayet-kuyrugu.jpg" alt=""></div>
+
+  <h3>Profil ön değerlendirme notu ve yasal metinler</h3>
+  <ol class="steps" start="10">
+    <li data-n="10"><span class="role">admin</span> <code>/admin/profiller</code> → <span class="ui">Onay Bekleyen</span>.
+      <span class="see-inline">Her kartta "<b>Yapay zeka ön değerlendirmesi</b>" kutusu: üstte sonuç (<span class="ui">Sorun görünmüyor</span> / <span class="ui">Bakılması gereken konu var</span> / <span class="ui">Ciddi bulgu var</span>), bir iki cümlelik özet, dört satır (Fotoğraflar, Dil ve üslup, İletişim bilgisi, Ne iş yaptığı), altta "N görsele bakıldı · karar değil, bilgi notu". Notu olmayan profiller sekme açılınca sırayla kendiliğinden değerlendirilir ("Ön değerlendirme hazırlanıyor: 1 / 3", profil başına yaklaşık 10 saniye); notu olan kartta <span class="ui">Yeniden değerlendir</span>. Onay, revizyon ve ret düğmeleri aynı; not hiçbir şeyi kendiliğinden değiştirmez.</span></li>
+    <li data-n="11"><span class="role">anonim</span> Giriş yapmadan <code>/kvkk</code>, <code>/gizlilik</code>, <code>/kullanim-kosullari</code>.
+      <span class="see-inline">Aydınlatma metninde "Mesajların taranması", "Profil içeriklerinin ön değerlendirmesi" ve iptal sayısı; gizlilik politikasında veri işleyenler listesinde Anthropic PBC (ABD) ve "Rezervasyon iptal sayısı"; kullanım koşullarında §05'te mesaj denetimi, son güncelleme 11 Aralık 2026. Metinler ürünü doğru anlatıyor mu? Değişmesini istediğin cümleyi tabloya yaz.</span></li>
+  </ol>
+
+  <div class="box shot"><div class="label">Ekran görüntüsü · Onay bekleyen profilin kartında ön değerlendirme notu</div><img src="shots/38-on-degerlendirme.jpg" alt=""></div>
+
+  <div class="box tip"><div class="label">Ön değerlendirme notunu okurken</div>Sahne'deki test profillerinin portföyleri lisanslı arşiv fotoğraflarından oluştuğu için notların çoğu "Bakılması gereken konu var" der; gerçek profillerde böyle olmaması beklenir. Yapay zeka arada yanılabilir ya da yazım hatası yapabilir; not bu yüzden yalnız bilgi içindir. Notun işine yarayıp yaramadığını, neyin eksik ya da fazla olduğunu yaz.</div>
 </section>
 
 <!-- ============================ 1 HOS GELDIN ============================ -->
@@ -252,12 +324,12 @@
       <tr><td>3</td><td><span class="role-chip musteri">Kurum üyesi</span></td><td>Caner Ateş</td><td><code>sahne+caner-ates@kashe.net</code></td><td>Önceki turdan beri kurumun üyesi (Proje yöneticisi); aşağıdaki nota bak</td></tr>
       <tr><td>3</td><td><span class="role-chip ajans">Ajans 2</span></td><td>Nova Etkinlik</td><td><code>sahne+ajans-nova@kashe.net</code></td><td>İstanbul; daveti reddedecek ajans</td></tr>
       <tr><td>4</td><td><span class="role-chip admin">Yönetici</span></td><td>Sahne yöneticisi</td><td><code>sahne+admin@kashe.net</code></td><td>/admin ve /admin/zeka</td></tr>
-      <tr><td>4</td><td><span class="role-chip pro">Profesyonel</span></td><td>Melih Başak</td><td><code>sahne+melih-basak@kashe.net</code></td><td>DJ, Muğla, onay bekliyor (onaylayacaksın)</td></tr>
+      <tr><td>4</td><td><span class="role-chip pro">Profesyonel</span></td><td>Melih Arslan</td><td><code>sahne+melih-arslan@kashe.net</code></td><td>Dansçı, onay bekliyor (onaylayacaksın)</td></tr>
       <tr><td>4</td><td><span class="role-chip pro">Profesyonel</span></td><td>Deniz Avcı</td><td><code>sahne+deniz-avci@kashe.net</code></td><td>DJ, Ankara, onay bekliyor (revizyon isteyeceksin)</td></tr>
     </tbody>
   </table>
 
-  <div class="box warn"><div class="label">Önceki turlarından kalanlar</div>Bu hesaplarla daha önce oynadığın için üç yerde ekran, hikayenin anlattığından farklı başlar. Hata değil; bulgu olarak yazma.<br><br><b>Hikaye 2:</b> Sinan ile Mavi Sahne arasında önceki turdan onaylı bir rezervasyon var; bu yüzden sohbette telefon ve e-posta baştan açık görünür. Kilidin ajans teklifiyle açıldığını görmek için hikayeye başlamadan Sinan ile gir, Mavi Sahne sohbetindeki onaylanmış kısa teklif kartından <span class="ui">Rezervasyonu görüntüle</span> → <span class="ui">Rezervasyonu iptal et</span>. İptalden sonra sohbette iletişim kapanır; Perde 7'de ajans rezervasyonu oluşturunca yeniden açılır.<br><br><b>Hikaye 1:</b> İrem ile Burcu Ateş arasında tamamlanmış bir iş var; bu ikili arasında iletişim hep açık kalır, "İletişim kilitli" kutusunu ve kilidin açılışını göremezsin. Görmek istersen İrem'le daha önce yazışmadığın bir profesyonele teklif isteği gönder. İrem'in Burcu'ya yeni talebi aynı sohbete "Yeni talep #n" kartıyla düşer.<br><br><b>Hikaye 3:</b> Caner önceki turdan beri Marmara Perakende'nin üyesi. Daveti yeniden denemek için önce sahip hesabıyla <code>/profil/kurumsal-ekip</code> → Caner → <span class="ui">Çıkar</span> de; denemeyeceksen davet adımlarını atla.</div>
+  <div class="box warn"><div class="label">Önceki turlarından kalanlar</div>Bu hesaplarla daha önce oynadığın için birkaç yerde ekran, hikayenin anlattığından farklı başlar. Hata değil; bulgu olarak yazma.<br><br><b>Hikaye 2:</b> Sinan ile Mavi Sahne arasında önceki turdan onaylı bir rezervasyon var; bu yüzden sohbette telefon ve e-posta baştan açık görünür. Kilidin ajans teklifiyle açıldığını görmek için hikayeye başlamadan Sinan ile gir, Mavi Sahne sohbetindeki onaylanmış kısa teklif kartından <span class="ui">Rezervasyonu görüntüle</span> → <span class="ui">Rezervasyonu iptal et</span>. İptalden sonra sohbette iletişim kapanır; Perde 7'de ajans rezervasyonu oluşturunca yeniden açılır.<br><br><b>Hikaye 1:</b> İrem ile Burcu Ateş arasında tamamlanmış bir iş var; bu ikili arasında iletişim hep açık kalır, "İletişim kilitli" kutusunu ve kilidin açılışını göremezsin. Görmek istersen İrem'le daha önce yazışmadığın bir profesyonele teklif isteği gönder. İrem'in Burcu'ya yeni talebi aynı sohbete "Yeni talep #n" kartıyla düşer.<br><br><b>Hikaye 3:</b> Caner önceki turdan beri Marmara Perakende'nin üyesi. Daveti yeniden denemek için önce sahip hesabıyla <code>/profil/kurumsal-ekip</code> → Caner → <span class="ui">Çıkar</span> de; denemeyeceksen davet adımlarını atla.<br><br><b>Hikaye 4:</b> Melih Başak önceki turda onaylandı; onaylayacağın profil artık Melih Arslan (Dansçı).<br><br><b>Bizim Tur 5 denemelerimiz:</b> başlığında "(silinecek)" geçen etkinlikler, Kaan Erol hesabının birkaç sohbeti ve yöneticinin şikayet kuyruğunda "Tur 5-c denemesi" yazan üç kayıt bizim denememiz; bulgu olarak yazma.</div>
 
   <div class="box tip"><div class="label">E-posta kuralı</div>Sahne'de her kişinin adresi adından türer: <code>sahne+ad-soyad@kashe.net</code>, Türkçe harfler sadeleşir (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u, İ→i). <b>Çağrı Keskin</b> → <code>sahne+cagri-keskin@kashe.net</code>, <b>Gül Kaya</b> → <code>sahne+gul-kaya@kashe.net</code>. Ajanslar <code>sahne+ajans-…</code>, kurumlar <code>sahne+kurum-…</code>. Böylece ekranda gördüğün herhangi bir profesyonelin yerine geçebilirsin.</div>
 
@@ -307,7 +379,7 @@
 
   <ol class="steps">
     <li data-n="1"><span class="role">anonim</span> Ana adrese git. Logo, başlık, Kashe AI kutusu, popüler kategoriler, sayılar.
-      <span class="see-inline">Üst barda ortada yalnız <span class="ui">Keşfet · İlanlar · Fiyatlandırma</span>; sağda <span class="ui">Giriş yap</span>, <span class="ui">Üye ol</span> ve koyu <span class="ui">Etkinliğini planla</span> düğmesi. Logo küçük harfli "kashe". Blog ve sayfa içi bağlantılar alt bilgiye taşındı.</span></li>
+      <span class="see-inline">Üst barda ortada yalnız <span class="ui">Keşfet · İlanlar · Fiyatlandırma</span>; sağda <span class="ui">Giriş yap</span>, <span class="ui">Üye ol</span> ve koyu <span class="ui">Etkinliğini planla</span> düğmesi. Logo küçük harfli "kashe". Blog ve sayfa içi bağlantılar alt bilgiye taşındı. Aşağıda "<b>Her aşamada güvende ol</b>" bölümünde dört kart: Onaylı profiller, Ödeme ("Lansman döneminde ödemeyi taraflar kendi aralarında belirler. Platform içi güvenli ödeme yakında."), Yazılı teklif, Destek. Kartlar bugünkü ürünü doğru anlatıyor mu?</span></li>
     <li data-n="2"><span class="role">anonim</span> <span class="ui">Etkinliğini planla</span>'ya bas (adres: <code>/kashe-ai</code>). Tek kutu: "<b>Ne arıyorsun?</b>". Önce tek bir rol yaz ("İstanbul'da düğün için fotoğrafçı arıyorum") → <span class="ui">Kashe AI'a sor</span>. Sonra bir etkinlik yaz ("Aralıkta İstanbul'da 150 kişilik kurumsal yılbaşı yemeği, DJ ve sunucu lazım").
       <span class="see-inline">Tek rolde "<b>Aradığın: Fotoğrafçı</b>" ve o rolden profiller; etkinlikte "Etkinliğin için önerdiklerimiz" başlığı altında rol rol adaylar. Her rolün altında <span class="ui">Bu rol için teklif topla →</span>, en altta etkinliği kurmaya götüren düğme. Giriş yapmadan günde 3 soru hakkın var; kalan hak sonucun altında yazar, dördüncüde giriş ya da üyelik ister.</span></li>
     <li data-n="3"><span class="role">anonim</span> <code>/kesfet</code>'e geç. Solda süzgeçler: Kim (<span class="ui">Hepsi / Profesyoneller / Kurumsal hizmet sağlayıcılar</span>), Kategori, Şehir, Etkinlik türü, "Daha fazla filtre". Arama kutusuna ("İsim, rol ya da etkinlik ara") önce "açılış", sonra "gala" yaz.
@@ -356,7 +428,7 @@
   <h3>Perde 2 · Teklif</h3>
   <ol class="steps" start="5">
     <li data-n="5"><span class="role">pro</span> Gizli pencerede Burcu ile giriş yap. Sol menüde artık tek bir iş başlığı var: <span class="ui">İşlerim</span>. Aç.
-      <span class="see-inline">"<b>İşlerin tek yerde</b>". Üstte durum kartı ("Yanıtını bekleyen talep var") ve <span class="ui">Bekleyen · Teklif · Onaylı</span> sayıları. Sekmeler: <span class="ui">Yanıt bekleyen · Teklif verdiklerim · Anlaşılan · Tamamlanan</span>. İrem'in talebi "Yanıt bekleyen"de, <span class="ui">DOĞRUDAN TALEP</span> etiketli kart. <code>/bildirimler</code>'de "<b>Yeni mesaj aldın</b>".</span></li>
+      <span class="see-inline">"<b>İşlerin tek yerde</b>". Üstte durum kartı ("Yanıtını bekleyen talep var") ve <span class="ui">Bekleyen · Teklif · Onaylı</span> sayıları. Sekmeler: <span class="ui">Yanıt bekleyen · Teklif verdiklerim · Anlaşılan · Tamamlanan</span>. İrem'in talebi "Yanıt bekleyen"de, <span class="ui">DOĞRUDAN TALEP</span> etiketli kart; kartta İrem'in iptal geçmişi de yazar ("İptal yok" ya da "Son 12 ayda N iptal"; yalnız sana görünür). <code>/bildirimler</code>'de "<b>Yeni mesaj aldın</b>".</span></li>
     <li data-n="6"><span class="role">pro</span> Karttan sohbete geç. Bir hazır mesajla yanıt ver. Sonra mesaj kutusunun solundaki <span class="ui">Teklif oluştur</span> düğmesine bas.
       <span class="see-inline">Pencere: "Yeni teklif · <b>Teklif gönder</b>". Alanlar: <span class="ui">Toplam fiyat (TL)</span>; <span class="ui">Tarih, saat ve yer</span> ("Müşterinin seçtiği tarihle dolu geldi; gerekirse değiştir." Tarih, Başlangıç, Bitiş ve Yer: il, ilçe, mekan); <span class="ui">Hizmet kapsamı</span> (hazır taslak var; en az 10 karakter); <span class="ui">Geçerlilik süresi</span> (24 saat · <b>48 saat</b> · 3 gün · 7 gün · 14 gün · 30 gün); <span class="ui">İptal politikası</span>; en altta yeni <span class="ui">Sözleşme dosyası (opsiyonel)</span>: <span class="ui">PDF seç</span> ile kendi sözleşmeni ekleyebilirsin (yalnız PDF, en çok 10 MB). Elinde bir PDF varsa ekle.</span></li>
     <li data-n="7"><span class="role">pro</span> 38.000 TL, saatleri seç, kapsamı iki cümleyle yaz, <span class="ui">Teklifi gönder</span>.
@@ -448,9 +520,9 @@
 
   <h3>Perde 2 · Ajans etkinliği kurar ve adayları görür</h3>
   <ol class="steps" start="3">
-    <li data-n="3"><span class="role">ajans</span> Normal pencerede Mavi Sahne ile gir. Sol menü: <span class="ui">Genel bakış · Etkinlikler · Yeni etkinlik · Gelen RFP'ler · Teklifler · İşlerim · Takvim</span>; altında "Ekip ve kaynaklar" ve "Yönetim" grupları. Sinan'ın talebi <span class="ui">İşlerim</span>'de "Yanıt bekleyen" sekmesinde ve <code>/mesajlar</code>'da; sohbette <span class="ui">Ekibe ata</span> düğmesini de gör (bir üyeye sohbeti devredebilirsin; şimdilik dokunma). Talep özetinin hemen altında yeni bir satır var: "Bu talebi etkinlik olarak kur…" ve <span class="ui">Bu talebi Kashe AI'da planla →</span> düğmesi.</li>
+    <li data-n="3"><span class="role">ajans</span> Normal pencerede Mavi Sahne ile gir. Sol menü: <span class="ui">Genel bakış · Etkinlikler · Etkinliğini planla · Gelen RFP'ler · Teklifler · İşlerim · Takvim</span>; altında "Ekip ve kaynaklar" ve "Yönetim" grupları. Sinan'ın talebi <span class="ui">İşlerim</span>'de "Yanıt bekleyen" sekmesinde ve <code>/mesajlar</code>'da; sohbette <span class="ui">Ekibe ata</span> düğmesini de gör (bir üyeye sohbeti devredebilirsin; şimdilik dokunma). Talep özetinin hemen altında yeni bir satır var: "Bu talebi etkinlik olarak kur…" ve <span class="ui">Bu talebi Kashe AI'da planla →</span> düğmesi.</li>
     <li data-n="4"><span class="role">ajans</span> Sohbetteki <span class="ui">Bu talebi Kashe AI'da planla →</span> düğmesine bas.
-      <span class="see-inline">Sihirbaz açılır; Sinan'ın talebi (tür, tarih, yer, kişi sayısı, bütçe ve notu) Kashe AI'a metin olarak gider ve analiz kendiliğinden başlar. Hiçbir şeyi yeniden yazmazsın. "Etkinliğini anladım." özetinde altı kutu var: dolu olanlar Kashe AI'ın çıkardıkları, "— · ekle" yazanlar eksikler. Eksik ya da yanlış bir kutuya (örneğin <span class="ui">Bütçe</span>) bas: düzenlenecek alan ekranın ortasına gelir, imleç oraya geçer ve alan kısa süre pembe çerçeveyle işaretlenir. Bütçeyi 150.000–250.000 TL yap. Eski yol da duruyor: sol menüden <span class="ui">Yeni etkinlik</span> ile cümleyi kendin yazıp <span class="ui">Analiz et</span> diyebilirsin; ama <b>bu hikayede sohbetteki düğmeyi kullan</b>: etkinlik o zaman Sinan'ın talebine bağlanır ve Perde 5'te teklifin alıcısı kendiliğinden Sinan olur. Etkinliği onayladıktan sonra sohbete dönersen üstte "Bu talep için etkinlik kuruldu: …" satırını ve <span class="ui">Etkinliğe git →</span> bağlantısını görürsün.</span></li>
+      <span class="see-inline">Sihirbaz açılır; Sinan'ın talebi (tür, tarih, yer, kişi sayısı, bütçe ve notu) Kashe AI'a metin olarak gider ve analiz kendiliğinden başlar. Hiçbir şeyi yeniden yazmazsın. "Etkinliğini anladım." özetinde altı kutu var: dolu olanlar Kashe AI'ın çıkardıkları, "— · ekle" yazanlar eksikler. Eksik ya da yanlış bir kutuya (örneğin <span class="ui">Bütçe</span>) bas: düzenlenecek alan ekranın ortasına gelir, imleç oraya geçer ve alan kısa süre pembe çerçeveyle işaretlenir. Bütçeyi 150.000–250.000 TL yap. Eski yol da duruyor: sol menüden <span class="ui">Etkinliğini planla</span> ile cümleyi kendin yazıp <span class="ui">Analiz et</span> diyebilirsin; ama <b>bu hikayede sohbetteki düğmeyi kullan</b>: etkinlik o zaman Sinan'ın talebine bağlanır ve Perde 5'te teklifin alıcısı kendiliğinden Sinan olur. Etkinliği onayladıktan sonra sohbete dönersen üstte "Bu talep için etkinlik kuruldu: …" satırını ve <span class="ui">Etkinliğe git →</span> bağlantısını görürsün.</span></li>
   </ol>
 
   <div class="box shot" id="shot-2-planla"><div class="label">Ekran görüntüsü · Sohbette talep özetinin altındaki "Bu talebi Kashe AI'da planla" satırı (örnek: Lumen Prodüksiyon hesabı)</div><img src="shots/22-sohbet-planla.jpg" alt=""></div>
@@ -459,7 +531,7 @@
   <ol class="steps" start="5">
     <li data-n="5"><span class="role">ajans</span> 5. adım "İhtiyaç": roller <b>DJ</b>, <b>Müzisyen</b>, <b>Ses & Işık</b>, <b>Sunucu</b> (yanlarındaki sayılar o anki uygun profesyonel sayısı).
       <span class="see-inline">Roller seçilince <span class="ui">Pazar kıyası</span> kutusu: "Benzer etkinliklerde ~… TL (k/n rol)", varsa "Fiyatı belirlenemeyen roller: …" ve altında "Ortalama: pazardaki fiyatların ortanca değeri (medyan)…" açıklaması. Bu kutu geçmiş tekliflerden hesaplanır; bir ajans sahibi olarak işine yarar mı?</span></li>
-    <li data-n="6"><span class="role">ajans</span> "<b>Etkinliği nasıl düzenleyeceksin?</b>" → <span class="ui">Mavi Sahne adına</span> seçili gelir (diğer seçenek "Kendi adıma"). Başlık yaz: "Sinan Bey yılbaşı partisi". <span class="ui">Onayla ve etkinliği oluştur</span>.
+    <li data-n="6"><span class="role">ajans</span> "<b>Etkinliği nasıl düzenleyeceksin?</b>" → <span class="ui">Mavi Sahne adına</span> seçili gelir (diğer seçenek "Kendi adıma"). Ajans adına kurulan etkinlikte "Kiminle çalışmak istersin?" sorusu sorulmaz; "Kendi adıma"yı seçersen soru belirir. Başlık yaz: "Sinan Bey yılbaşı partisi". <span class="ui">Onayla ve etkinliği oluştur</span>.
       <span class="see-inline">Etkinlik sayfası <span class="ui">Adaylar</span> sekmesinde açılır ve eşleştirme kendiliğinden başlar: "Profesyoneller taranıyor" → "<b>Eşleşme hazır</b>", dört onay satırı (müsaitlik, aynı şehir, bütçe uyumu, uyum puanı). Kutular: Rol 4 · Uygun aday · Ajans · Süre ("… ms").</span></li>
     <li data-n="7"><span class="role">ajans</span> Üç yol sekmesine bak: <span class="ui">Tekil profesyonellerden ekip</span> / <span class="ui">Tüm işi ajansa ver</span> / <span class="ui">Hibrit ekip</span>. Hemen altında <b>Kendi ekibinle de yapabilirsin</b> kutusu: adayları beğenmeyen ajans <span class="ui">Kendi ekibimle devam et →</span> ile Ekip sekmesine geçer ve ekibini kendi profesyonellerinden kurar. Her rol bir sütun: başlıkta aday sayısı, <span class="ui">Kaç kişi?</span> (− / +) ve "1 / 1 seçili". Aday kartında ad, şehir ve gerekçeler ("Aynı şehir · Yeni yetenek"), "X TL'den", uyum halkası (%) ve <span class="ui">Profili gör</span>: artık sayfadan çıkarmaz, profilin özetini bir pencerede açar (tam profil için "Profili yeni sekmede aç ↗"). Etiketler: Kashe'nin önerdiği aday <b>Önerilen</b>, ajansın kendi ekibinden olan aday <b>Ekibinden</b>, ekibe alınmış aday <b>Ekipte</b>; seçtiğin kart koyu çerçeve ve "✓ Seçili" işaretiyle belli olur. Hibrit ekipte ajanslar da aynı sütunda "Ajans" rozetiyle durur ve seçilebilir. Sütunun altında <span class="ui">Kashe'den ara ve ekle</span> ve <span class="ui">Kendi ekibinden ekle (Ekip sekmesi) →</span>. Altta yapışkan şerit: "Seçilen ekip · N seçim" ve <span class="ui">Ekibi oluştur →</span> (ekip kurulduktan sonra <span class="ui">Ekip sekmesine git →</span>).
       <span class="see-inline">Kartlar sığıyor, isimler kırılmıyor (dar ekranda sütunlar yana kayar). Bir rolde "Kaç kişi?"yi 2 yap ve ikinci adayı seç; başka bir karta tıklayınca seçimin nasıl değiştiği belli mi? "Profili gör" penceresi karar vermene yetiyor mu? Sunucu rolünde Mavi Sahne'nin kendi ekibinden kimse yok; adaylar Kashe pazaryerinden geliyor. Bir sunucu adayının adını not et (e-posta kuralı için).</span></li>
@@ -552,9 +624,9 @@
 
   <h3>Ajans panelinde kısa gezinti</h3>
   <ul>
-    <li><code>/ajans</code> <b>Genel bakış</b> (eski adı "Gösterge"): Açık RFP, Bekleyen teklif, Bu ay etkinlik, Aktif ekip, Açık/Gecikmiş görev, Açık fırsat; "Açık işler", "Yaklaşan etkinlikler", "Yeni etkinlik" kartı, "Ekip ve havuz", "Kazançlar", güven dökümü.</li>
+    <li><code>/ajans</code> <b>Genel bakış</b> (eski adı "Gösterge"): Açık RFP, Bekleyen teklif, Bu ay etkinlik, Aktif ekip, Açık/Gecikmiş görev, Açık fırsat; "Açık işler", "Yaklaşan etkinlikler", "Etkinliğini planla" kartı (yaptığın etkinlik türlerini hiç seçmediysen bir de hatırlatma kartı), "Ekip ve havuz", "Kazançlar", güven dökümü.</li>
     <li><code>/etkinliklerim</code> (menüde <b>Etkinlikler</b>): ajansın merkezi. Sekmeler Devam eden / Yaklaşan / Tamamlanan; kartta müşteriye giden teklif ve ekip birer satır, sağ üstte aşama ("Revizyon istendi", "Müşteri yanıtı bekleniyor", "Müşteri onayladı"). Kendi etkinliğine bağlı olmayan teklif dosyaları (kurumsal RFP yanıtları gibi) "RFP yanıtı" ya da "Teklif dosyası" etiketiyle ayrı karttır. <code>/islerim</code>: pazaryerinden ajansa gelen talepler ve sohbetten verilen teklifler.</li>
-    <li><code>/ajans/ekipler</code> (<b>Ekip yönetimi</b>): üstte "Yeni ekip kur" (ekip bekleyen etkinlikler; yoksa "Yeni etkinlik →"), altta "Kurulan ekipler" (durum, "N üye"). <code>/ajans/teklifler</code>: durum rozetleri (Taslak · Gönderildi · Görüntülendi · Onaylandı · Revizyon istendi · Süresi doldu · Reddedildi/Kapatıldı).</li>
+    <li><code>/ajans/ekipler</code> (<b>Ekip yönetimi</b>): üstte "Yeni ekip kur" (ekip bekleyen etkinlikler; yoksa "Etkinliğini planla →"), altta "Kurulan ekipler" (durum, "N üye"). <code>/ajans/teklifler</code>: durum rozetleri (Taslak · Gönderildi · Görüntülendi · Onaylandı · Revizyon istendi · Süresi doldu · Reddedildi/Kapatıldı).</li>
     <li><code>/ajans/havuz</code>: ekip + harici kişiler tek listede; <span class="ui">Harici kişi ekle</span>, ilişki/durum etiketleri; iç oran tablosu yalnız ticari yetkide.</li>
     <li><code>/ajans/musteriler</code> (CRM): "Öneri" şeridinde teklif müşterisi Sinan için "Kişi olarak ekle"; fırsat aşamaları Yeni → İletişimde → Teklif verildi → Kazanıldı/Kaybedildi.</li>
     <li><code>/profil/ekibim</code>: kuruluş üyeleri ve roller; <span class="ui">Yeni üye davet et</span> ile bir Sahne profesyonelini (örneğin ekibe aldığın sunucuyu) <b>İzleyici</b> rolüyle davet et (davet gidince form kapanır, "Davet gönderildi" mesajı sayfanın üstünde çıkar); sonra o hesapla <code>/davetlerim</code>'den <span class="ui">Kabul et</span> → <span class="ui">Onayla</span>. Üç kavramı ayırt et: <b>kuruluş üyeliği</b> (kalıcı ekip arkadaşı, rolü var), <b>havuz kaydı</b> (ajansın kişi defteri), <b>etkinlik ekibi</b> (tek bir etkinlikteki rol).</li>
@@ -600,7 +672,7 @@
 
   <h3>Perde 3 · Etkinlik ve teklif talebi</h3>
   <ol class="steps" start="8">
-    <li data-n="8"><span class="role">üye</span> Menüden <span class="ui">Yeni etkinlik</span> (görünmüyorsa <code>/etkinlik-sihirbazi</code>): Kurumsal, İstanbul, gelecek ay, 300 kişi, bütçe 200.000–300.000; roller DJ, Sunucu, Ses & Işık, Fotoğrafçı; "Etkinliği nasıl düzenleyeceksin?" → <span class="ui">Marmara Perakende Grubu adına</span>; başlık "Bayi toplantısı 2027" → <span class="ui">Onayla ve etkinliği oluştur</span>.
+    <li data-n="8"><span class="role">üye</span> Menüden <span class="ui">Etkinliğini planla</span> (görünmüyorsa <code>/etkinlik-sihirbazi</code>). En üstteki "Kiminle çalışmak istersin?" sorusuna <span class="ui">Bir ajansla</span> de (kurum adına kurulan etkinlikte soru sorulur). Sonra: Kurumsal, İstanbul, gelecek ay, 300 kişi, bütçe 200.000–300.000; roller DJ, Sunucu, Ses & Işık, Fotoğrafçı; "Etkinliği nasıl düzenleyeceksin?" → <span class="ui">Marmara Perakende Grubu adına</span>; başlık "Bayi toplantısı 2027" → <span class="ui">Onayla ve etkinliği oluştur</span>.
       <span class="see-inline">Etkinlik sayfası; sağ üstte <span class="ui">Teklif talebi aç</span>. Adaylar sekmesinde "Tüm işi ajansa ver" kartlarında da "Teklif talebi aç →" var. Kurum etkinliğinde "Ekip" sekmesi var ama kuruluşun kendi kişilerinden ekleme ve iç maliyet yok.</span></li>
     <li data-n="9"><span class="role">üye</span> <span class="ui">Teklif talebi aç</span> → <code>/kurumsal/rfp?etkinlik=…</code> → <span class="ui">Yeni teklif talebi</span>: Etkinlik (seçili), Başlık "Bayi toplantısı sahne ve teknik", Son tarih (+7 gün) → <span class="ui">Oluştur</span>.
       <span class="see-inline">Düzenleyici: "Teklif talebi (RFP)", <span class="ui">Açıklama</span> ("Ajanslara iletmek istediğin notlar"), <span class="ui">İstenen roller</span> tablosu (etkinliğin ihtiyaçları kopyalandı: Rol · Adet · Bütçe ipucu (TL) · Not · Zorunlu), "Bütçe ipucu yalnız size görünür; ajanslar görmez." Bir rolde bütçe ipucu gir (ör. 20.000–30.000).</span></li>
@@ -657,7 +729,7 @@
   <div class="box acct"><div class="label">Bu hikayenin hesapları</div>
     <div class="kv">
       <b>Yönetici</b><span><code>sahne+admin@kashe.net</code> (normal pencere)</span>
-      <b>Onaylanacak pro</b><span>Melih Başak (DJ, Muğla) · <code>sahne+melih-basak@kashe.net</code></span>
+      <b>Onaylanacak pro</b><span>Melih Arslan (Dansçı) · <code>sahne+melih-arslan@kashe.net</code></span>
       <b>Revizyon istenecek pro</b><span>Deniz Avcı (DJ, Ankara) · <code>sahne+deniz-avci@kashe.net</code></span>
       <b>İtiraz edecek pro</b><span>Burcu Ateş (Hikaye 1) · <code>sahne+burcu-ates@kashe.net</code> (gizli pencere)</span>
     </div>
@@ -676,9 +748,9 @@
   <h3>Perde 2 · Profil onayı</h3>
   <ol class="steps" start="3">
     <li data-n="3"><span class="role">admin</span> <code>/admin/profiller</code>.
-      <span class="see-inline">Başlığın altında kapsam notu: bu sayfa yalnız hizmet veren ve kurum hesaplarını (profesyonel, ajans, işletme) listeler; müşteriler ve Kashe ekibi <span class="ui">Kullanıcılar</span> sayfasındadır. Sekmeler ve sayılar: <span class="ui">Onay Bekleyen · Revizyonda · Reddedilen · Onaylı · Askıda · Tümü</span>; "Onay Bekleyen" dashboard kartıyla aynı olmalı. Kartta rol, kategori, ad, e-posta, "Onay bekliyor / Yayında değil" rozetleri (askıdaysa "Askıda"), "Kayıt: …", <span class="ui">Hızlı bakış</span>, <span class="ui">Yeni sekmede aç ↗</span>, <span class="ui">Askıya al →</span>, düğmeler <span class="ui">Onayla · Revizyon iste · Reddet</span>.</span></li>
-    <li data-n="4"><span class="role">admin</span> <b>Melih Başak</b> (DJ): <span class="ui">Hızlı bakış</span> ile profile listeden çıkmadan bak: pencerede tanıtım, hizmetler ve portföy; yayında olmayan profilde başlıkta "Yayında değil" yazar. Tam sayfa istersen <span class="ui">Yeni sekmede aç ↗</span>. Pencereyi kapat, <span class="ui">Onayla</span>.
-      <span class="see-inline">Kart listeden düşer, sekme sayıları değişir ("Onaylı" bir artar). Gizli pencerede giriş yapmadan <code>/kesfet</code> → Kategori DJ → Melih Başak artık listede (anında yayında). Sahne'de e-posta gitmez; gerçekte "Profilin onaylandı ve yayında" e-postası gider.</span></li>
+      <span class="see-inline">Başlığın altında kapsam notu: bu sayfa yalnız hizmet veren ve kurum hesaplarını (profesyonel, ajans, işletme) listeler; müşteriler ve Kashe ekibi <span class="ui">Kullanıcılar</span> sayfasındadır. Sekmeler ve sayılar: <span class="ui">Onay Bekleyen · Revizyonda · Reddedilen · Onaylı · Askıda · Tümü</span>; "Onay Bekleyen" dashboard kartıyla aynı olmalı. Kartta rol, kategori, ad, e-posta, "Onay bekliyor / Yayında değil" rozetleri (askıdaysa "Askıda"), "Kayıt: …", <span class="ui">Hızlı bakış</span>, <span class="ui">Yeni sekmede aç ↗</span>, <span class="ui">Askıya al →</span>, düğmeler <span class="ui">Onayla · Revizyon iste · Reddet</span>. Yeni: kartın altında "<b>Yapay zeka ön değerlendirmesi</b>" kutusu (Tur 5 kısa turu · Adım 10).</span></li>
+    <li data-n="4"><span class="role">admin</span> <b>Melih Arslan</b> (Dansçı): önce kartındaki ön değerlendirme notunu oku, sonra <span class="ui">Hızlı bakış</span> ile profile listeden çıkmadan bak: pencerede tanıtım, hizmetler ve portföy; yayında olmayan profilde başlıkta "Yayında değil" yazar. Tam sayfa istersen <span class="ui">Yeni sekmede aç ↗</span>. Pencereyi kapat, <span class="ui">Onayla</span>.
+      <span class="see-inline">Kart listeden düşer, sekme sayıları değişir ("Onaylı" bir artar). Gizli pencerede giriş yapmadan <code>/kesfet</code> → Kategori Dansçı → Melih Arslan artık listede (anında yayında). Not kararında işine yaradı mı? Sahne'de e-posta gitmez; gerçekte "Profilin onaylandı ve yayında" e-postası gider.</span></li>
     <li data-n="5"><span class="role">admin</span> <b>Deniz Avcı</b> (DJ): <span class="ui">Revizyon iste</span> → not kutusu "Revizyon notu (kullanıcıya gösterilecek)…" → "Portföyüne en az üç görsel ekle, tanıtım metnini uzat." → gönder.
       <span class="see-inline">Kart "Revizyonda" sekmesine geçer, üzerinde "Not: …". Boş not ile denersen: "Gerekçe yazmalısın."</span></li>
     <li data-n="6"><span class="role">pro</span> Gizli pencerede Deniz Avcı ile gir, <code>/profil</code>.
@@ -710,7 +782,7 @@
     <li data-n="12"><span class="role">admin</span> Huni bloğu: başlık oranları (Onaylanan etkinlik → rezervasyon, Eşleştirme kullanan, Seçim yapan, Gösterim → tıklama) ve adım tablosu. Not: "Adımlar iç içe değildir … önceki adıma oran %100'ü aşabilir." Bu açıklama yeterli mi, yoksa kafa karıştırıyor mu?</li>
     <li data-n="13"><span class="role">admin</span> Adalet bloğu: "Yeni yetenek payı", "İlk 3'te yeni yetenek", "Gini", "Gösterilen sağlayıcı". Hikaye 2'deki eşleştirme bu sayıları oynattı.</li>
     <li data-n="14"><span class="role">admin</span> Fiyat kıyasları: "Hücre / Yayınlanan / Gözlem / Eşik 15 işlem", yayınlanan hücreler tablosu (rol · şehir · tür · işlem · p25 · medyan · p75), "Eşiğe yakın". Bugünkü tekliflerin burada <b>henüz</b> olmadığını, yarın sabah bir gözlem daha eklendiğini görmek için yarın tekrar bak.</li>
-    <li data-n="15"><span class="role">admin</span> Diğer sayfalara da birer dakika: <code>/admin/istatistikler</code> (sekmeler: Genel, Talep-Arz, İçerik, Büyüme, Hunisi, Tutundurma, Rezervasyon, Operasyonel, Yönetim), <code>/admin/sikayetler</code>, <code>/admin/kategori-talepleri</code>, <code>/admin/ilanlar</code>, <code>/admin/yorumlar</code>. Hangi sayı bir yönetici olarak işine yarar, hangisi gürültü? Yaz.</li>
+    <li data-n="15"><span class="role">admin</span> Diğer sayfalara da birer dakika: <code>/admin/istatistikler</code> (sekmeler: Genel, Talep-Arz, İçerik, Büyüme, Hunisi, Tutundurma, Rezervasyon, Operasyonel, Yönetim), <code>/admin/sikayetler</code>, <code>/admin/kategori-talepleri</code>, <code>/admin/ilanlar</code>, <code>/admin/yorumlar</code>. Şikayetler'de artık mesaj şikayetleri ve otomatik tarama işaretleri de var (Tur 5 kısa turu · Adım 9). Hangi sayı bir yönetici olarak işine yarar, hangisi gürültü? Yaz.</li>
   </ol>
 
   <div class="box shot" id="shot-4-zeka"><div class="label">Ekran görüntüsü · /admin/zeka: Güven puanı bloğu ve başındaki açıklama notu</div><img src="shots/10-zeka.jpg" alt=""></div>
@@ -799,7 +871,7 @@
   <h3>Kategori talebi ve şikayet</h3>
   <ol class="steps">
     <li data-n="1"><span class="role">müşteri</span> Keşfet'in altındaki "Aklında başka bir şey mi var? Aradığın kategori burada yok mu?" → "Kategori öner" ile bir kategori iste (ör. "Barista şov").</li>
-    <li data-n="2"><span class="role">müşteri</span> Bir profilde <span class="ui">Şikayet</span> → neden (Spam / Uygunsuz içerik / Sahte / Taciz / Diğer) → gönder.</li>
+    <li data-n="2"><span class="role">müşteri</span> Bir profilde <span class="ui">Şikayet</span> → neden (Spam / Uygunsuz içerik / Sahte / Taciz / Diğer) → gönder. Tek bir mesajı şikayet etmek için: Tur 5 kısa turu · Adım 7.</li>
     <li data-n="3"><span class="role">admin</span> <code>/admin/kategori-talepleri</code>: <span class="ui">İncelemeye al</span> → <span class="ui">Onayla</span> ("Eminim — Onayla"); not: onay yalnız talebi kapatır, kategoriyi ayrıca "Yeni kategori ekle" ile eklersin. <code>/admin/sikayetler</code>: <span class="ui">İncelemeye al</span> → <span class="ui">Çözüldü</span> + not.</li>
   </ol>
 
@@ -819,16 +891,15 @@
   <h3>Sırada olanlar ve senden beklediklerimiz</h3>
   <p class="small">Bu işlerin kararını verdin ya da önerdin; yapılacaklar listesinde. Yanında soru numarası olanlar için yanıtını bekliyoruz: bulgu tablosunun <b>Sorular (Fahri yanıtlar)</b> sekmesindeki sarı satırlar. Yanıt gecikirse oradaki önerimizle ilerleriz.</p>
   <ol>
-    <li>Ekibe alınan profesyonelin iş özeti sayfası önerimizle yapıldı (Hikaye 2 · Perde 4). Görmesi ya da görmemesi gereken başka bir şey varsa yaz. <b>Soru 6.</b></li>
-    <li>Müşterinin iptal geçmişi rozeti: yalnız profesyonele görünen "Son 12 ayda N iptal". KVKK aydınlatma metnine eklenecek cümle gelmeden canlıya çıkmaz. <b>Soru 9.</b></li>
-    <li>Teklif özeti PDF'i, sözleşme eki ve ajans teklifinde "PDF indir" önerimizle yapıldı (Hikaye 1 · Perde 2–3, Hikaye 2 · Perde 5). Belgenin alt notu, iptal metni ve dosya sınırı için görüşünü bekliyoruz. <b>Soru 8.</b></li>
-    <li>Talepten açılan ajans teklifinde alıcı kendiliğinden doluyor ve teklif müşteriye sohbetten gidiyor (Hikaye 2 · Perde 5–6). Rehberden alıcı seçme, alıcıyı değiştirme ve birden çok kişiye gönderme senin yanıtını bekliyor. <b>Soru 11.</b></li>
-    <li>Ana sayfadaki dönen duvar: görselleri biz seçeceğiz, sen onaylayacaksın. <b>Soru 10.</b></li>
-    <li>Profilleri değerlendiren yapay zeka: önce yöneticiye ön değerlendirme notu, karar insanda. <b>Soru 7.</b></li>
+    <li>İlanlar sekmesi kalkıyor, Teklif Topla'ya "herkese gönder" geliyor (Word kararın). Önce üç sorunun yanıtı gerekiyor: sekme nasıl kalkacak, eşik ve üst sınır ne olacak, kurumsalda aynı mı. <b>Sorular 12–14.</b></li>
+    <li>Ana sayfadaki dönen duvar: 23 kategorinin hepsinden ücretsiz lisanslı görseller seçildi, hiçbiri tekrar etmiyor; onay sayfası hazır, yeni duvar ayrı bir önizlemede denendi. Onaylarsan canlıya alınır. <b>Soru 15.</b></li>
+    <li>Eski satırların kontrolü: sorun görmediğin satırın Durum hücresinin sonuna "doğrulandı", sürenlere "hala var" yaz. <b>Soru 5.</b></li>
+    <li>Doğrudan rezervasyon şimdilik açılmıyor (kararın).</li>
+    <li>Profil ön değerlendirme notunun ilk sürümü videolara bakmaz, en çok 6 görsele bakar; not, profil onaya girdiği anda değil yönetici Profiller sayfasını açınca hazırlanır. Daha fazlasını istersen yaz.</li>
   </ol>
 
   <h3>Bilerek böyle (şimdilik)</h3>
-  <ol start="7">
+  <ol start="6">
     <li>Aynı iki kişi arasında tek sohbet var; işler "Yeni talep #n" kartıyla ayrılır, ayrı sohbet açılmaz.</li>
     <li>Keşfet'te kullanıcı adı yok; isimler "Ad S." biçiminde görünür.</li>
     <li>İlçe listesi 30 büyükşehirde var; diğer illerde ilçe ve mekan tek serbest kutu.</li>
@@ -836,11 +907,14 @@
     <li>Yeni görsel dil çalışma sayfalarının çoğunda; gözüne eski kalan bir sayfa çarparsa tabloya yaz.</li>
     <li>Ajansın merkezi yalnız ajansın kendi hesabında; ajans üyesi etkinlikleri eski listeyle görür.</li>
     <li>Aracı numarayla arama yok (kararın): telefon ve e-posta rezervasyon onayında açılır, iptalde kapanır.</li>
+    <li>Mesaj taraması mesajı engellemez, yalnız yöneticiye işaretler. Telefon, e-posta ve IBAN'ın gönderilmeden durdurulması ayrı ve sürüyor.</li>
+    <li>Rezervasyonu onaylanmış sohbette platform dışı iletişim ifadeleri işaretlenmez (iletişim zaten açık).</li>
+    <li>Profil ön değerlendirme notu karar değildir; onay, revizyon ve ret yalnız yöneticinin düğmeleriyle olur.</li>
   </ol>
 
   <div class="nobreak">
   <h3>Bilinen küçük eksikler</h3>
-  <ol start="14">
+  <ol start="16">
     <li>Ekipteki profesyonele durum değişikliği ve ekipten çıkarma için bildirim gitmez (iş özeti sayfasında görür); kabul/ret veremez.</li>
     <li>Talepten açılmayan (alıcısı elle yazılan) ajans teklifi, e-postası bir Kashe hesabıyla birebir eşleşmezse hesaba bağlanmaz; müşteri belgeyi yalnız bağlantıdan görür. Teklif belgesinden onaylayan müşteri yorum bırakamaz.</li>
     <li>Müşterinin açtığı teklif belgesinde PDF indirme yok (PDF yalnız ajans tarafında). Ajansın kapattığı teklifi müşteri karttan açamaz ("Bu teklif kapatıldı").</li>
@@ -871,7 +945,7 @@
     <li>Sahte verinin tuhaflıkları (isim, tarih, tutar) Tür = <b>Sahne verisi</b>.</li>
     <li><b>Durum</b> sütununu Güven doldurur: ne yapıldı, nerede görürsün, karar bekliyorsa ne bekliyor. Yeniden denediğinde hücrenin sonuna <b>doğrulandı</b> ya da <b>hala var</b> yaz.</li>
     <li>Yeni bulgularını tablonun altına eklemeye devam et; eski satırları silme.</li>
-    <li>Tablonun ikinci sekmesi <b>Sorular (Fahri yanıtlar)</b>: senden yanıt beklediğimiz sorular, her birinde seçenekler ve bizim önerimiz. Yanıtını "Senin yanıtın" sütununa yaz. <b>Sarı satırlar</b> yanıt bekleyenlerdir (şu an 5–11. sorular). Bulgu sekmesinde de senden yanıt ya da onay bekleyen satırlar sarıdır; Durum hücresinde hangi soru olduğu yazar. Yanıtını işleyince sarıyı biz kaldırırız.</li>
+    <li>Tablonun ikinci sekmesi <b>Sorular (Fahri yanıtlar)</b>: senden yanıt beklediğimiz sorular, her birinde seçenekler ve bizim önerimiz. Yanıtını "Senin yanıtın" sütununa yaz. <b>Sarı satırlar</b> yanıt bekleyenlerdir (şu an 5 ve 12–15. sorular). Bulgu sekmesinde de senden yanıt ya da onay bekleyen satırlar sarıdır; Durum hücresinde hangi soru olduğu yazar. Yanıtını işleyince sarıyı biz kaldırırız.</li>
   </ul>
   <h3>Ritim</h3>
   <p>Hikaye başına bir oturum, sonunda 15 dakikalık özet: en çok neye takıldın, en çok neyi beğendin, bir şeyi değiştirebilsen ne olurdu? Her oturumdan sonra 20 dakikalık üçlü triyaj: hangisi hata, hangisi ürün kararı, hangisi sonraya. Düzeltmeler birkaç iş birikince toplu olarak aynı Sahne adresine gelir; sen yeniden denersin.</p>
@@ -887,7 +961,7 @@
     <thead><tr><th>Herkes</th><th>Müşteri / kurum üyesi</th><th>Profesyonel</th></tr></thead>
     <tbody>
       <tr>
-        <td><code>/</code><br><code>/kesfet</code><br><code>/ilanlar</code><br><code>/blog</code><br><code>/kashe-ai</code><br><code>/giris</code><br><code>/uye-ol</code><br><code>/p/&lt;id&gt;</code><br><code>/portal/teklif/&lt;jeton&gt;</code></td>
+        <td><code>/</code><br><code>/kesfet</code><br><code>/ilanlar</code><br><code>/blog</code><br><code>/kashe-ai</code><br><code>/giris</code><br><code>/uye-ol</code><br><code>/p/&lt;id&gt;</code><br><code>/portal/teklif/&lt;jeton&gt;</code><br><code>/kvkk</code><br><code>/gizlilik</code><br><code>/kullanim-kosullari</code></td>
         <td><code>/profil</code><br><code>/etkinlik-sihirbazi</code><br><code>/etkinliklerim</code> (merkez)<br><code>/teklif-topla</code><br><code>/teklif-taleplerim/&lt;id&gt;</code><br><code>/ilanlarim</code><br><code>/ilanlar/yeni</code><br><code>/rezervasyonlarim</code><br><code>/rezervasyon/&lt;id&gt;</code><br><code>/mesajlar</code><br><code>/bildirimler</code><br><code>/davetlerim</code><br><code>/odemelerim</code><br><code>/favorilerim</code></td>
         <td><code>/profil</code><br><code>/profil/duzenle</code><br><code>/profil/hizmetlerim</code><br><code>/profil/paketler</code><br><code>/profil/portfoy</code><br><code>/profil/deneyim</code><br><code>/profil/kategori-bilgileri</code><br><code>/islerim</code> (merkez)<br><code>/teklif-talepleri</code><br><code>/kurulus/uyelik</code><br><code>/basvurularim</code><br><code>/takvimim</code><br><code>/kazanclarim</code><br><code>/premium</code></td>
       </tr>
@@ -926,6 +1000,9 @@
     <b>Kısa liste</b><span>Kurumun beğendiği ajansları biriktirdiği liste; RFP davetinde kullanılır.</span>
     <b>Güven puanı</b><span>Profesyonelin 100 üzerinden, yalnız kendine görünen, gece hesaplanan puanı.</span>
     <b>Pazar kıyası</b><span>Rol × şehir × tür için son 90 günün fiyat aralığı; en az 15 gözlemle yayınlanır.</span>
+    <b>İptal geçmişi</b><span>Müşterinin son 12 ayda kendi iptal ettiği rezervasyon sayısı; yalnız talep gönderdiği profesyonele görünür.</span>
+    <b>Otomatik tarama</b><span>Yeni mesajların küfür, tehdit ve platform dışına çekme ifadeleri için kendiliğinden taranması; işaretlenen mesaj yönetici kuyruğuna düşer, mesaj engellenmez.</span>
+    <b>Ön değerlendirme notu</b><span>Onay bekleyen profil için yapay zekanın yöneticiye yazdığı kısa not; karar değil, bilgi.</span>
   </div>
 </section>
 

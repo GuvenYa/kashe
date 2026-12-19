@@ -9,7 +9,12 @@ import {
 } from '@/app/mesajlar/quotes-data';
 import { budgetToRangeKey } from '@/app/mesajlar/data';
 import { etkinlikTuruAnahtarlari } from '@/app/lib/etkinlik-turleri';
-import { selectQuoteRecipients, type PoolItem } from './select-recipients';
+import {
+  ALICI_SAYILARI,
+  HERKESE_UST_SINIR,
+  selectQuoteRecipients,
+  type PoolItem,
+} from './select-recipients';
 import { canWriteForBusiness } from '@/app/lib/business-write';
 import { gorunenEtkinlikId } from '@/app/lib/eventspec-server';
 import { talepButceleri } from '@/app/lib/talep-butcesi';
@@ -36,6 +41,11 @@ type CreateQuoteRequestInput = {
   share_budget: boolean;
   response_deadline_days: number | null;
   recipient_count: number;
+  /**
+   * Duzeltme 41: "Herkese gonder". Rolu ve sehri tutan herkese gider (en cok
+   * `HERKESE_UST_SINIR`); `recipient_count` bu durumda dikkate alinmaz.
+   */
+  herkese?: boolean;
   target_roles: ('professional' | 'agency')[];
   attachment?: {
     path: string;
@@ -88,6 +98,22 @@ export async function createQuoteRequest(
   if (!input.category_id) {
     return { success: false, error: 'Kategori seçmelisin' };
   }
+
+  // Duzeltme 41: "herkese gonder" rolu VE sehri tutan herkese gider (Soru 13-A);
+  // sehir secilmeden kullanilamaz. Alici sayisi istemciden geldigi gibi
+  // kullanilmaz: ya form seceneklerinden biri (5 / 10 / 20) ya da ust sinir.
+  const herkese = input.herkese === true;
+  if (herkese && !input.city_id) {
+    return {
+      success: false,
+      error: 'Herkese göndermek için şehir seçmelisin.',
+    };
+  }
+  const aliciSayisi = herkese
+    ? HERKESE_UST_SINIR
+    : ALICI_SAYILARI.includes(input.recipient_count)
+      ? input.recipient_count
+      : 10;
 
   // 1) Eşleştirme: kategori + (varsa şehir) + approved + published + hedef rol(ler)
   // Premium tier + premium_until de çekilir → premium profesyoneller öne sıralanır
@@ -179,7 +205,7 @@ export async function createQuoteRequest(
 
   // Talebe özgü deterministik seed (her talep farklı rotasyon)
   const seed = Date.now() >>> 0;
-  const selectedIds = selectQuoteRecipients(pool, input.recipient_count, seed);
+  const selectedIds = selectQuoteRecipients(pool, aliciSayisi, seed);
 
   // 2) response_deadline hesapla
   let deadline: string | null = null;

@@ -40,7 +40,7 @@ export function FooterCTA({
   const ikincil = !girisli
     ? { href: "/uye-ol?rol=musteri", label: "Hizmet ara" }
     : satici
-      ? { href: "/ilanlar", label: "İlanlara bak" }
+      ? { href: "/islerim", label: "İşlerime bak" }
       : { href: "/teklif-topla", label: "Teklif topla" };
 
   return (
@@ -61,7 +61,7 @@ export function FooterCTA({
       }
       altMetin={
         girisli
-          ? "Profilini güncel tut, ilanlara göz at, teklif topla — hepsi tek yerde."
+          ? "Profilini güncel tut, teklif topla, gelen talepleri yanıtla — hepsi tek yerde."
           : "Ücretsiz hesap aç, profilini oluştur, hizmet ver ya da ihtiyacın olan profesyoneli bul. Lansman döneminde komisyonsuz; sonrasında yalnız tamamlanan işten."
       }
     >
