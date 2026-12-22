@@ -7,6 +7,7 @@ import { TalepKartiAksiyonlari } from './talep-karti-aksiyonlari';
 import { getCachedUser } from '@/app/lib/auth';
 import { talepButceleri } from '@/app/lib/talep-butcesi';
 import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
+import { tamAdliKarsiTaraflar, tarafAdi } from '@/app/lib/kamu-adi';
 import { IptalRozeti } from '@/app/components/ui/iptal-rozeti';
 import { BriefEkButonu } from './brief-ek-butonu';
 import { HedefVurgusu } from './hedef-vurgusu';
@@ -193,7 +194,9 @@ export default async function TeklifTalepleriPage() {
   // paylastigi talepler icin RPC ile alinir (paylasilmayan butce bos kalir).
   // Duzeltme 33 (Fahri satir 21 / 23): musterinin iptal gecmisi ayni anda
   // okunur; yanit gelmeyen musteride rozet cizilmez.
-  const [butceler, iptaller] = await Promise.all([
+  // Duzeltme 44 (Sorular 17-A): musteri adi "Ad S."; tam ad yalniz aralarinda
+  // onayli / tamamlanmis rezervasyon olan musteride.
+  const [butceler, iptaller, tamAdlilar] = await Promise.all([
     talepButceleri(
       supabase,
       list.filter((r) => r.quote_requests.share_budget).map((r) => r.quote_requests.id)
@@ -202,6 +205,7 @@ export default async function TeklifTalepleriPage() {
       supabase,
       list.map((r) => r.quote_requests.customer_id)
     ),
+    tamAdliKarsiTaraflar(supabase),
   ]);
   for (const r of list) {
     const b = butceler.get(r.quote_requests.id);
@@ -252,8 +256,11 @@ export default async function TeklifTalepleriPage() {
             {list.map((r) => {
               const req = r.quote_requests;
               const customer = req.customer;
-              const customerName =
-                customer?.company_name || customer?.full_name || 'Müşteri';
+              const customerName = tarafAdi(
+                customer,
+                tamAdlilar.has(req.customer_id),
+                'Müşteri'
+              );
               const categoryName = req.service_categories?.name_tr;
               const cityName = req.turkish_cities?.name;
               // Brief alanlari kategorinin tanimindan okunur: anahtar -> etiket,

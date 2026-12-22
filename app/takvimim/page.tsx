@@ -10,6 +10,7 @@ import { panelKabukProps } from '@/app/lib/panel-kabuk';
 import { EmptyState } from '@/app/components/EmptyState';
 import { RezervasyonKarti } from '@/app/rezervasyonlarim/rezervasyon-karti';
 import { getCachedUser } from '@/app/lib/auth';
+import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
 import { AvailabilityCalendar } from '@/app/components/availability-calendar';
 
 /**
@@ -44,6 +45,8 @@ type BookingRow = {
   teklifSekli?: boolean;
   /** A8: teklif seklinde karsi tarafin adi (musteri ya da alici kurulus). */
   karsiTarafAdi?: string | null;
+  /** Duzeltme 44: iptal satirinda da tam ad (baska onayli rezervasyon var). */
+  karsiTamAd?: boolean;
   customer: {
     id: string;
     full_name: string | null;
@@ -145,8 +148,21 @@ export default async function TakvimimPage() {
     customer: null,
   }));
 
+  // Duzeltme 44 (Sorular 17-A): musteri adi "Ad S."; tam ad yalniz onayli /
+  // tamamlanmis rezervasyonu olan musteride. Kume bu sayfanin satirlarindan.
+  const eskiSekilSatirlari = (bookingsData ?? []) as unknown as BookingRow[];
+  const tamAdliMusteriler = new Set<string>();
+  for (const b of eskiSekilSatirlari) {
+    if (b.customer_id && tamAdAcanDurum(b.status)) {
+      tamAdliMusteriler.add(b.customer_id);
+    }
+  }
+
   const bookings = [
-    ...((bookingsData ?? []) as unknown as BookingRow[]),
+    ...eskiSekilSatirlari.map((b) => ({
+      ...b,
+      karsiTamAd: !!b.customer_id && tamAdliMusteriler.has(b.customer_id),
+    })),
     ...teklifSatirlari,
   ].sort((a, b) => {
     // Tarihsiz satirlar sona; digerleri tarihe gore artan (iki sorgu ayri
@@ -269,9 +285,11 @@ export default async function TakvimimPage() {
                         // A8: teklif seklinde karsi taraf sunucuda cozuldu.
                         const customerName = b.teklifSekli
                           ? b.karsiTarafAdi || 'Müşteri'
-                          : b.customer?.company_name ||
-                            b.customer?.full_name ||
-                            'Müşteri';
+                          : tarafAdi(
+                              b.customer,
+                              tamAdAcanDurum(b.status) || !!b.karsiTamAd,
+                              'Müşteri'
+                            );
                         const dateLabel = b.event_date
                           ? new Date(b.event_date).toLocaleDateString('tr-TR', {
                               timeZone: KASHE_SAAT_DILIMI,

@@ -294,10 +294,20 @@ export default async function KonusmaPage({
   const ownerIsAgency = conv.professional?.role === 'agency';
   const agencyLabel = ownerIsAgency ? profileName(conv.professional!) : null;
 
+  // Duzeltme 44: gonderenlerin ham profilleri; ad kurali rezervasyon kapisi
+  // bilindikten sonra (asagida) uygulanir.
+  const gonderenProfilleri: {
+    id: string;
+    full_name: string | null;
+    company_name: string | null;
+    role: string;
+  }[] = [];
+
   // Önce elimizdeki katılımcıları ekle (ekstra sorgu gerektirmez)
   for (const p of [conv.customer, conv.professional]) {
     if (p) {
       senderNames[p.id] = { name: profileName(p), agencyTag: null };
+      gonderenProfilleri.push(p);
     }
   }
 
@@ -318,6 +328,7 @@ export default async function KonusmaPage({
 
     (extraProfiles ?? []).forEach((p) => {
       senderNames[p.id] = { name: profileName(p), agencyTag: null };
+      gonderenProfilleri.push(p);
     });
   }
 
@@ -405,6 +416,29 @@ export default async function KonusmaPage({
   const karsiTarafAdi =
     gosterilecekAd(other.role, other.full_name, contactUnlocked) ||
     other.full_name;
+  /**
+   * Duzeltme 44: balonlarin ustundeki GONDEREN adlari da ayni kapiya baglanir.
+   * Rezervasyon yokken KARSI taraftan yazan kisinin adi "Ad S." olur (musteri,
+   * kurum yetkilisi, profesyonel); bakanin kendi tarafindaki adlar (kendisi,
+   * ekip arkadaslari) ve kurulus unvanlari degismez. Kurum adiyla degistirilmis
+   * satirlar (yukaridaki "attribution") oldugu gibi kalir.
+   */
+  if (!contactUnlocked) {
+    for (const p of gonderenProfilleri) {
+      if (p.id === user.id) continue;
+      const musteriTarafindan =
+        p.id === conv.customer_id ||
+        (p.id !== conv.professional_id && !ownerIsAgency && customerIsBusiness);
+      if (musteriTarafindan === isCustomerSide) continue;
+      const mevcut = senderNames[p.id];
+      if (mevcut && mevcut.name === profileName(p)) {
+        senderNames[p.id] = {
+          ...mevcut,
+          name: gosterilecekAd(p.role, p.full_name, false) || mevcut.name,
+        };
+      }
+    }
+  }
   // Telefon/e-posta embed'den değil RPC'den gelir: profiles.email/phone authenticated
   // rolüne kapalı (PII adım 2b). get_contact_info aynı kuralı (onaylı/tamamlanmış
   // rezervasyon) veritabanında da uygular; kilitliyken hiç çağrılmaz.

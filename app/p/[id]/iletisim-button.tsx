@@ -42,9 +42,12 @@ import {
   type HizmetSecenegi,
 } from '@/app/lib/teklif-secenekleri';
 import {
+  BRIEF_GORUSME_TERCIHI,
   BRIEF_TERCIH_UYE,
   BRIEF_TERCIH_UYE_ADI,
+  type GorusmeTercihi,
 } from '@/app/lib/brief-anahtarlari';
+import { GorusmeTercihiSecici } from '@/app/components/brief/gorusme-tercihi';
 import { useProfilIslem } from './profil-islem-baglami';
 import { useMountDurumu } from '@/app/lib/istemci-kancalari';
 
@@ -191,6 +194,9 @@ export function IletisimButton({
    * sunucuda yeniden uretilir (istemci metnine guvenilmez).
    */
   const [tercihUye, setTercihUye] = useState(tercihUyeId ?? '');
+  /** Duzeltme 43 (Sorular 16-B): gorusme tercihi; yalniz tercih, numara acmaz. */
+  const [gorusmeTercihi, setGorusmeTercihi] =
+    useState<GorusmeTercihi>('kashe');
 
   /** Secili hizmetin kaydi — ozet (fiyat + icerik) ve ekip gruplamasi icin. */
   const secilenKayit = hizmetSecenegiBul(hizmetSecenekleri, secilenHizmet);
@@ -536,6 +542,11 @@ ${onceki}`
       }
     }
 
+    // Duzeltme 43: gorusme tercihi KOD olarak gider; metni sunucu yazar.
+    if (gorusmeTercihi !== 'kashe') {
+      cleanBrief[BRIEF_GORUSME_TERCIHI] = gorusmeTercihi;
+    }
+
     // Brief payload — hem giriş yapan hem anonim için aynı veri
     const payload = {
       professional_id: professionalId,
@@ -860,6 +871,14 @@ ${onceki}`
                 <p className="text-xs text-ink-72 mt-3">
                   Yıldızlı (*) alanlar zorunlu — diğerlerini bildiğin kadar doldur.
                 </p>
+              </div>
+
+              {/* SECTION: Gorusme tercihi (Duzeltme 43) */}
+              <div className="pt-4 border-t border-line">
+                <GorusmeTercihiSecici
+                  deger={gorusmeTercihi}
+                  onDegis={setGorusmeTercihi}
+                />
               </div>
 
               {/* SECTION: Mesaj */}

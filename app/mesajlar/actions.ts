@@ -38,6 +38,7 @@ import {
   newConversationEmail,
 } from '@/app/lib/email/templates';
 import { sendPushToUser } from '@/app/lib/push-server';
+import { bildirimAdi } from '@/app/lib/kamu-adi';
 
 export type MessagingActionResult = {
   success: boolean;
@@ -220,10 +221,8 @@ async function notifyNewMessage(
 
     if (!toEmail) return;
 
-    const senderName =
-      senderProfile?.role === 'business' && senderProfile?.company_name
-        ? senderProfile.company_name
-        : senderProfile?.full_name || 'Biri';
+    // Duzeltme 44: bildirim metninde kisi adi "Ad S.", kurulusta unvan.
+    const senderName = bildirimAdi(senderProfile, 'Biri');
 
     const recipientName =
       recipientProfile?.role === 'business' && recipientProfile?.company_name
@@ -287,10 +286,8 @@ async function notifyNewConversation(
 
     if (!toEmail) return;
 
-    const senderName =
-      senderProfile?.role === 'business' && senderProfile?.company_name
-        ? senderProfile.company_name
-        : senderProfile?.full_name || 'Biri';
+    // Duzeltme 44: bildirim metninde kisi adi "Ad S.", kurulusta unvan.
+    const senderName = bildirimAdi(senderProfile, 'Biri');
 
     const recipientName =
       recipientProfile?.role === 'business' && recipientProfile?.company_name

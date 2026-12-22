@@ -4,6 +4,7 @@ import type { EtkinlikTuru } from '@/app/lib/etkinlik-turleri';
 import { paraBirimliMetin } from '@/app/lib/para';
 import Link from 'next/link';
 import { getCategoryIcon } from '@/app/lib/category-icon';
+import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
 
 /**
  * Rezervasyon karti — IKI SEKIL (CLAUDE.md FAZ 7c).
@@ -44,6 +45,12 @@ type Booking = {
   teklifSekli?: boolean;
   /** A8: teklif seklinde karsi tarafin adi (musteri ya da alici kurulus). */
   karsiTarafAdi?: string | null;
+  /**
+   * Kamu ad kurali (Duzeltme 05-E / 44): onayli ve tamamlanmis rezervasyonda
+   * karsi tarafin tam adi gorunur. IPTAL satirinda tam ad yalniz cagiran sayfa
+   * "bu kisiyle baska onayli rezervasyon var" derse (`karsiTamAd`).
+   */
+  karsiTamAd?: boolean;
 };
 
 const TONES = [
@@ -123,12 +130,11 @@ export function RezervasyonKarti({
 
   const displayName = b.teklifSekli
     ? b.karsiTarafAdi?.trim() || 'Müşteri'
-    : otherParty
-      ? (otherParty.role === 'business' || otherParty.role === 'agency') &&
-        otherParty.company_name
-        ? otherParty.company_name
-        : otherParty.full_name || 'İsimsiz'
-      : 'İsimsiz';
+    : tarafAdi(
+        otherParty,
+        tamAdAcanDurum(b.status) || !!b.karsiTamAd,
+        'İsimsiz'
+      );
 
   const initials = displayName
     .split(' ')

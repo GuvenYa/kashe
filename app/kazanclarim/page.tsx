@@ -7,6 +7,7 @@ import { getCachedUser } from '@/app/lib/auth';
 import { calcCommission, formatTRY, COMMISSION_RATE } from '@/app/lib/premium';
 import { etiketle } from '@/app/lib/etkinlik-turu';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
+import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
 
 export const metadata = {
   title: 'Kazançlarım — Kashe',
@@ -164,12 +165,16 @@ export default async function KazanclarimPage() {
       .from('profiles')
       .select('id, full_name, company_name, role')
       .in('id', customerIds);
+    // Duzeltme 44: musteri adi "Ad S."; tam ad onayli / tamamlanmis
+    // rezervasyonu olan musteride (bu sayfadaki satirlardan okunur).
+    const tamAdlilar = new Set(
+      bookings
+        .filter((b) => tamAdAcanDurum(b.status))
+        .map((b) => b.customer_id)
+        .filter((v): v is string => !!v)
+    );
     (customers ?? []).forEach((c) => {
-      const name =
-        (c.role === 'business' || c.role === 'agency') && c.company_name
-          ? c.company_name
-          : c.full_name || 'Müşteri';
-      customerMap.set(c.id, name);
+      customerMap.set(c.id, tarafAdi(c, tamAdlilar.has(c.id), 'Müşteri'));
     });
   }
 

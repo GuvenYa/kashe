@@ -43,6 +43,9 @@ const PLANS = [
     highlight: false,
     features: [
       'Premium\'un tüm özellikleri',
+      // Sorular 18-B: Teklif Topla'nin kotali seciminde (5 / 10 / 20) Plus
+      // hesaplar Premium'dan once secilir (`select-recipients.ts`).
+      'Teklif taleplerinde öncelik',
       'Kategori vitrini',
     ],
   },

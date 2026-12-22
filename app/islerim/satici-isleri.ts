@@ -10,6 +10,7 @@ import {
 import type { Is, IsAsamasi, IsTeklifi, IsTonu } from '@/app/lib/isler';
 import { BRIEF_TERCIH_UYE_ADI, briefKonumu } from '@/app/lib/brief-anahtarlari';
 import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
+import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
 import {
   birimleriKur,
   gorunenDurum,
@@ -116,9 +117,13 @@ function parcalar(...p: (string | null | undefined | false)[]): string | null {
   return dolu.length > 0 ? dolu.join(' · ') : null;
 }
 
-/** Musteri adi: kurum unvani, yoksa ad (teklif talepleri sayfasiyla ayni). */
-function musteriAdi(k: KisiOzeti): string {
-  return k?.company_name || k?.full_name || 'Müşteri';
+/**
+ * Musteri adi: kurum unvani, yoksa kisi adi (teklif talepleri sayfasiyla ayni).
+ * Duzeltme 44: kisi adi "Ad S."; `tamAd` yalniz aralarinda onayli / tamamlanmis
+ * rezervasyon olan musteride true.
+ */
+function musteriAdi(k: KisiOzeti, tamAd: boolean): string {
+  return tarafAdi(k, tamAd, 'Müşteri');
 }
 
 type BirimDurumu = {
@@ -213,6 +218,17 @@ export async function saticiIsleri(
   const rezListesi = ((rezSonuc.data ?? []) as unknown as IsRezervasyonu[]).filter(
     (r) => !!r.quote_id
   );
+  // Duzeltme 44: tam adi gorulebilen musteriler. Yukaridaki rezervasyon okumasi
+  // (bu saglayicinin butun satirlari) yeterli; ek sorgu yok.
+  const tamAdliMusteriler = new Set<string>();
+  for (const r of (rezSonuc.data ?? []) as unknown as {
+    customer_id: string | null;
+    status: string;
+  }[]) {
+    if (r.customer_id && tamAdAcanDurum(r.status)) {
+      tamAdliMusteriler.add(r.customer_id);
+    }
+  }
 
   const simdi = Date.now();
   const bugun = istanbulGunu();
@@ -386,7 +402,7 @@ export async function saticiIsleri(
         anahtar: `birim-${b.anahtar}`,
         tur: 'talep',
         asama: d.asama,
-        baslik: musteriAdi(s.karsi),
+        baslik: musteriAdi(s.karsi, tamAdliMusteriler.has(s.customer_id)),
         ayrinti: parcalar(
           etiketle(turler, rez?.event_type ?? (b.guncel ? s.event_type : null)),
           teklifTarihiMetni(birimGunu(b)) ?? 'Tarih belirtilmedi',
@@ -467,7 +483,10 @@ export async function saticiIsleri(
         anahtar: `alici-${a.id}`,
         tur: 'teklif-topla',
         asama: d.asama,
-        baslik: musteriAdi(talep.customer),
+        baslik: musteriAdi(
+          talep.customer,
+          tamAdliMusteriler.has(talep.customer_id)
+        ),
         ayrinti: parcalar(
           talep.service_categories?.name_tr,
           etiketle(turler, b?.rezervasyon?.event_type ?? talep.event_type),
@@ -518,7 +537,10 @@ export async function saticiIsleri(
         anahtar: `rez-${r.id}`,
         tur: 'rezervasyon',
         asama: d.asama,
-        baslik: musteriAdi(r.karsi),
+        baslik: musteriAdi(
+          r.karsi,
+          !!r.customer_id && tamAdliMusteriler.has(r.customer_id)
+        ),
         ayrinti: parcalar(
           etiketle(turler, r.event_type),
           teklifTarihiMetni(r.event_date) ?? 'Tarih belirtilmedi',

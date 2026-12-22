@@ -22,6 +22,7 @@ import {
   quoteAcceptedCustomerEmail,
 } from '@/app/lib/email/templates';
 import { sendPushToUser } from '@/app/lib/push-server';
+import { bildirimAdi } from '@/app/lib/kamu-adi';
 import { formatQuoteAmount as fmtPush } from './quotes-data';
 
 type CreateQuoteInput = {
@@ -572,10 +573,8 @@ async function notifyNewQuote(
 
     if (!toEmail) return;
 
-    const senderName =
-      proProfile?.role === 'business' && proProfile?.company_name
-        ? proProfile.company_name
-        : proProfile?.full_name || 'Bir profesyonel';
+    // Duzeltme 44: bildirim metninde kisi adi "Ad S.", kurulusta unvan.
+    const senderName = bildirimAdi(proProfile, 'Bir profesyonel');
 
     const recipientName =
       customerProfile?.role === 'business' && customerProfile?.company_name
@@ -641,10 +640,8 @@ async function notifyQuoteAccepted(
 
     if (!toEmail) return;
 
-    const customerName =
-      customerProfile?.role === 'business' && customerProfile?.company_name
-        ? customerProfile.company_name
-        : customerProfile?.full_name || 'Müşteri';
+    // Duzeltme 44: bildirim metninde kisi adi "Ad S.", kurulusta unvan.
+    const customerName = bildirimAdi(customerProfile, 'Müşteri');
 
     const recipientName =
       proProfile?.role === 'business' && proProfile?.company_name

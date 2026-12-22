@@ -13,6 +13,7 @@ import { getCrewContext } from '@/app/lib/org-context';
 import { panelKabukProps } from '@/app/lib/panel-kabuk';
 import { getCachedUser } from '@/app/lib/auth';
 import { formatTRY } from '@/app/lib/premium';
+import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
 
 export const metadata = {
   title: 'Ödeme Geçmişi — Kashe',
@@ -105,12 +106,15 @@ export default async function OdemelerimPage() {
       .from('profiles')
       .select('id, full_name, company_name, role')
       .in('id', proIds);
+    // Kamu ad kurali (Duzeltme 05-E / 44): tam ad onayli / tamamlanmis
+    // rezervasyonu olan saglayicida; yalniz iptal satiri kalan "Ad S." gorunur.
+    const tamAdlilar = new Set(
+      bookings
+        .filter((b) => tamAdAcanDurum(b.status))
+        .map((b) => b.professional_id)
+    );
     (pros ?? []).forEach((p) => {
-      const name =
-        (p.role === 'business' || p.role === 'agency') && p.company_name
-          ? p.company_name
-          : p.full_name || 'Profesyonel';
-      proMap.set(p.id, name);
+      proMap.set(p.id, tarafAdi(p, tamAdlilar.has(p.id), 'Profesyonel'));
     });
   }
 

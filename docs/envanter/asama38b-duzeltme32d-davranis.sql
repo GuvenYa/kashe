@@ -170,7 +170,9 @@ BEGIN
   IF v_musteri IS NULL OR v_baska IS NULL THEN
     RAISE EXCEPTION 'Fikstur bulunamadi: iki bagimsiz musteri yok';
   END IF;
-  SELECT trim(full_name) INTO v_musteri_ad FROM public.profiles WHERE id = v_musteri;
+  -- Duzeltme 44 sonrasi: teklif dosyasinin alici adi bireysel musteride kamu adidir
+  -- ("Ad S."); beklenen deger de ayni kuralla hesaplanir (asama46b ayrica sinar).
+  SELECT public.fn_duz44_kamu_adi(full_name) INTO v_musteri_ad FROM public.profiles WHERE id = v_musteri;
 
   -- Kurum musterisi + yonetici uyesi (kurumun kendi hesabi degil)
   SELECT o.id, o.legacy_profile_id, trim(pf.company_name), om.user_id
@@ -259,7 +261,7 @@ BEGIN
     || '|' ||
     pg_temp.dene(v_hesap, 'SELECT public.event_link_conversation(' || quote_literal(v_etkinlik) || ', ' || quote_literal(v_sohbet) || ')'));
 
-  -- T7 teklif talebe baglanir: alici sohbetin musterisi, adi profilden
+  -- T7 teklif talebe baglanir: alici sohbetin musterisi, adi profilden (kamu adi)
   v_teklif := pg_temp.teklif_ac(v_hesap, v_org, 'Asama38 teklifi', NULL, false, v_etkinlik);
   v_s := pg_temp.dene(v_hesap, 'SELECT public.proposal_link_conversation(' || quote_literal(v_teklif) || ', '
       || '(SELECT source_conversation_id FROM public.events WHERE id = ' || quote_literal(v_etkinlik) || '))');

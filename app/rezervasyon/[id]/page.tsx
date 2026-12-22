@@ -15,6 +15,11 @@ import { musteriMerkeziAcik, MERKEZ_YOLU } from '@/app/lib/musteri-merkezi';
 import { saticiMerkeziAcik, ISLERIM_YOLU } from '@/app/lib/satici-merkezi';
 import { canOwnForBusiness } from '@/app/lib/business-write';
 import { SozlesmeBaglantisi } from '@/app/components/teklif/sozlesme-baglantisi';
+import {
+  tamAdAcanDurum,
+  tamAdliKarsiTaraflar,
+  tarafAdi,
+} from '@/app/lib/kamu-adi';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -289,16 +294,18 @@ export default async function RezervasyonDetayPage({ params }: Props) {
   const teklif = booking.surum?.proposal ?? null;
   // Teklif seklinde: satici kurulus uyesine musteri adi, aliciya kurulus adi.
   const otherParty = viewer === 'customer' ? booking.professional : booking.customer;
+  // Kamu ad kurali (Duzeltme 05-E / 44): tam ad onayli / tamamlanmis
+  // rezervasyonda; iptal satirinda yalniz bu kisiyle baska onayli rezervasyon
+  // varsa (iletisim kapisiyla ayni olcut).
+  const karsiTamAd =
+    tamAdAcanDurum(booking.status) ||
+    (!!otherParty?.id &&
+      (await tamAdliKarsiTaraflar(supabase)).has(otherParty.id));
   const otherName = teklifSekli
     ? isSellerOrg
       ? teklif?.client_name?.trim() || 'Müşteri'
       : teklif?.seller?.display_name?.trim() || 'Kuruluş'
-    : otherParty
-      ? (otherParty.role === 'business' || otherParty.role === 'agency') &&
-        otherParty.company_name
-        ? otherParty.company_name
-        : otherParty.full_name || 'İsimsiz'
-      : 'İsimsiz';
+    : tarafAdi(otherParty, karsiTamAd, 'İsimsiz');
 
   const initials = otherName
     .split(' ')

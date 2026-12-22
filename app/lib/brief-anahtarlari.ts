@@ -30,6 +30,38 @@ export const BRIEF_TERCIH_UYE = 'tercih_uye';
 export const BRIEF_TERCIH_UYE_ADI = 'tercih_uye_adi';
 
 /**
+ * GORUSME TERCIHI (Duzeltme 43; Fahri: Sorular 16-B). Musteri teklif isterken
+ * nasil gorusmek istedigini soyleyebilir. YALNIZ TERCIHTIR: numara acmaz;
+ * telefon ve e-posta eskisi gibi onayli rezervasyonla acilir
+ * (`get_contact_info`), mesajlardaki iletisim bilgisi taramasi da aynen surer.
+ *
+ * Istemci KOD gonderir ('telefon' / 'whatsapp'); brief'e yazilan metin
+ * sunucuda bu haritadan uretilir (istemci metnine guvenilmez). Varsayilan
+ * ('kashe') HIC yazilmaz: brief ozetinde satir cikmaz.
+ */
+export const BRIEF_GORUSME_TERCIHI = 'gorusme_tercihi';
+export type GorusmeTercihi = 'kashe' | 'telefon' | 'whatsapp';
+export const GORUSME_TERCIHI_METINLERI: Record<
+  Exclude<GorusmeTercihi, 'kashe'>,
+  string
+> = {
+  telefon: 'Telefonla görüşme (numaralar rezervasyon onaylanınca açılır)',
+  whatsapp: "WhatsApp'tan yazışma (numaralar rezervasyon onaylanınca açılır)",
+};
+
+/**
+ * Kod ya da daha once yazilmis metin -> brief'e yazilacak metin; taninmayan
+ * deger `null` (anahtar duser). Metnin kendisi de kabul edilir: kayitli brief
+ * baska bir kayda kopyalanirken yeniden temizlenirse tercih kaybolmasin.
+ */
+export function gorusmeTercihiMetni(ham: unknown): string | null {
+  if (typeof ham !== 'string') return null;
+  const d = ham.trim();
+  if (d === 'telefon' || d === 'whatsapp') return GORUSME_TERCIHI_METINLERI[d];
+  return Object.values(GORUSME_TERCIHI_METINLERI).includes(d) ? d : null;
+}
+
+/**
  * Alan tanimi OLMAYAN ama anlami bilinen anahtarlarin etiketleri — TEK KAYNAK.
  * Brief ozetini cizen uc yuzey (sohbet seridi + iki teklif talebi sayfasi)
  * bu haritayi okur; etiket metni uc yerde elle yazilmaz.
@@ -37,6 +69,7 @@ export const BRIEF_TERCIH_UYE_ADI = 'tercih_uye_adi';
 export const BRIEF_OZEL_ETIKETLER: Record<string, string> = {
   hizmet: 'Seçilen hizmet',
   [BRIEF_TERCIH_UYE_ADI]: 'Tercih edilen ekip üyesi',
+  [BRIEF_GORUSME_TERCIHI]: 'Görüşme tercihi',
 };
 
 /** Arayuzde HIC gosterilmeyen ic anahtarlar (ham kimlik). */
@@ -136,6 +169,12 @@ export function briefVeriTemizle(
     }
     if (k === BRIEF_TERCIH_UYE_ADI) {
       // Istemci metnine GUVENILMEZ: ad sunucuda yeniden uretilir.
+      continue;
+    }
+    if (k === BRIEF_GORUSME_TERCIHI) {
+      // Duzeltme 43: kod sunucuda sabit metne cevrilir; taninmayan deger duser.
+      const metin = gorusmeTercihiMetni(v);
+      if (metin) cikti[k] = metin;
       continue;
     }
     if (k === 'hizmet') {

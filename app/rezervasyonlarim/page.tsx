@@ -13,6 +13,7 @@ import { getCachedUser } from '@/app/lib/auth';
 import { SuspendedNotice } from '@/app/components/suspended-notice';
 import { getCrewContext } from '@/app/lib/org-context';
 import { KurulusKarti, type KurulusRezervasyonu } from './kurulus-karti';
+import { tamAdAcanDurum } from '@/app/lib/kamu-adi';
 
 // FAZ 7c: dort eski sutun artik NULLABLE (teklif sekli). Bu sayfadaki iki eski
 // bolum yalniz kendi koltugunu suzdugu icin davranis DEGISMEZ.
@@ -34,6 +35,8 @@ type BookingRow = {
   created_at: string;
   completed_at: string | null;
   cancelled_at: string | null;
+  /** Duzeltme 44: iptal satirinda da tam ad (baska onayli rezervasyon var). */
+  karsiTamAd?: boolean;
   customer: {
     id: string;
     full_name: string | null;
@@ -203,7 +206,19 @@ export default async function RezervasyonlarimPage() {
     .order('event_date', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: false });
 
-  const bookings = (bookingsData ?? []) as unknown as BookingRow[];
+  // Kamu ad kurali (Duzeltme 05-E / 44): iptal satirinda karsi tarafin tam adi
+  // yalniz o kisiyle baska onayli / tamamlanmis rezervasyon varsa gorunur.
+  const hamSatirlar = (bookingsData ?? []) as unknown as BookingRow[];
+  const tamAdlilar = new Set<string>();
+  for (const b of hamSatirlar) {
+    if (!tamAdAcanDurum(b.status)) continue;
+    if (b.customer_id) tamAdlilar.add(b.customer_id);
+    if (b.professional_id) tamAdlilar.add(b.professional_id);
+  }
+  const bookings: BookingRow[] = hamSatirlar.map((b) => {
+    const karsi = b.customer_id === user.id ? b.professional_id : b.customer_id;
+    return { ...b, karsiTamAd: !!karsi && tamAdlilar.has(karsi) };
+  });
 
   // Koltuk ayrımı (self-guard sayesinde bir kayıt iki koltukta birden olamaz).
   // FAZ 7c: koltuk bolumleri yalniz ESKI sekil satirlarini alir — teklif seklinde

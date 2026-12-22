@@ -586,8 +586,20 @@ export default async function PublicProfilePage({
         .in('review_id', reviewIds),
     ]);
 
+    // Duzeltme 44 (Sorular 17-A + "evet"): yorum yazan musterinin adi herkese
+    // "Ad S." gorunur. Tam ad: profilin sahibi (yorum tamamlanmis isten dogar),
+    // yorumu yazan kisi ve yonetici. Ad BURADA kisaltilir; bilesenlere ham tam
+    // ad gitmez.
     (customers ?? []).forEach((c) => {
-      customerMap.set(c.id, c as CustomerMini);
+      const kisi = c as CustomerMini;
+      const tamAd =
+        viewerIsAdmin || user?.id === profile.id || user?.id === kisi.id;
+      customerMap.set(kisi.id, {
+        ...kisi,
+        full_name: tamAd
+          ? kisi.full_name
+          : kamuAdi(kisi.full_name) || kisi.full_name,
+      });
     });
     (replies ?? []).forEach((r) => {
       replyMap.set(r.review_id, r as ReplyMini);

@@ -8,6 +8,7 @@ import { createClient } from '@/app/lib/supabase-server';
 import { KASHE_SAAT_DILIMI } from '@/app/lib/tarih';
 import { etiketle } from '@/app/lib/etkinlik-turu';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
+import { tamAdliKarsiTaraflar, tarafAdi } from '@/app/lib/kamu-adi';
 import {
   formatQuoteAmount,
   getQuoteStatusLabel,
@@ -122,6 +123,9 @@ export default async function TekliflerimPage({
     .order('created_at', { ascending: false })
     .limit(200);
 
+  // Duzeltme 44: tam adi gorulebilen musteriler (onayli / tamamlanmis rezervasyon).
+  const tamAdlilar = await tamAdliKarsiTaraflar(supabase);
+
   const satirlar = ((veri ?? []) as unknown as Satir[]).map((q) => ({
     ...q,
     durum: gorunenDurum(q.status, q.expires_at),
@@ -230,11 +234,13 @@ export default async function TekliflerimPage({
           <ul className="bg-card border border-line rounded-lg divide-y divide-line">
             {gorunen.map((q) => {
               const musteri = q.conversations?.customer ?? null;
-              const musteriAdi =
-                (musteri?.role === 'business' || musteri?.role === 'agency') &&
-                musteri?.company_name
-                  ? musteri.company_name
-                  : musteri?.full_name || 'Müşteri';
+              // Duzeltme 44: musteri adi "Ad S."; tam ad rezervasyonlu musteride.
+              const musteriAdi = tarafAdi(
+                musteri,
+                !!q.conversations?.customer_id &&
+                  tamAdlilar.has(q.conversations.customer_id),
+                'Müşteri'
+              );
               const rezervasyon = rezervasyonByTeklif[q.id] ?? null;
               // Etkinlik turu: rezervasyon olustuysa onunki (kabul anindaki
               // talep); yoksa yalniz sohbetin GUNCEL talebindeki teklifte

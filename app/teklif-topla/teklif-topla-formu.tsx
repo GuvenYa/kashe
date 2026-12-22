@@ -35,7 +35,10 @@ import { OzetSerit } from '@/app/components/panel/ozet-serit';
 import {
   BRIEF_ACIKLAMA_SONEKI,
   BRIEF_ESNEK_SONEKI,
+  BRIEF_GORUSME_TERCIHI,
+  type GorusmeTercihi,
 } from '@/app/lib/brief-anahtarlari';
+import { GorusmeTercihiSecici } from '@/app/components/brief/gorusme-tercihi';
 
 type Category = { id: number; slug: string; name_tr: string };
 type City = { id: number; name: string };
@@ -194,6 +197,9 @@ export function TeklifToplaFormu({
   /** Duzeltme 41: dorduncu secenek ust sinirin kendisidir. */
   const herkese = recipientCount === HERKESE_UST_SINIR;
   const [deadlineDays, setDeadlineDays] = useState(3);
+  /** Duzeltme 43 (Sorular 16-B): yalniz tercih; numara acmaz. */
+  const [gorusmeTercihi, setGorusmeTercihi] =
+    useState<GorusmeTercihi>('kashe');
   const [shareBudget, setShareBudget] = useState(true);
   const [targetRole, setTargetRole] = useState<HedefRol>('both');
   const [budgetMin, setBudgetMin] = useState(
@@ -295,6 +301,11 @@ export function TeklifToplaFormu({
       if (briefValues[`${f.key}${BRIEF_ESNEK_SONEKI}`] === '1') {
         cleanBrief[`${f.key}${BRIEF_ESNEK_SONEKI}`] = '1';
       }
+    }
+
+    // Duzeltme 43: gorusme tercihi KOD olarak gider; metni sunucu yazar.
+    if (gorusmeTercihi !== 'kashe') {
+      cleanBrief[BRIEF_GORUSME_TERCIHI] = gorusmeTercihi;
     }
 
     // Duzeltme 18-A: ilce / mekan yazildiysa brief'in konum alanina gider.
@@ -715,6 +726,11 @@ export function TeklifToplaFormu({
                 teklifleri karşılaştırırsın.
               </p>
             </div>
+
+            <GorusmeTercihiSecici
+              deger={gorusmeTercihi}
+              onDegis={setGorusmeTercihi}
+            />
 
             <div>
               <label className="block text-xs font-mono uppercase tracking-[0.16em] text-ink-72 mb-2">

@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { TopNav } from '@/app/components/sections/top-nav';
 import { ReviewCard } from '@/app/yorumlar/review-card';
 import type { ProviderCard, ProviderPublic } from '@/app/lib/types';
-import { gosterilecekAd, tamAdGorebilirMi } from '@/app/lib/kamu-adi';
+import {
+  gosterilecekAd,
+  kamuAdi,
+  tamAdGorebilirMi,
+} from '@/app/lib/kamu-adi';
 
 // FAZ 2c: baslik karti saglayici gorunumunden; yorumcu kartlari profiles'ta kalir.
 type PublicProfile = ProviderCard & Pick<ProviderPublic, 'is_published'>;
@@ -150,8 +154,18 @@ export default async function YorumlarPage({
         .in('review_id', reviewIds),
     ]);
 
+    // Duzeltme 44: yorum yazan musteri herkese "Ad S."; tam ad profilin
+    // sahibine, yorumu yazana ve yoneticiye (`/p/[id]` ile ayni kural).
     (customers ?? []).forEach((c) => {
-      customerMap.set(c.id, c as CustomerMini);
+      const kisi = c as CustomerMini;
+      const tamAd =
+        viewerIsAdmin || user?.id === profile.id || user?.id === kisi.id;
+      customerMap.set(kisi.id, {
+        ...kisi,
+        full_name: tamAd
+          ? kisi.full_name
+          : kamuAdi(kisi.full_name) || kisi.full_name,
+      });
     });
     (replies ?? []).forEach((r) => {
       replyMap.set(r.review_id, r as ReplyMini);

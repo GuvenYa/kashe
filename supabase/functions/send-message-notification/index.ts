@@ -218,6 +218,27 @@ function getName(profile: ProfileRow | undefined): string {
   return profile.full_name ?? 'Bir kullanıcı';
 }
 
+/**
+ * Duzeltme 44 (Fahri: Sorular 17-A) — GONDEREN adi, kamu ad kuraliyla:
+ * kurulus hesabinda ticari unvan; kiside "Ad S." (uygulamadaki
+ * `app/lib/kamu-adi.ts` `kamuAdi` ile AYNI kural: ilk kelime + son kelimenin
+ * ilk harfi). Bu e-posta rezervasyondan ONCE de gider; tam ad soyad yazilmaz.
+ * Alicinin kendi adi (selamlama) `getName` ile tam kalir.
+ */
+function getPublicName(profile: ProfileRow | undefined): string {
+  if (!profile) return 'Bir kullanıcı';
+  const unvan = profile.company_name?.trim();
+  if ((profile.role === 'business' || profile.role === 'agency') && unvan) return unvan;
+  const ad = (profile.full_name ?? '').trim().replace(/\s+/g, ' ');
+  if (!ad) return 'Bir kullanıcı';
+  // Ajans hesabinin kisi adi kuralin disinda (karar: profesyonel, musteri, kurumsal).
+  if (profile.role === 'agency') return ad;
+  const parcalar = ad.split(' ');
+  if (parcalar.length === 1) return ad;
+  const harf = parcalar[parcalar.length - 1].slice(0, 1).toLocaleUpperCase('tr');
+  return harf ? `${parcalar[0]} ${harf}.` : parcalar[0];
+}
+
 type BlokSonucu = { processed: number; sent: number; errors: string[] };
 
 /**
@@ -313,7 +334,7 @@ async function processMessages(): Promise<BlokSonucu> {
     const recipientProfile = profileMap.get(recipientId);
     const senderProfile = profileMap.get(senderAttributionId);
     const recipientName = getName(recipientProfile);
-    const senderName = getName(senderProfile);
+    const senderName = getPublicName(senderProfile);
 
     const preview = msg.body.length > 200
       ? msg.body.substring(0, 200) + '...'

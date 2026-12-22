@@ -307,6 +307,7 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | 9 | 40 | Mesaj sikayet dugmesi, otomatik tarama, profil on degerlendirme notu | 40-A (sikayet + tarama + metinler) URETIMDE (11 Ara; main = sahne = 4d03770); 40-B (profil on degerlendirme notu) URETIMDE (12 Ara; main = sahne = ae388dc) |
 | 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | KODLANDI (19 Ara; dal `tur5-f`, GOC VAR). Onizleme ve uretim Supabase projeleri acilinca |
 | 11 | Guvenlik 11 + Duzeltme 42 | Sohbet acma kurali (bulgu 212); mekan "Belirtilmedi" (bulgu 214) | URETIMDE (12 Ara; main = sahne = ecb2544; iki goc, uygulama kodu degismedi) |
+| 12 | 43 + 44 + 45 | Gorusme tercihi (Sorular 16 = B); musteri ve kurumsal yetkili adi "Ad S." (17 = "A Evet"); Plus paketine "Teklif taleplerinde oncelik" (18 = B) | KODLANDI (22 Ara; dal `tur5-f`, BIR GOC). 41 ile birlikte onizleme ve uretim Supabase projeleri acilinca |
 
 3 - 6 kucuk paketler; tek dalda toplanabilir (tek onizleme turu, tek uretim itisi).
 
@@ -924,3 +925,76 @@ beri main'de degismedi; birlesme cakismasiz.
 17. Kurumsal hesapta kisi adi: (A) sirket adi aynen, sirket adina yazan kisi "Ad S."; (B) kisi adi hic gorunmesin;
     (C) bugunku gibi. Ek: bireysel musteri de ayni kurala girsin mi? Onerimiz A + evet.
 18. Fiyatlandirma, Plus paketi: (A) boyle kalsin; (B) "Teklif taleplerinde oncelik" yazilsin; (C) baska. Onerimiz B.
+
+### Duzeltme 43 + 44 + 45 (22 Ara; dal `tur5-f`, BIR GOC; KODLANDI - onizleme ve uretim BEKLIYOR)
+
+Paket basinda tablo yeniden okundu (22 Ara): "Sorular" 16 = B, 17 = "A Evet", 18 = B; 5 hala bos. Supabase projeleri
+hala duraklatilmis (bulgu 225); Guven: "canliya almadan islerimize devam edelim". Uc paket ayni dala (`tur5-f`)
+eklendi: Duzeltme 41 ile birlikte TEK onizleme turu, TEK uretim.
+
+#### Duzeltme 43 - gorusme tercihi (Sorular 16 = B)
+
+- Teklif Topla formunda (son tarih seceneklerinden sonra) ve profildeki "Teklif Al" penceresinde ("Mesajin"dan once)
+  yeni secim: "Nasil gorusmek istersin?" - Kashe mesajlari (varsayilan) / Telefon / WhatsApp. Ortak bilesen:
+  `app/components/brief/gorusme-tercihi.tsx`.
+- YALNIZ TERCIH: numara acmaz. Telefon ve e-posta eskisi gibi onayli rezervasyonla iki tarafa acilir
+  (`get_contact_info`); mesajlardaki iletisim bilgisi taramasi (40-A) aynen surer. Secimin altinda bunu soyleyen not var.
+- Istemci KOD gonderir (`telefon` / `whatsapp`); brief'e yazilan metin sunucuda sabit haritadan uretilir
+  (`briefVeriTemizle`, anahtar `gorusme_tercihi`). Varsayilan hic yazilmaz; taninmayan deger (serbest metin, numara)
+  duser - bu alan uzerinden numara tasinamaz.
+- Teklif veren uc yerde gorur ("Gorusme tercihi" satiri, `BRIEF_OZEL_ETIKETLER`): sohbet seridi, gelen talepler,
+  talep detayi. Brief mesaj govdesi degildir; 40-A taramasi (yalniz `messages.body`) bu satiri isaretlemez.
+- Goc YOK.
+
+#### Duzeltme 44 - musteri ve kurumsal yetkili adi "Ad S." (Sorular 17 = "A Evet")
+
+Kural (`app/lib/kamu-adi.ts`, TEK KAYNAK):
+
+- Sirket / ajans UNVANI aynen. Kisi adi profesyonelde (05-E'den beri), bireysel musteride ve kurumsal hesapta sirket
+  adina yazan kiside "Ad S." (ilk kelime + son kelimenin ilk harfi).
+- TAM AD: kisinin kendisi, yonetici, onayli ya da tamamlanmis rezervasyonu olan karsi taraf.
+- Yeni yardimcilar: `tarafAdi` (unvan ya da kisi kurali), `bildirimAdi` (bildirim metni: her zaman kisa),
+  `tamAdAcanDurum`, `tamAdliKarsiTaraflar` (ziyaretcinin gorebildigi onayli / tamamlanmis rezervasyonlardan kume).
+
+Ekranlar: gelen talepler, Islerim, Tekliflerim, Takvimim, Kazanclarim, Odemelerim, Rezervasyonlarim ve rezervasyon
+sayfasi, mesaj listesi ve sohbet (balonlardaki gonderen adi dahil), teklif ozeti belgesi, profildeki yorumlar (yorum
+yazanin adi; tam ad profil sahibine, yazana ve yoneticiye).
+
+Bildirimler (bulgu 227): anlik bildirim metinleri (`app/mesajlar/actions.ts`, `quote-actions.ts`), "yeni mesaj"
+e-postasi (`supabase/functions/send-message-notification`, `getPublicName`) ve veritabaninda uretilen uc bildirim.
+Goc: `supabase/migrations/20261222100000_duzeltme_44_musteri_adi_kisa.sql` - `fn_duz44_kamu_adi`,
+`fn_duz44_taraf_adi` (IMMUTABLE; EXECUTE yalniz authenticated) ve `on_quote_responded_notify_professional`,
+`on_quote_insert_notify_customer`, `proposal_link_conversation` (yalniz ad ifadesi degisti). Veri DEGISMEZ; eski
+bildirim satirlari oldugu gibi kalir.
+
+Bilerek disarida (bulgu 229): ajans hesabinin kisi adi, rezervasyon sonrasi e-postalar, `fn_assignee_added_message`,
+`rfp_award.approved_by_name`. Bilinen sinir (bulgu 228): kural ekran ve bildirim duzeyinde; `full_name` API'den okunur.
+
+#### Duzeltme 45 - Plus paketi (Sorular 18 = B)
+
+`/fiyatlandirma`: Plus maddeleri "Premium'un tum ozellikleri", "Teklif taleplerinde oncelik", "Kategori vitrini".
+Dayanak: Teklif Topla'nin kotali seciminde Plus, Premium'dan once secilir.
+
+#### Dogrulama (yerel)
+
+- `asama46` K1 - K8 ESIT (goc oncesi 6 FARKLI). `asama46b` 22 / 22, kalinti yok. Mutasyon (uc fonksiyonun eski hali):
+  10 / 22.
+- Gerileme: Duzeltme 41 sonrasi taban ile AYNI. Tek beklenen degisiklik `asama38b` T7 (alici adi beklentisi artik
+  `fn_duz44_kamu_adi` ile hesaplanir; 31 / 31). asama4 44.
+- Ad kurali node ile denendi (`kamuAdi`, `gosterilecekAd`, `tarafAdi`, `bildirimAdi`, `tamAdAcanDurum`): bes rol,
+  unvanli / unvansiz, bos ad, tek kelime, Turkce buyuk harf ("isik" -> "I.", "Ince" -> "I." noktali). Gorusme tercihi
+  `briefVeriTemizle` ile denendi: kod -> metin, varsayilan yazilmaz, serbest metin ve sayi duser.
+- `tarafAdi` / `bildirimAdi` cagrilan her sorguda `role` secili (rol bilinmezse ad kisaltilmaz; elle tarandi).
+- tsc temiz; eslint degisen 20 dosyada 0 hata (6 uyari eski: kullanilmayan iceri aktarmalar).
+- Yerelde DENENEMEYEN: ekranlar (oturumlu tur) ve e-posta fonksiyonu - Supabase acilinca.
+
+#### Canliya alma sirasi (Supabase projeleri acilinca; 41 + 43 + 44 + 45 birlikte)
+
+1. Sahne: `npx supabase@3 db push --remote` (iki goc: 20261219100000, 20261222100000). Sahne'de `asama45`,
+   `asama45b`, `asama46`, `asama46b`.
+2. Onizleme turu (`tur5-f`, oturumlu): Teklif Topla ("Herkese gonder", gorusme tercihi), "Teklif Al" penceresi,
+   panel menuleri, profil merkezi, Davetlerim, etkinlik sayfasi, yonetim menusu; gelen talepler / Islerim / mesajlar /
+   rezervasyon ekranlarinda musteri adi "Ad S.", rezervasyonlu iste tam ad; profil yorumlarinda yazan adi.
+3. Uretim: once salt okunur ilan sayimi; `git merge`, uretime goc, `main` ve `sahne` itmesi, Sahne'ye yeniden
+   baglanma; `send-message-notification` fonksiyonunun yeniden dagitimi (Guven).
+4. Sonra: tabloda "Yapildi" notlari, test rehberi 4.6, olu kod temizligi (bulgu 226).
