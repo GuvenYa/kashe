@@ -3235,6 +3235,9 @@ BEGIN
   SELECT id INTO org_b FROM public.organizations WHERE legacy_profile_id = ajans2;
   SELECT id INTO prov_b FROM public.providers WHERE organization_id = org_b AND provider_type = 'organization';
   IF org_b IS NULL OR prov_b IS NULL THEN RAISE EXCEPTION 'ikinci ajans kurulusu/saglayicisi olusmadi: org_b=% prov_b=%', org_b, prov_b; END IF;
+  -- Guvenlik 12: RFP'ye yalniz yayindaki (ya da kurumla iliskili) ajans davet edilir; uygulama ajanslari
+  -- `v_providers_public`tan listeler. Yeni ajans burada yayina alinir (ilk ajans onceki testte yayina alindi).
+  UPDATE public.providers SET is_published = true, approval_status = 'approved', approved_at = COALESCE(approved_at, now()) WHERE id = prov_b;
   -- kurulum: kurumun etkinligi + 2 gereksinim (butce ipucu dahil)
   INSERT INTO public.events (organization_id, owner_user_id, title, event_type, start_date, end_date, city_id, participant_count, status)
   VALUES (org_k, kurum, 'T24 lansman', 'launch', current_date + 45, current_date + 45, (SELECT id FROM public.turkish_cities ORDER BY id LIMIT 1), 100, 'confirmed')

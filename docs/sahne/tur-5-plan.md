@@ -226,12 +226,14 @@ Kalan / bilinen:
 1. Sohbet ve teklif talebi musteri tarafindan tek tarafli acilabiliyor: kimligini (uuid) bilen biri yayinda olmayan
    saglayiciya sohbet acip adini gorebilir. Kimlikler artik listelenemiyor; Guvenlik 04'teki musteri kuraliyla ayni
    kabul. Istenirse sohbet acma kuralina "saglayici yayinda" kosulu eklenir (ayri is).
+   -> KAPANDI: Guvenlik 12 (25 Ara; sohbet ve teklif talebi alicisi; asagidaki bolum).
 2. Sutun yetkileri degismedi: yayindaki profilde `is_admin`, `premium_until`, `last_seen_at` hala okunabilir.
    `is_admin` 33, `suspended_at` 57 dosyada (cogu kullanicinin KENDI satiri) okundugu icin sutunu kapatmak uygulama
    degisikligi ister; ayri paket. Gecici kural: yonetici hesaplari yayinda profil ve yayinda ilan sahibi olmasin
    (`asama40` K14 bunu sayar; uretimde 11 Ara'dan beri 0).
 3. `service_addons_read_all` (USING true): yayinda olmayan profilin ek hizmet adlari / fiyatlari okunabiliyor;
    `agency_members` (eski tablo) herkese acik. Dusuk; ayri is.
+   -> KAPANDI: Guvenlik 12 (25 Ara; iki tablo da).
 4. Sahne ve uretim olcumu (kac kayit kapandi) panel oturumu acilinca `asama40` K11 - K14 ile alinacak.
 
 ## 4. Fahri'nin kararlari ve dogurdugu isler
@@ -308,6 +310,7 @@ Mesajlarin taranmasi (aydinlatma metni + kullanim kosullari, Paket 40 ile):
 | 10 | 41 | Ilanlar kalkar; Teklif Topla "herkese gonder" | KODLANDI (19 Ara; dal `tur5-f`, GOC VAR). Onizleme ve uretim Supabase projeleri acilinca |
 | 11 | Guvenlik 11 + Duzeltme 42 | Sohbet acma kurali (bulgu 212); mekan "Belirtilmedi" (bulgu 214) | URETIMDE (12 Ara; main = sahne = ecb2544; iki goc, uygulama kodu degismedi) |
 | 12 | 43 + 44 + 45 | Gorusme tercihi (Sorular 16 = B); musteri ve kurumsal yetkili adi "Ad S." (17 = "A Evet"); Plus paketine "Teklif taleplerinde oncelik" (18 = B) | KODLANDI (22 Ara; dal `tur5-f`, BIR GOC). 41 ile birlikte onizleme ve uretim Supabase projeleri acilinca |
+| 13 | Guvenlik 12 | Hedef kontrolu: sohbet, teklif talebi alicisi, ekip uyesi ve RFP daveti yalniz yayindaki ya da onceden iliskili saglayiciya; ek hizmet ve eski uyelik tablosu okumasi (bulgu 230 - 233) | KODLANDI (25 Ara; dal `tur5-f`, BIR GOC, uygulama kodu degismedi). Ayni onizleme turu ve uretim |
 
 3 - 6 kucuk paketler; tek dalda toplanabilir (tek onizleme turu, tek uretim itisi).
 
@@ -988,13 +991,82 @@ Dayanak: Teklif Topla'nin kotali seciminde Plus, Premium'dan once secilir.
 - tsc temiz; eslint degisen 20 dosyada 0 hata (6 uyari eski: kullanilmayan iceri aktarmalar).
 - Yerelde DENENEMEYEN: ekranlar (oturumlu tur) ve e-posta fonksiyonu - Supabase acilinca.
 
-#### Canliya alma sirasi (Supabase projeleri acilinca; 41 + 43 + 44 + 45 birlikte)
+#### Canliya alma sirasi (Supabase projeleri acilinca; 41 + 43 + 44 + 45 + Guvenlik 12 birlikte)
 
-1. Sahne: `npx supabase@3 db push --remote` (iki goc: 20261219100000, 20261222100000). Sahne'de `asama45`,
-   `asama45b`, `asama46`, `asama46b`.
+1. Sahne: `npx supabase@3 db push --remote` (uc goc: 20261219100000, 20261222100000, 20261225100000). Sahne'de
+   `asama45`, `asama45b`, `asama46`, `asama46b`, `asama47`, `asama47b`; ayrica `asama4` (44 bekleniyor).
 2. Onizleme turu (`tur5-f`, oturumlu): Teklif Topla ("Herkese gonder", gorusme tercihi), "Teklif Al" penceresi,
    panel menuleri, profil merkezi, Davetlerim, etkinlik sayfasi, yonetim menusu; gelen talepler / Islerim / mesajlar /
    rezervasyon ekranlarinda musteri adi "Ad S.", rezervasyonlu iste tam ad; profil yorumlarinda yazan adi.
+   Guvenlik 12 icin ESKISI GIBI calismasi gerekenler: "Teklif Al" ile sohbet acma, Teklif Topla gonderimi (5 ve
+   "Herkese"), Adaylar'dan ve havuzdan ekibe uye ekleme, kurumun RFP daveti, profilde ek hizmetler.
 3. Uretim: once salt okunur ilan sayimi; `git merge`, uretime goc, `main` ve `sahne` itmesi, Sahne'ye yeniden
    baglanma; `send-message-notification` fonksiyonunun yeniden dagitimi (Guven).
 4. Sonra: tabloda "Yapildi" notlari, test rehberi 4.6, olu kod temizligi (bulgu 226).
+
+### Guvenlik 12 - hedef kontrolu (25 Ara; dal `tur5-f`, BIR GOC, uygulama kodu DEGISMEDI; KODLANDI - onizleme ve uretim BEKLIYOR)
+
+Supabase hala kapali (bulgu 225); Guven: "push tamam, supabase henuz acilmadi". `tur5-f` onizlemesi (kayit 510fd6e)
+girissiz bakildi: derleme ayakta, Fiyatlandirma'da Plus uc madde, `/ilanlar` kapanis notu; Teklif Topla'nin istemci
+paketinde gorusme tercihi ve "Herkese gonder" metinleri var. Oturumlu ekranlar yine bekliyor.
+
+Veritabani acilmadan yapilabilen is olarak Guvenlik 10'un "Kalan / bilinen" 1 ve 3. maddeleri ile bulgu 220'nin kalani
+secildi. Duzeltme 44 (ad kisaltma) ve 41 ("Herkese gonder") bu ikisini daha onemli hale getirdi: ad ekranda kisalirken,
+kimligi bilen biri tek ekleme istegiyle profil satirini okuyabiliyordu.
+
+#### Sorun (bulgu 230 - 233)
+
+Okuma kurallari (Guvenlik 04 / 10) "iliski" uzerine kurulu. Iliski satirlarinin dordunu tek taraf yaziyor ve yazarken
+HEDEF dogrulanmiyordu:
+
+- `conversations` (musteri tarafi): hedef herhangi bir kimlik olabiliyordu (yayinda olmayan saglayici, musteri,
+  kurum). Satir yazilinca hedefin profili yazana gorunuyor, hedefe mesaj atilabiliyordu.
+- `quote_request_recipients`: talep sahibi herhangi bir kimligi alici yazabiliyordu; alici satiri gorunurluk ve
+  "yeni teklif talebi" bildirimi doguruyor (Duzeltme 41 yalniz sayiyi sinirlamisti).
+- `crew_members`: ekibi yoneten (bireysel etkinlik sahibi dahil) herhangi bir saglayiciyi yazabiliyordu.
+- `rfp_invite`: kurum, yayinda olmayan ajansi kimligiyle davet edebiliyordu.
+- Okuma: `service_addons` herkese acik (yayinda olmayan profilin ek hizmetleri), `agency_members` (eski tablo)
+  herkese acik.
+
+Kimlikler listelenemedigi icin yol kimligi BILEN biri icindi. Yerelde kanit (goc oncesi, `asama47b`): 50 testin 24'u
+kaldi; musteri yayinda olmayan profesyonelin saglayici ve profil satirini okudu, hedefe bildirim yazildi.
+
+#### Kural ve goc
+
+Tek cumle: iliski kuran satir yalniz ZATEN ulasilabilen hedefe yazilir - hedef yayinda ya da yazanla onceden iliskili
+(`fn_guv10_saglayici_iliskili`). Sohbet ve alici icin hedef ayrica profesyonel / ajans olmali.
+
+Goc: `supabase/migrations/20261225100000_guvenlik_12_hedef_kontrolu.sql`.
+
+1. `fn_guv12_saglayici_ulasilir(hedef)`, `fn_guv12_ekip_uyesi_uygun(havuz_kaydi, saglayici)` (definer, STABLE, yalniz
+   uyeler cagirir).
+2. Uc ekleme politikasi `ALTER POLICY` ile ayni kosullarina bu denetimi ekler (ad ve roller ayni):
+   `conversations_insert_customer`, "Customers add recipients to own requests", `crew_members_insert`.
+3. `rfp_invite`: yayinda olmayan, iliskisiz saglayici "saglayici yok" (tur kontrolunden once; turu de sizmaz).
+4. `service_addons`: `services` ile ayni okuma kurali (sahibi; yayindaki profilin etkin satirlari; yonetici).
+5. `agency_members`: "herkese acik" politika kalkti (uygulama bu tabloyu okumuyor; veritabaninda bagimlisi yok).
+
+Uygulama akislari kuralin icinde (kod okunarak dogrulandi): `startConversation` rol ve yayin kosulunu zaten ariyor;
+Teklif Topla alicilari `v_providers_public`tan (onayli + yayinda) seciliyor; "ajansim uzerinden" yonlendirmesi yalniz
+yayindaki ajansi donduruyor (`organization_team_public`); ekip ekranlari adaylari, havuzu ve ajansin kendi uyelerini
+kullaniyor; RFP ajans listesi `v_providers_public`. Bu uc tabloya yazan baska veritabani fonksiyonu yok. Kural yalniz
+YENI yazimlara uygulanir; gecmis veri degismez.
+
+#### Dogrulama (yerel)
+
+- `asama47` K1 - K10 ESIT (goc oncesi 9 FARKLI). `asama47b` 50 / 50, kalinti yok; goc oncesi 26 / 50.
+- Mutasyon (10 deneme, hepsi yakalandi): sohbet politikasi eski -> 43 / 50; alici politikasi eski -> 43; ekip
+  politikasi eski -> 47; `rfp_invite` eski -> 46; ek hizmet herkese acik -> 48; eski uyelik herkese acik -> 49; hedef
+  fonksiyonu rol aramaz -> 47; iliskiye bakmaz -> 48; ekip fonksiyonu hep dogru -> 47; yalniz yayina bakar -> 48.
+- Gerileme: 34 dosya goc oncesiyle AYNI. Iki eski testin KURGUSU yeni kurala uyduruldu (beklentiler ayni): `asama4`
+  T24 (testin kurdugu ikinci ajans davetten once yayina alinir; 44 / 44) ve `asama45b` (ust sinir testleri alicilari
+  yayindaki profesyonellerden secer; 29 / 29). `asama45`, `asama46`, `asama46b` degismedi.
+- Yerelde DENENEMEYEN: ekranlar (oturumlu tur). `asama47` K11 - K14 uretimde gecmis satirlari sayar (bilgi).
+
+#### Kalan / bilinen
+
+- Kurulus daveti e-postayla yapilir; davet edilenin profili davet eden kurulusa gorunur (tasarim; bulgu 234).
+- Havuz kaydina `talent_id` dogrudan yazilabilir; yetenek kimligi yalniz gorunen saglayicidan okunabildigi icin
+  yayinda olmayan hesaba bu yoldan ulasilamaz (bulgu 234, dusuk).
+- Gunluk teklif talebi siniri yok (bulgu 220'nin kalani; urun karari ister).
+- Sutun yetkileri (`is_admin`, `premium_until`, `last_seen_at`, `full_name`) ayri paket (bulgu 228).

@@ -212,6 +212,14 @@ SELECT row_number() OVER (ORDER BY p.id) AS sira, p.id
  WHERE p.id::text LIKE '5a4e%' AND p.role = 'professional';
 GRANT ALL ON aday TO anon, authenticated;
 
+-- Teklif talebi alicilari: Guvenlik 12'den beri alici yalniz YAYINDAKI (ya da talep
+-- sahibiyle iliskili) saglayici olabilir; ust sinir testleri yayindakilerle kurulur.
+CREATE TEMP TABLE alici_aday ON COMMIT DROP AS
+SELECT row_number() OVER (ORDER BY p.id) AS sira, p.id
+  FROM public.profiles p
+ WHERE p.id::text LIKE '5a4e%' AND p.role = 'professional' AND p.is_published;
+GRANT ALL ON alici_aday TO anon, authenticated;
+
 -- ================================================================ ILANLAR
 INSERT INTO sonuc VALUES
 (1, 'musteri yeni ilan (taslak) ekleyemez', 'KAPALI',
@@ -291,32 +299,32 @@ INSERT INTO sonuc VALUES
 (19, 'musteri talebine 50 alici ekler', 'OK',
  pg_temp.dene(pg_temp.fx('m'), format(
    $q$INSERT INTO public.quote_request_recipients (request_id, professional_id, status)
-      SELECT %L, a.id, 'sent' FROM aday a WHERE a.sira <= 50$q$, pg_temp.fx('talep'))));
+      SELECT %L, a.id, 'sent' FROM alici_aday a WHERE a.sira <= 50$q$, pg_temp.fx('talep'))));
 INSERT INTO sonuc VALUES
 (20, '51. alici reddedilir', '23514',
  pg_temp.dene(pg_temp.fx('m'), format(
    $q$INSERT INTO public.quote_request_recipients (request_id, professional_id, status)
-      SELECT %L, a.id, 'sent' FROM aday a WHERE a.sira = 51$q$, pg_temp.fx('talep'))));
+      SELECT %L, a.id, 'sent' FROM alici_aday a WHERE a.sira = 51$q$, pg_temp.fx('talep'))));
 INSERT INTO sonuc VALUES
 (21, 'talepte tam 50 alici var', '50',
  (SELECT count(*)::text FROM public.quote_request_recipients WHERE request_id = pg_temp.fx('talep'))),
 (22, 'tek istekte 51 satir: reddedilir', '23514',
  pg_temp.dene(pg_temp.fx('m'), format(
    $q$INSERT INTO public.quote_request_recipients (request_id, professional_id, status)
-      SELECT %L, a.id, 'sent' FROM aday a WHERE a.sira <= 51$q$, pg_temp.fx('talep2'))));
+      SELECT %L, a.id, 'sent' FROM alici_aday a WHERE a.sira <= 51$q$, pg_temp.fx('talep2'))));
 INSERT INTO sonuc VALUES
 (23, 'reddedilen istekten satir kalmaz; sinir talep basinadir (ayri talep 20 alici alir)', '0/OK',
  (SELECT count(*)::text FROM public.quote_request_recipients WHERE request_id = pg_temp.fx('talep2'))
  || '/' ||
  pg_temp.dene(pg_temp.fx('m'), format(
    $q$INSERT INTO public.quote_request_recipients (request_id, professional_id, status)
-      SELECT %L, a.id, 'sent' FROM aday a WHERE a.sira <= 20$q$, pg_temp.fx('talep3')))),
+      SELECT %L, a.id, 'sent' FROM alici_aday a WHERE a.sira <= 20$q$, pg_temp.fx('talep3')))),
 (24, 'baska musteri m''nin talebine alici ekleyemez (politika degismedi)', '42501',
  pg_temp.dene((SELECT p.id FROM public.profiles p
                 WHERE p.id::text LIKE '5a4e%' AND p.role = 'client' AND p.is_admin IS NOT TRUE
                   AND p.id <> pg_temp.fx('m') ORDER BY p.id LIMIT 1),
    format($q$INSERT INTO public.quote_request_recipients (request_id, professional_id, status)
-             SELECT %L, a.id, 'sent' FROM aday a WHERE a.sira = 52$q$, pg_temp.fx('talep3'))));
+             SELECT %L, a.id, 'sent' FROM alici_aday a WHERE a.sira = 52$q$, pg_temp.fx('talep3'))));
 
 -- ================================================================ GORUNURLUK
 -- Basvuran "b": g'nin kapali ilanina basvurusu oturumsuz baglamda kurulur.
