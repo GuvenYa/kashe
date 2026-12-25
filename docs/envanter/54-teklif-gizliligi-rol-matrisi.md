@@ -83,8 +83,10 @@ okunmustur (ilgili politika o role hic satir vermiyor).
    rezervasyon tutarlarini, RFP davetlerini ve fiyat kiyasini okuyabiliyor.
    Bu okumalar icin kayit tutulmuyor: `admin_audit_log` yalniz yonetici
    islemlerini tutuyor. Sohbet tekliflerini, gorusmeleri, mesajlari ve ic
-   maliyeti yonetici de goremiyor. Karar gerekir: yonetici bu verileri gormeli
-   mi; gorecekse okuma kaydi tutulmali mi.
+   maliyeti yonetici de goremiyor. KARAR (25 Aralik 2026): erisim kalir ve
+   saglayici guvence metninde (R8.4) acikca yazilir. Okuma kaydi simdilik
+   eklenmez; kurucular disinda biri yonetici yetkisi aldiginda yeniden ele
+   alinir.
 3. ACIK - Fiyat kiyasinda anonimlik. Yayin esigi gozlem sayisina bakiyor;
    farkli saglayici sayisi icin ayri bir kosul yok. Kiyas bugun yalniz
    yoneticiye acik oldugu icin dis etkisi yok. R8.3'te ele alinacak.

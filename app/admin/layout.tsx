@@ -64,6 +64,8 @@ function adminMenusu(acikItiraz: number): PanelMenuGrubu[] {
         // FAZ 9a: olay zinciri gostergeleri (huni + adalet). Veri yalniz
         // `analytics_summary` RPC'sinden gelir.
         { href: '/admin/zeka', etiket: 'Zeka', ikon: 'zeka' },
+        // Revizyon R13.2: test hesaplari disarida tutulan haftalik kullanim raporu.
+        { href: '/admin/kullanim', etiket: 'Kullanım', ikon: 'istatistik' },
       ],
     },
     {
