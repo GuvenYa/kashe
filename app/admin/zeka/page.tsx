@@ -129,6 +129,8 @@ type KiyasHucresi = {
   event_type_name: string | null;
   granularity: string;
   sample_size: number;
+  /** Revizyon R8.3: hucredeki farkli saglayici sayisi (goc oncesi yok). */
+  provider_count?: number | null;
   p25: number | string;
   median: number | string;
   p75: number | string;
@@ -136,15 +138,26 @@ type KiyasHucresi = {
 
 type EsigeYakin = KiyasHucresi & { missing: number };
 
+/** Revizyon R8.3: gozlemi yeten ama anonimlik kosulunu saglamayan hucre.
+ *  Saglayici kimligi DONMEZ; yalniz sayi ve en buyuk pay (0..1). */
+type AnonimlikEngeli = Omit<KiyasHucresi, 'p25' | 'median' | 'p75'> & {
+  top_provider_share: number | string | null;
+};
+
 type KiyasOzeti = {
   period_end: string | null;
   threshold: number;
+  /** Revizyon R8.3 alanlari — goc uygulanmadan once RPC bunlari dondurmez. */
+  min_providers?: number;
+  max_top_share?: number | string;
+  cells_blocked_by_anonymity?: number;
   cells_total: number;
   cells_published: number;
   observations_total?: number;
   by_granularity: Record<string, { total: number; published: number }>;
   published_cells: KiyasHucresi[];
   near_threshold: EsigeYakin[];
+  blocked_by_anonymity?: AnonimlikEngeli[];
 };
 
 /**
@@ -464,6 +477,7 @@ export default function ZekaPage() {
     { anahtar: 'sehir', baslik: 'Şehir', dar: true },
     { anahtar: 'tur', baslik: 'Tür', dar: true },
     { anahtar: 'islem', baslik: 'İşlem', sayisal: true },
+    { anahtar: 'saglayici', baslik: 'Sağlayıcı', sayisal: true },
     { anahtar: 'p25', baslik: 'p25', sayisal: true },
     { anahtar: 'medyan', baslik: 'Medyan', sayisal: true },
     { anahtar: 'p75', baslik: 'p75', sayisal: true },
@@ -489,6 +503,7 @@ export default function ZekaPage() {
           sehir: h.city_name ?? 'Tümü',
           tur: h.event_type_name ?? 'Tümü',
           islem: sayi(h.sample_size),
+          saglayici: sayi(h.provider_count ?? null),
           // Tutarlar `para.ts` ile; burada hesap YOK, RPC degeri bicimlenir.
           p25: formatTL(Number(h.p25)),
           medyan: formatTL(Number(h.median)),
@@ -529,6 +544,53 @@ export default function ZekaPage() {
       })),
     [kiyas]
   );
+
+  // Revizyon R8.3: gozlemi yeten ama anonimlik kosulunu saglamayan hucreler.
+  const engelSutunlari: VeriSutunu[] = [
+    { anahtar: 'rol', baslik: 'Rol', kartEtiketiGizle: true },
+    { anahtar: 'sehir', baslik: 'Şehir', dar: true },
+    { anahtar: 'tur', baslik: 'Tür', dar: true },
+    { anahtar: 'islem', baslik: 'İşlem', sayisal: true },
+    { anahtar: 'saglayici', baslik: 'Sağlayıcı', sayisal: true },
+    { anahtar: 'pay', baslik: 'En büyük pay', sayisal: true },
+  ];
+
+  const engelSatirlari: VeriSatiri[] = useMemo(
+    () =>
+      (kiyas?.blocked_by_anonymity ?? []).map((h, i) => ({
+        anahtar: `e-${h.role_id}-${h.city_id ?? 'x'}-${h.event_type ?? 'x'}-${i}`,
+        hucreler: {
+          rol: (
+            <span className="block min-w-0">
+              <span className="block text-ink break-words">
+                {h.role_name ?? '—'}
+              </span>
+              <span className="block font-mono text-[10px] text-ink-50 break-words">
+                {h.city_name ?? 'Tüm şehirler'} · {h.event_type_name ?? 'Tüm türler'}
+              </span>
+            </span>
+          ),
+          sehir: h.city_name ?? 'Tümü',
+          tur: h.event_type_name ?? 'Tümü',
+          islem: sayi(h.sample_size),
+          saglayici: sayi(h.provider_count ?? null),
+          pay: yuzde(
+            h.top_provider_share === null || h.top_provider_share === undefined
+              ? null
+              : Number(h.top_provider_share)
+          ),
+        },
+      })),
+    [kiyas]
+  );
+
+  /** Anonimlik kosullari — RPC dondurmuyorsa (goc oncesi) kural metni yazilmaz. */
+  const anonimlikKurali =
+    kiyas?.min_providers !== undefined && kiyas?.max_top_share !== undefined
+      ? `en az ${sayi(kiyas.min_providers)} farklı sağlayıcı ve tek sağlayıcının payı en çok ${yuzde(
+          Number(kiyas.max_top_share)
+        )}`
+      : null;
 
   const olaySutunlari: VeriSutunu[] = [
     { anahtar: 'olay', baslik: 'Olay', kartEtiketiGizle: true },
@@ -833,7 +895,11 @@ export default function ZekaPage() {
             <GostergeNotu
               olcer="Bir rol için pazarda gerçekleşen fiyat aralığı: alt çeyrek, ortanca ve üst çeyrek. Üç düzeyde tutulur: rol + şehir + etkinlik türü, rol + şehir, yalnız rol. Her biri bir “hücre”dir."
               kaynak="Müşteriye gönderilen ajans teklif kalemleri (teklifin son gönderilen sürümü) ve kabul edilen pazaryeri teklifleri. Profildeki liste fiyatları sayılmaz."
-              hesap="Her gece son 90 günün işlemleri üzerinden hesaplanır; pencere seçiciden bağımsızdır. Bir hücre en az eşik kadar işlem içerince yayınlanır; “Etkinliğini planla” adımlarındaki “Pazar kıyası” kutusu yalnız yayınlanan hücreleri gösterir."
+              hesap={`Her gece son 90 günün işlemleri üzerinden hesaplanır; pencere seçiciden bağımsızdır. ${
+                anonimlikKurali
+                  ? `Bir hücre üç koşul birlikte sağlanınca yayınlanır: en az eşik kadar işlem, ${anonimlikKurali}. Son iki koşul, yayınlanan aralıktan tek bir sağlayıcının fiyatının çıkarılamaması içindir.`
+                  : 'Bir hücre en az eşik kadar işlem içerince yayınlanır.'
+              } “Etkinliğini planla” adımlarındaki “Pazar kıyası” kutusu yalnız yayınlanan hücreleri gösterir.`}
             />
             {kiyasHatasi ? (
               <p className="text-sm text-ink-72">{kiyasHatasi}</p>
@@ -852,7 +918,7 @@ export default function ZekaPage() {
                     deger={
                       kiyas?.period_end ? sayi(kiyas.cells_published) : '—'
                     }
-                    altNot="Eşiği geçen"
+                    altNot="Üç koşulu sağlayan"
                     vurgu={
                       (kiyas?.cells_published ?? 0) > 0 ? 'moss' : 'none'
                     }
@@ -933,7 +999,7 @@ export default function ZekaPage() {
                         satirlar={kiyasSatirlari}
                         bosMetin={`Yayınlanan hücre yok (eşik ${sayi(
                           kiyas.threshold
-                        )} işlem).`}
+                        )} işlem${anonimlikKurali ? `, ${anonimlikKurali}` : ''}).`}
                       />
                     </div>
 
@@ -945,6 +1011,28 @@ export default function ZekaPage() {
                       satirlar={yakinSatirlari}
                       bosMetin="Eşiğe yakın hücre yok."
                     />
+
+                    {/* Revizyon R8.3: islem sayisi yeten ama saglayici
+                        cesitliligi yetmeyen hucreler. Kimlik gosterilmez. */}
+                    {anonimlikKurali ? (
+                      <>
+                        <p className="font-display text-sm text-ink mt-6 mb-1">
+                          Anonimlik kuralına takılan
+                          {kiyas.cells_blocked_by_anonymity !== undefined
+                            ? ` · ${sayi(kiyas.cells_blocked_by_anonymity)} hücre`
+                            : ''}
+                        </p>
+                        <p className="text-xs text-ink-72 mb-3">
+                          İşlem sayısı eşiği geçiyor ama koşul sağlanmıyor:{' '}
+                          {anonimlikKurali}. En çok 20 hücre listelenir.
+                        </p>
+                        <VeriTablosu
+                          sutunlar={engelSutunlari}
+                          satirlar={engelSatirlari}
+                          bosMetin="Anonimlik kuralına takılan hücre yok."
+                        />
+                      </>
+                    ) : null}
                   </>
                 )}
               </>

@@ -81,6 +81,8 @@ export default function GizlilikPage() {
               // Duzeltme 33: iptal gecmisi rozeti (Fahri, Sorular 9).
               { label: 'Rezervasyon iptal sayısı', description: 'Son 12 ayda kendi iptal ettiğin rezervasyonların sayısı. Teklif vermeden önce bilgi sahibi olabilmeleri için yalnızca talep gönderdiğin hizmet sağlayıcılara gösterilir; iptal nedeni, karşı taraf ve diğer ayrıntılar paylaşılmaz.' },
               { label: 'Son aktiflik zamanı', description: 'Platformda en son ne zaman aktif olduğunu gösterir.' },
+              // Revizyon R12.2: kayit kaynagi (metin hukuk onayi bekler).
+              { label: 'Kayıt kaynağı', description: 'Kayıt olurken isteğe bağlı yanıtladığın “Kashe’yi nereden duydun?” sorusu ve kayıt bağlantısında varsa kampanya etiketi. Hangi tanıtım kanalının işe yaradığını ölçmek için saklanır; bunun için cihazında çerez ya da benzeri bir kayıt tutulmaz.' },
             ]}
           />
         </LegalSubsection>

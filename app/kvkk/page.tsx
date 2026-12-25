@@ -63,6 +63,12 @@ export default function KvkkPage() {
               <strong>Kullanım verileri:</strong> platforma erişim kayıtları,
               oturum bilgileri ve hizmetin işleyişi için gerekli teknik veriler.
             </li>
+            {/* Revizyon R12.2: kayit kaynagi (metin hukuk onayi bekler). */}
+            <li>
+              <strong>Kayıt kaynağı verileri:</strong> kayıt sırasında isteğe
+              bağlı olarak belirttiğiniz, platformu nereden duyduğunuz bilgisi
+              ve kayıt bağlantısında yer alıyorsa kampanya etiketi.
+            </li>
           </ul>
 
           <h2>3. Kişisel Verilerin İşlenme Amaçları</h2>

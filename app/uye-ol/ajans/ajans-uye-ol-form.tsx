@@ -5,6 +5,7 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Eyebrow } from "@/app/components/ui/eyebrow";
 import { createClient } from "@/app/lib/supabase-browser";
+import { KAYNAK_SECENEKLERI, kayitKaynagiVerisi } from "@/app/lib/kayit-kaynagi";
 
 function translateError(message: string): string {
   const errorMap: Record<string, string> = {
@@ -41,6 +42,8 @@ export function AjansUyeOlForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
+  // Revizyon R12.2: istege bagli "nereden duydun" beyani.
+  const [kaynak, setKaynak] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -69,6 +72,8 @@ export function AjansUyeOlForm() {
             company_name: agencyName.trim(),
             phone: phone.trim() || null,
             role: "agency",
+            // Revizyon R12.2: beyan + kayit adresindeki kampanya etiketleri (varsa).
+            ...kayitKaynagiVerisi(kaynak, window.location.search),
           },
         },
       });
@@ -176,6 +181,28 @@ export function AjansUyeOlForm() {
             placeholder="0555 555 55 55"
             disabled={loading}
           />
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-50">
+            Opsiyonel
+          </p>
+        </div>
+
+        <div>
+          <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-brand-ink mb-2">
+            Kashe&apos;yi nereden duydun?
+          </label>
+          <select
+            value={kaynak}
+            onChange={(e) => setKaynak(e.target.value)}
+            disabled={loading}
+            className="w-full px-4 py-3 bg-card border border-line rounded-lg text-ink focus:outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand-ink-08 transition appearance-none cursor-pointer"
+          >
+            <option value="">Belirtmek istemiyorum</option>
+            {KAYNAK_SECENEKLERI.map((k) => (
+              <option key={k.deger} value={k.deger}>
+                {k.etiket}
+              </option>
+            ))}
+          </select>
           <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-50">
             Opsiyonel
           </p>

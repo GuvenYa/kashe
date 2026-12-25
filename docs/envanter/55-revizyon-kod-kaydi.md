@@ -64,4 +64,153 @@ metnine gore".
   hesaplarini hala sayiyor. "Gercek kullanim" icin bakilacak yer simdilik
   yalniz `/admin/kullanim`.
 - `app/lib/ai-actions.ts` icindeki `generateListingDescription` hicbir yerden
-  cagrilmiyor (ilan modulu kapandi); bir sonraki temizlikte silinecek.
+  cagrilmiyordu (ilan modulu kapandi); 26 Aralik 2026 turunda silindi.
+
+## R8.3 - fiyat kiyasinda anonimlik kurali (26 Aralik 2026)
+
+### Sorun
+
+Bir fiyat kiyasi hucresi yalniz gozlem sayisina bakarak yayimlaniyordu (15).
+15 gozlemin tamami bir iki saglayicidan gelirse yayimlanan aralik o
+saglayicinin fiyatini ele verir. Sahne verisinde gozlemi yeten hucrelerde en
+buyuk saglayicinin payi %95'e kadar cikiyordu.
+
+### Karar (Claude, degistirilebilir)
+
+Hucre ancak UC kosul birlikte saglaninca yayimlanir:
+
+| Kosul | Deger | Nerede |
+|---|---|---|
+| En az gozlem | 15 | `fn_faz9b_yayin_esigi()` (degismedi) |
+| En az farkli saglayici | 5 | `fn_r83_en_az_saglayici()` |
+| En buyuk saglayicinin payi | en cok %50 | `fn_r83_en_cok_pay()` |
+
+Degerler tek satirlik fonksiyonlarda durur; degistirmek icin yeni bir goc
+yeter. Saglayicisi bilinmeyen gozlemler tek bir saglayici sayilir (temkinli
+yon).
+
+### Ne eklendi
+
+- Goc `20261227100000_revizyon_r83_fiyat_kiyasi_anonimlik.sql`:
+  `price_benchmarks.provider_count` ve `top_provider_share`;
+  `fn_faz9b_gozlemler` donusune `provider_id` (teklif kaleminde teklifin
+  saticisi, sohbet teklifinde gonderen); `price_benchmarks_compute` bench-v1;
+  `price_benchmarks_summary` ciktisina `min_providers`, `max_top_share`,
+  `cells_blocked_by_anonymity`, `blocked_by_anonymity`. "Esige yakin" listesi
+  artik yalniz gozlemi eksik hucreleri gosterir. Eski algoritmayla
+  hesaplanmis yayindaki hucreler yayindan cikar; siradaki gece hesabi kosulu
+  saglayanlari yeniden yayimlar.
+- `/admin/zeka` Blok 4: yayindaki hucrelerde "Saglayici" sutunu, "Anonimlik
+  kuralina takilan" tablosu (kimlik yok: yalniz sayi ve en buyuk pay), kural
+  metni RPC'den gelen degerlerle.
+- `asama4` T32 yeni kurala gore guncellendi: T32 gozlemleri tek saticidan
+  geldigi icin hesap bu hucreleri yayimlamaz; lookup kurallari icin hucreler
+  test icinde elle yayina alinir.
+- `asama50-r83-kontrol.sql` (K1-K8 + K9 bilgi), `asama50b-r83-davranis.sql`
+  (20 test; yayin karari gozlemlerden bagimsiz yeniden turetilir).
+
+### Etki
+
+- Uretim: yayinda hucre zaten yoktu (13 gozlem); degisiklik gorunmez.
+- Sahne: gozlemi yeten 17 hucreden 3'u yayinda kalir (yalniz rol duzeyi).
+  Onizlemede "Pazar kiyasi" kutulari ve teklif kalemindeki pazar ipucu daha
+  az yerde gorunur. Rehber belgesinde bu kutularin ekran goruntusu varsa
+  yeniden bakilmali.
+- Uygulama kodu esigi tekrar uygulamadigi icin musteri ve saglayici
+  yuzeylerinde kod degisikligi yok; yalniz yayindaki hucre sayisi azalir.
+
+### Yerel dogrulama
+
+- Goc `kashe_h31` uzerine iki kez uygulandi (cikis 0).
+- Yeniden hesapta 224 hucrenin gozlem sayisi, ceyrekleri ve ortalamasi eski
+  algoritmayla ayni (0 fark): degisen yalniz yayin karari.
+- asama50: K1-K8 ESIT. asama50b: 20/20. asama4: 44/44 (T32 dahil).
+- Mutasyon (11): kosul yalniz gozlem (3, 6, 7 + T32), en az saglayici 2
+  (3, 6, 14 + K2), pay siniri 1.00 (3, 7, 14 + K3), pay kosulu yok (3, 7),
+  hesap uyelere acik (11 + K5), esige yakin suzgeci yok (17), ozette yonetici
+  kontrolu yok (13), anonimlik listesi suzgeci yanlis (16), teklif gozleminde
+  saglayici bos (19, 20), sohbet gozleminde saglayici bos (19, 20), saglayici
+  yerine kalem kimligi (19). Hepsi yakalandi.
+
+## R12.2 - kayit kaynagi (26 Aralik 2026)
+
+### Karar (Claude, degistirilebilir)
+
+Cihazda ek bir sey SAKLANMAZ. Sitede yalniz zorunlu cerez kullaniliyor ve
+cerez bildirimi "kabul" tipinde; ilk dokunusu cerezle ya da yerel depolamayla
+izlemek bildirimi "kabul / reddet" tipine cevirmeyi gerektirirdi. Bunun yerine
+iki bilgi toplanir:
+
+1. Uyenin istege bagli beyani: kayit formundaki "Kashe'yi nereden duydun?"
+   secimi (arama, sosyal medya, tavsiye, etkinlik, haber, diger).
+2. Kayit sayfasinin adresindeki kampanya etiketleri (`utm_source`,
+   `utm_medium`, `utm_campaign`), varsa. Form gonderilirken o anki adresten
+   okunur. Kampanya baglantilari dogrudan kayit sayfasina verilmelidir:
+   `/uye-ol?utm_source=instagram&utm_medium=reklam&utm_campaign=ocak`.
+
+Tam adres, yonlendiren sayfa, IP ya da cihaz bilgisi tutulmaz. Sinir: uye
+once ana sayfaya gelip sonra kayit sayfasina gecerse etiket kaybolur; o
+durumda yalniz beyan kalir.
+
+### Ne eklendi
+
+- Goc `20261228100000_revizyon_r122_kayit_kaynagi.sql`: `signup_sources`
+  tablosu (satir guvenligi acik, politika yok, dogrudan okunmaz);
+  `fn_r122_beyan`, `fn_r122_etiket` (dogrulama); profil tetikleyicisi
+  `trg_r122_kayit_kaynagi` (kayit istegindeki alanlari dogrulayip yazar;
+  hatasi kaydi dusurmez); `kayit_kaynagi_raporu()` (yalniz yonetici; test
+  hesaplari ve yoneticiler sayilmaz; kisi bilgisi donmez).
+- `app/lib/kayit-kaynagi.ts`; iki kayit formunda (`/uye-ol`, `/uye-ol/ajans`)
+  istege bagli secim kutusu.
+- `/admin/kullanim`: "Kayit kaynagi" karti (beyan tablosu + kampanya
+  etiketleri tablosu: kayit, saglayici, yayinda saglayici, musteri, talep
+  acan musteri).
+- `/gizlilik` ve `/kvkk` metinlerine birer madde. **Bu iki metin hukuk onayi
+  bekler (Fahri).**
+- `asama51-r122-kontrol.sql` (K1-K8 + K9 bilgi), `asama51b-r122-davranis.sql`
+  (21 test).
+
+### Yerel dogrulama
+
+- Goc iki kez uygulandi (cikis 0). asama51: K1-K8 ESIT. asama51b: 21/21.
+- Mutasyon (10): beyan dogrulanmadan yazilir (5, 15, 16, 19), etiket
+  duzeltilmez (1, 2, 15, 16 + K7), tablo uyelere acik (8, 10 + K3), raporda
+  yonetici kontrolu yok (12), rapor test hesabini sayar (18), tetikleyici
+  hatasi yutulmaz (6, 15, 21), tetikleyici yok (1, 5, 15, 16, 18, 19, 21 +
+  K4), etiket listesinde musteri sayimi yanlis (16), tetikleyici
+  guncellemede de calisir (19), beyan listesinde saglayici sayimi yanlis
+  (21). Hepsi yakalandi. Davranisi degistirmeyen bir mutasyon (tetikleyicide
+  catismada guncelle) sayilmadi: profil bir kez eklendigi icin catisma olusmaz.
+- Kalinti yok: `signup_sources` 0 satir, deneme uyesi 0, test kisiti 0.
+
+## R2.3 - desteklenmeyen iddialar: site taramasi (26 Aralik 2026)
+
+`app/` altindaki metinlerde "Turkiye'nin ilki", "ilk ve tek", "lider",
+"rakipsiz", "patentli", "en iyi" gibi ustunluk iddiasi YOK. "tek platformda"
+ifadesi "tek bir yerde" anlamindadir. Yapay zeka anlatimi envanterle
+tutarli: `/yakinda` "yapay zeka destekli pazaryeri", SSS "Kashe AI etkinlik
+ihtiyacini yapilandirir, eksik bilgiyi sorar ve uygun profilleri gerekcesiyle
+onerir". Sitede degisiklik gerekmedi. Sunum ve tanitim dosyalari depoda
+olmadigi icin taranmadi; orada kullanilmamasi gereken cumleler literatur
+taramasi belgesinde yazili.
+
+## Tum tur icin regresyon (26 Aralik 2026)
+
+- 34 dosyalik regresyonun 33'u tabanla ayni; farkli olan tek dosya eski
+  `asama4` (T32 eski kurali bekliyordu). Guncel `asama4` 44/44.
+- asama45b 29/29, asama46b 22/22, asama47b 50/50, asama48b 72/72, asama49
+  K1-K7 ESIT, asama49b 24/24.
+- `tsc` cikis 0; `eslint` (degisen dosyalar) cikis 0.
+- Sayfalar tarayicida GORULMEDI (onizleme veritabani duraklatilmis).
+
+## Yayina alirken (R8.3 + R12.2)
+
+1. Sahne: `npx supabase@3 db push --remote` (20261227100000 ve
+   20261228100000), sonra asama50, asama50b, asama51, asama51b ve asama4.
+   asama51b bir "kayit kaynagi yazilamadi" uyarisi uretir: beklenen durumdur.
+2. Onizleme turu: `/uye-ol?utm_source=deneme&utm_campaign=tur` adresinden bir
+   deneme uyesi acilir, secim kutusundan bir kaynak secilir; yonetici ile
+   `/admin/kullanim` "Kayit kaynagi" kartinda sayilarin arttigi gorulur.
+   `/admin/zeka` Blok 4'te "Anonimlik kuralina takilan" tablosu gorulur.
+3. Uretim: iki goc, sonra asama50 ve asama51 (salt okuma). Davranis testleri
+   uretimde CALISTIRILMAZ.

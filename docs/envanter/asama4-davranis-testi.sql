@@ -4758,6 +4758,9 @@ END $$;
 -- T32) FAZ 9b fiyat kiyaslari. ON KOSUL: 20261026120000 (faz9b 01) + 20261026130000 (02) + 20261026140000 (03) dalda. Test Ajans (org_a: owner 0004 = admin), pro2 0003 (TEK rol).
 --      Gozlem = son GONDERILMIS surumun gorunur rol kalemleri + kabul edilmis pro teklifi; gizli/rolsuz/taslak/etkinliksiz kalem girmez;
 --      revizyon cift sayilmaz; uc aile; esik 15; lookup son hesapta yayinli en dar satir (eski gunden donmez); anon okur; tablo admin-only.
+--      Revizyon R8.3 (20261227100000): hucre ancak en az 5 farkli saglayici ve en buyuk pay <= %50 ise yayimlanir. T32 gozlemlerinin
+--      tamami TEK saticidan (Test Ajans) geldigi icin hesap bu hucreleri YAYIMLAMAZ; lookup kurallarini sinamak icin T32 hucreleri bu
+--      testte elle yayina alinir. Hesabin "yayinla" karari Sahne verisiyle asama50b'de sinanir.
 -- -----------------------------------------------------------------------------
 DO $$
 DECLARE
@@ -4777,6 +4780,7 @@ BEGIN
   IF to_regclass('public.price_benchmarks') IS NULL THEN RAISE EXCEPTION 'on kosul: faz9b_01 uygulanmamis'; END IF;
   esik := public.fn_faz9b_yayin_esigi();
   IF esik <> 15 THEN RAISE EXCEPTION 'yayin esigi % (15)', esik; END IF;
+  IF to_regprocedure('public.fn_r83_en_az_saglayici()') IS NULL THEN RAISE EXCEPTION 'on kosul: revizyon R8.3 gocu (20261227100000) uygulanmamis'; END IF;
 
   -- 0) temizlik (onceki yarim kosu) + test sehirleri (dalda turkish_cities 81 il; 998/999 bos)
   DELETE FROM public.bookings WHERE conversation_id IN (SELECT id FROM public.conversations WHERE location = 'T32');
@@ -4859,26 +4863,47 @@ BEGIN
   -- 3) hesap: uc aile, esik, idempotan
   SELECT public.price_benchmarks_compute(bugun) INTO n;
   IF n < 6 THEN RAISE EXCEPTION 'hesap % satir (>= 6)', n; END IF;
-  SELECT sample_size, is_published, p25, median, p75, average INTO r FROM public.price_benchmarks
+  SELECT sample_size, is_published, p25, median, p75, average, provider_count, top_provider_share INTO r FROM public.price_benchmarks
    WHERE role_id = rol AND city_id = sehir_a AND event_type = 'wedding' AND period_end = bugun;
-  IF r.sample_size IS DISTINCT FROM 16 OR NOT r.is_published OR r.p25 <> 4750 OR r.median <> 8500 OR r.p75 <> 12250 OR r.average <> 8500 THEN
-    RAISE EXCEPTION 'A dugun hucresi: %', r; END IF;
+  -- R8.3: 16 gozlemin tamami TEK saticidan -> gozlem esigi gecse de yayimlanmaz
+  IF r.sample_size IS DISTINCT FROM 16 OR r.is_published OR r.provider_count IS DISTINCT FROM 1 OR r.top_provider_share IS DISTINCT FROM 1
+     OR r.p25 <> 4750 OR r.median <> 8500 OR r.p75 <> 12250 OR r.average <> 8500 THEN
+    RAISE EXCEPTION 'A dugun hucresi (16, tek satici: yayinsiz): %', r; END IF;
   SELECT sample_size, is_published INTO r FROM public.price_benchmarks WHERE role_id = rol AND city_id = sehir_b AND event_type = 'wedding' AND period_end = bugun;
   IF r.sample_size IS DISTINCT FROM 3 OR r.is_published THEN RAISE EXCEPTION 'B dugun hucresi (3, yayinsiz): %', r; END IF;
   SELECT sample_size, is_published INTO r FROM public.price_benchmarks WHERE role_id = rol AND city_id = sehir_a AND event_type = 'corporate' AND period_end = bugun;
   IF r.sample_size IS DISTINCT FROM 2 OR r.is_published THEN RAISE EXCEPTION 'A kurumsal hucresi (2, yayinsiz): %', r; END IF;
   SELECT sample_size, is_published INTO r FROM public.price_benchmarks WHERE role_id = rol AND city_id = sehir_a AND event_type IS NULL AND period_end = bugun;
-  IF r.sample_size IS DISTINCT FROM 18 OR NOT r.is_published THEN RAISE EXCEPTION 'A kaba satir (18, yayinli): %', r; END IF;
+  IF r.sample_size IS DISTINCT FROM 18 OR r.is_published THEN RAISE EXCEPTION 'A kaba satir (18, tek satici: yayinsiz): %', r; END IF;
   SELECT sample_size, is_published INTO r FROM public.price_benchmarks WHERE role_id = rol AND city_id IS NULL AND event_type IS NULL AND period_end = bugun;
-  IF r.sample_size IS NULL OR r.sample_size < 21 OR NOT r.is_published THEN RAISE EXCEPTION 'rol kaba satir (>= 21, yayinli): %', r; END IF;
+  -- rol kaba satirinin yayini daldaki diger saticilarin gozlemine baglidir: burada yalniz sayim, yayin karari asagidaki kural kontrolunde
+  IF r.sample_size IS NULL OR r.sample_size < 21 THEN RAISE EXCEPTION 'rol kaba satir (>= 21): %', r; END IF;
   SELECT count(*) INTO n FROM public.price_benchmarks WHERE city_id IS NULL AND event_type IS NOT NULL;
   IF n <> 0 THEN RAISE EXCEPTION '(rol, NULL, tur) ailesi olusmus (%)', n; END IF;
   SELECT count(*) INTO n FROM public.price_benchmarks WHERE period_end = bugun;
   PERFORM public.price_benchmarks_compute(bugun);
   SELECT count(*) INTO n2 FROM public.price_benchmarks WHERE period_end = bugun;
   IF n2 <> n THEN RAISE EXCEPTION 'yeniden hesap satir sayisini degistirdi (% -> %)', n, n2; END IF;
-  SELECT count(*) INTO n FROM public.price_benchmarks WHERE period_end = bugun AND ((is_published AND sample_size < esik) OR (NOT is_published AND sample_size >= esik) OR p25 > median OR median > p75);
-  IF n <> 0 THEN RAISE EXCEPTION 'esik/ceyrek tutarsizligi (%)', n; END IF;
+  SELECT count(*) INTO n FROM public.price_benchmarks WHERE period_end = bugun
+     AND (is_published IS DISTINCT FROM (sample_size >= esik AND provider_count >= public.fn_r83_en_az_saglayici() AND top_provider_share <= public.fn_r83_en_cok_pay())
+          OR p25 > median OR median > p75);
+  IF n <> 0 THEN RAISE EXCEPTION 'yayin kurali/ceyrek tutarsizligi (%)', n; END IF;
+
+  -- 3b) R8.3 ozeti (admin = ajans): sinirlar 5 / 0.50; A dugun hucresi "anonimlik nedeniyle yayimlanmayan" listesinde (liste 20 satirla
+  --     sinirli: daha cok hucre varsa yalniz sayim sinanir); "esige yakin" listesinde gozlemi yeten hucre yok
+  PERFORM set_config('request.jwt.claim.sub', ajans::text, true);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT public.price_benchmarks_summary() INTO js;
+  EXECUTE 'RESET ROLE';
+  IF (js->>'min_providers')::int <> 5 OR (js->>'max_top_share')::numeric <> 0.50 OR (js->>'cells_blocked_by_anonymity')::int < 2
+     OR ((js->>'cells_blocked_by_anonymity')::int <= 20 AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(js->'blocked_by_anonymity') c
+           WHERE c->>'granularity' = 'role_city_type' AND (c->>'sample_size')::int = 16 AND (c->>'provider_count')::int = 1 AND c->>'city_name' = 'T32 Sehir A'))
+     OR EXISTS (SELECT 1 FROM jsonb_array_elements(js->'near_threshold') c WHERE (c->>'missing')::int <= 0) THEN
+    RAISE EXCEPTION 'R8.3 ozet: %', js - 'published_cells'; END IF;
+  -- lookup kurallari (en dar yayinli satir, kaba satira dusme) icin T32 hucreleri ELLE yayina alinir (temizlikteki yeniden hesap geri alir)
+  UPDATE public.price_benchmarks SET is_published = true
+   WHERE role_id = rol AND period_end = bugun
+     AND ((city_id = sehir_a AND event_type = 'wedding') OR (city_id = sehir_a AND event_type IS NULL) OR (city_id IS NULL AND event_type IS NULL));
 
   -- 4) lookup (anon): en dar yayinli satir; esik alti hucre kaba satira duser; eski gunun yayinli satiri DONMEZ
   INSERT INTO public.price_benchmarks (role_id, city_id, event_type, period_start, period_end, sample_size, p25, median, p75, average, is_published)
@@ -4959,7 +4984,7 @@ BEGIN
   IF n = 0 AND n2 <> 0 THEN RAISE EXCEPTION 'eskiyen hucre: quote rolunun % satiri kaldi (gozlem 0)', n2; END IF;
 
   INSERT INTO t_sonuc VALUES (32, 'T32 FAZ 9b fiyat kiyaslari', 'GECTI',
-    'gozlem: 16 kalem (4 teklif x 4; revizyon cift saymadi; gizli/rolsuz/taslak/etkinliksiz girmedi) + quote 1 (tek rol, tur wedding); hesap: A dugun 16 yayinli (4750/8500/12250, ort 8500), B dugun 3 ve A kurumsal 2 yayinsiz, A kaba 18 yayinli, rol kaba >= 21 yayinli, (rol,NULL,tur) yok, yeniden hesap ayni satir sayisi, esik/ceyrek tutarli; lookup anon: en dar / rol+sehir / rol (dunku yayinli satir donmedi) / olmayan rol 0 / many 1; anon tablo 42501; admin olmayan 0 satir + INSERT/compute/gozlem/ozet 42501; admin okur + ozet (esik 15, yayinli >= 3, hucre A dugun 16); temizlik sonrasi yeniden hesap eskiyen ayni gun hucreyi sildi');
+    'gozlem: 16 kalem (4 teklif x 4; revizyon cift saymadi; gizli/rolsuz/taslak/etkinliksiz girmedi) + quote 1 (tek rol, tur wedding); hesap: A dugun 16 gozlem TEK satici -> yayinsiz (R8.3; 4750/8500/12250, ort 8500), B dugun 3 ve A kurumsal 2 yayinsiz, A kaba 18 yayinsiz, rol kaba >= 21, (rol,NULL,tur) yok, yeniden hesap ayni satir sayisi, yayin kurali/ceyrek tutarli; R8.3 ozet: sinirlar 5 / 0.50, A dugun anonimlik listesinde, esige yakin listesi temiz; lookup (T32 hucreleri elle yayinda) anon: en dar / rol+sehir / rol (dunku yayinli satir donmedi) / olmayan rol 0 / many 1; anon tablo 42501; admin olmayan 0 satir + INSERT/compute/gozlem/ozet 42501; admin okur + ozet (esik 15, yayinli >= 3, hucre A dugun 16); temizlik sonrasi yeniden hesap eskiyen ayni gun hucreyi sildi');
 EXCEPTION WHEN OTHERS THEN
   BEGIN EXECUTE 'RESET ROLE'; EXCEPTION WHEN OTHERS THEN NULL; END;
   INSERT INTO t_sonuc VALUES (32, 'T32 FAZ 9b fiyat kiyaslari', 'HATA', SQLERRM);
