@@ -18,8 +18,10 @@ Bir saglayicinin verdigi teklifi ve fiyati kim gorur, kim goremez?
 - Ajans teklif dosyasini yalniz satici ajansin yetkili uyeleri ve alici gorur.
   Alici gizli kalemleri goremez. Ic maliyet yalniz satici ajansin sahibine ve
   yonetici rolundeki uyesine, ayri ve kayit tutan bir yoldan acilir.
-- Fiyat kiyasi yalniz platform yoneticisine aciktir; 15 gozlemin altindaki
-  hucre yayimlanmaz.
+- Fiyat kiyasi tablosu ve ozeti yalniz platform yoneticisine aciktir.
+  Yayimlanan hucrelerin dort sayisi (alt ceyrek, ortanca, ust ceyrek, islem
+  sayisi) `price_benchmark_lookup` ile herkese aciktir. Hucre ancak 15 gozlem,
+  5 farkli saglayici ve en cok %50 pay kosuluyla yayimlanir (R8.3).
 - Girissiz ziyaretci bu verilerin hicbirini goremez. Bilerek acik olan tek
   fiyat, saglayicinin kendi profilinde yayimladigi liste fiyatidir.
 
@@ -55,7 +57,8 @@ okunmustur (ilgili politika o role hic satir vermiyor).
 | Ic maliyet | - (48) | - | Yalniz sahip ve yonetici rolu, yetkili yoldan (47); satis uyesi - (66); izleyici uye - (50); tablo dogrudan kimseye acik degil (46) | - (49) | - | - (67) | - |
 | RFP davet listesi | G, tumu (51) | G, tumu (51) | K (52) | - (53) | - (54) | G, tumu (70) | - |
 | RFP butce ipucu (alicinin verisi) | G, yetkili yoldan (71) | G, yetkili yoldan (71) | - (56, 72) | - (56, 72) | - | | - |
-| Fiyat kiyasi | - | - | - (57, 60) | - (57, 60) | - | G (59) | - (58) |
+| Fiyat kiyasi tablosu ve ozeti | - | - | - (57, 60) | - (57, 60) | - | G (59) | - (58) |
+| Yayimlanan fiyat araligi (dort sayi, kimlik yok) | G | G | G | G | G | G | G (asama4 T32) |
 | Liste fiyati (profilde yayimlanan) | G | G | G | G | G | G | G (62) |
 
 ## Dayanak kurallar
@@ -72,7 +75,7 @@ okunmustur (ilgili politika o role hic satir vermiyor).
 | `internal.*` | Sema `anon` ve `authenticated` rollerine kapali. `public.internal_*` fonksiyonlari yetkiyi `internal.assert_org_permission` ile arar ve erisimi `internal.access_audit` tablosuna yazar |
 | `rfp_invites` | `rfp_invites_select` (`can_access_rfp_invite_row`, yonetici sarti bunun icinde) |
 | `rfp_items` | Butce ipucu sutunlari `authenticated` rolune verilmemis; alici `rfp_detail` ile okur, davetli ajansin `rfp_detail` ciktisinda ipucu yok |
-| `price_benchmarks` | `price_benchmarks_admin_select`; `price_benchmarks_summary` icinde `is_admin` sarti; yayin esigi `fn_faz9b_yayin_esigi()` = 15 |
+| `price_benchmarks` | `price_benchmarks_admin_select`; `price_benchmarks_summary` icinde `is_admin` sarti; yayin esigi `fn_faz9b_yayin_esigi()` = 15; R8.3: `fn_r83_en_az_saglayici()` = 5, `fn_r83_en_cok_pay()` = 0.50; yayimlanan hucreler `price_benchmark_lookup` ile herkese acik |
 
 ## Bulgular
 
@@ -88,8 +91,11 @@ okunmustur (ilgili politika o role hic satir vermiyor).
    eklenmez; kurucular disinda biri yonetici yetkisi aldiginda yeniden ele
    alinir.
 3. ACIK - Fiyat kiyasinda anonimlik. Yayin esigi gozlem sayisina bakiyor;
-   farkli saglayici sayisi icin ayri bir kosul yok. Kiyas bugun yalniz
-   yoneticiye acik oldugu icin dis etkisi yok. R8.3'te ele alinacak.
+   farkli saglayici sayisi icin ayri bir kosul yok. DUZELTME (26 Aralik
+   2026): ilk yazimda "kiyas yalniz yoneticiye acik" denmisti; dogrusu,
+   yayimlanan hucreler `price_benchmark_lookup` ile herkese aciktir. Uretimde
+   yayinda hucre olmadigi icin dis etkisi olmadi. KAPANDI: R8.3 (goc
+   20261227100000) en az 5 farkli saglayici ve en cok %50 pay kosulunu ekledi.
 4. BILGI - Satici ajans icinde ayrim var. Teklif dosyasini yalniz
    `proposals.view` yetkisi olan uyeler gorur (izleyici uye goremez). Ic
    maliyeti yalniz sahip ve yonetici rolu gorur (satis uyesi goremez).
