@@ -888,7 +888,7 @@ Uygulama:
 - Fiyatlandirma: "Ilan one cikarma" bolumu ve Plus'taki "Daha fazla ilan basvurusu" kalkti (Sorular 18).
 - DOKUNULMADI: KVKK / gizlilik / kullanim kosullari metinleri ("ilan" gecen cumleler gecmis veriyi ve ileriye donuk
   ucretlendirmeyi anlatiyor; hukukcu okumasina birakildi).
-- Olu kod (bulgu 226): modulun bilesen / eylem dosyalari depoda duruyor; sonraki dalda silinecek.
+- Olu kod (bulgu 226): modulun bilesen / eylem dosyalari 25 Ara'da ayni dalda silindi (asagida "Olu kod temizligi").
 
 #### Teklif Topla "Herkese gonder" (Sorular 13 = A, 14 = A)
 
@@ -1002,7 +1002,7 @@ Dayanak: Teklif Topla'nin kotali seciminde Plus, Premium'dan once secilir.
    "Herkese"), Adaylar'dan ve havuzdan ekibe uye ekleme, kurumun RFP daveti, profilde ek hizmetler.
 3. Uretim: once salt okunur ilan sayimi; `git merge`, uretime goc, `main` ve `sahne` itmesi, Sahne'ye yeniden
    baglanma; `send-message-notification` fonksiyonunun yeniden dagitimi (Guven).
-4. Sonra: tabloda "Yapildi" notlari, test rehberi 4.6, olu kod temizligi (bulgu 226).
+4. Sonra: tabloda "Yapildi" notlari, test rehberi 4.6.
 
 ### Guvenlik 12 - hedef kontrolu (25 Ara; dal `tur5-f`, BIR GOC, uygulama kodu DEGISMEDI; KODLANDI - onizleme ve uretim BEKLIYOR)
 
@@ -1070,3 +1070,22 @@ YENI yazimlara uygulanir; gecmis veri degismez.
   yayinda olmayan hesaba bu yoldan ulasilamaz (bulgu 234, dusuk).
 - Gunluk teklif talebi siniri yok (bulgu 220'nin kalani; urun karari ister).
 - Sutun yetkileri (`is_admin`, `premium_until`, `last_seen_at`, `full_name`) ayri paket (bulgu 228).
+
+### Olu kod temizligi - ilan modulu (25 Ara; dal `tur5-f`, yalniz dosya silme; onizleme ve uretim BEKLIYOR)
+
+Guven: "push tamam devam edebiliriz" (kayit 35f3e1e); Supabase hala kapali. Bulgu 226 "uretimden sonra" diye
+ertelenmisti; uretim beklemede oldugu icin one alindi: tek onizleme turu son halini denesin.
+
+- Yontem: Next.js giris noktalarindan (116 sayfa / duzen / rota dosyasi, `proxy.ts`, `next.config.ts`) baslayan iceri
+  aktarma grafi (TypeScript cozumleyicisiyle; dinamik `import()` dahil). `app/` altindaki 524 dosyanin 28'i hicbir
+  giris noktasindan erisilmiyor.
+- Silinen: ilan modulune ait 20 dosya, 8.352 satir (liste: `docs/sahne/tur-5-olu-kod.txt`). Ilan listesi ve detayi,
+  ilan formu, basvuru penceresi, Ilanlarim / Basvurularim listeleri, yonetici ilan dugmeleri, ilan davetleri, one
+  cikarma penceresi, iki eylem dosyasi (`listings-actions`, `invitations-actions`), veri okuma dosyasi ve iki yardimci
+  (`promotion`, `pano-hash`).
+- DURAN: kapanis notu sayfasi (`/ilanlar`), tek satirlik alti yonlendirme sayfasi, `next.config.ts` yonlendirmeleri,
+  veritabani tablolari ve gecmis veri, yonetim istatistiklerindeki ilan kartlari, Sahne ureteci (`scripts/sahne`).
+- Dogrulama: depo kopyasinda 20 dosya silinip tip denetimi calistirildi (temiz); tarama yeniden calistirildi
+  (erisilemeyen yalniz ilgisiz 8 dosya kaldi - bulgu 235). `app/` disinda bu dosyalara basvuran yok (`proxy.ts`,
+  `next.config.ts`, `scripts`, `supabase/functions`). Derleme, itmeden sonra onizlemede dogrulanir.
+- Silme komutu Guven'de: `git rm --pathspec-from-file=docs/sahne/tur-5-olu-kod.txt`.
