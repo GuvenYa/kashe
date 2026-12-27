@@ -258,3 +258,12 @@ Onizleme turunda onayli bir rezervasyon acilir, "Takvime ekle" tiklanir,
 inen dosya bir takvim uygulamasinda acilir: gun, saat ve yer dogru olmali.
 Baska bir uyenin rezervasyon adresine `/takvim` eklenerek denenir: dosya
 inmemeli ("Rezervasyon bulunamadi").
+
+## R6.4 - isletim verisi dongusu (27 Aralik 2026)
+
+Ayrintili kayit: `56-isletim-verisi-dongusu.md`. Goc
+`20261229100000_revizyon_r64_isletim_etiketleri.sql` uc fonksiyon ekler:
+`isletim_siralama_etiketleri`, `isletim_duzeltme_etiketleri`,
+`isletim_etiket_ozeti`. Yeni tablo ve yeni veri toplama YOK; uygulama kodu
+degismedi. asama52 K1-K7 ESIT, asama52b 26/26, 18 mutasyonun hepsi yakalandi.
+Yayina alirken: Sahne'de goc + asama52 + asama52b; uretimde goc + asama52.
