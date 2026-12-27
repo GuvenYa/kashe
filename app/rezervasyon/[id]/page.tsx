@@ -770,6 +770,23 @@ export default async function RezervasyonDetayPage({ params }: Props) {
                 </div>
               )}
             </dl>
+
+            {/* Revizyon R9.3: takvim dosyasi (.ics). Tarihsiz ya da iptal
+                edilmis rezervasyonda gosterilmez. Dosyada kisi adi, tutar
+                ve iletisim bilgisi yoktur. */}
+            {booking.event_date && booking.status !== 'cancelled' && (
+              <p className="mt-6 text-sm text-ink-72">
+                <a
+                  href={`/rezervasyon/${booking.id}/takvim`}
+                  download
+                  title="Bu rezervasyonu takvim dosyası olarak indir"
+                  className="text-brand-ink hover:text-ink underline"
+                >
+                  Takvime ekle
+                </a>{' '}
+                · Google Takvim, Apple Takvim ve Outlook ile açılır.
+              </p>
+            )}
           </div>
 
           {/* HİZMET AÇIKLAMASI (quote'tan) */}

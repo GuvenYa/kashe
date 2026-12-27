@@ -214,3 +214,47 @@ taramasi belgesinde yazili.
    `/admin/zeka` Blok 4'te "Anonimlik kuralina takilan" tablosu gorulur.
 3. Uretim: iki goc, sonra asama50 ve asama51 (salt okuma). Davranis testleri
    uretimde CALISTIRILMAZ.
+
+## R9.3 - takvim dosyasi (27 Aralik 2026)
+
+### Karar (Claude, degistirilebilir)
+
+Ilk adim tek rezervasyonluk indirmedir: rezervasyon sayfasindaki "Takvime
+ekle" baglantisi o rezervasyonun `.ics` dosyasini verir. Surekli esitlenen
+takvim aboneligi (gizli anahtarli baglanti) bu turda YAPILMADI: herkese acik
+bir adres ve anahtar yonetimi gerektirir; entegrasyon yol haritasinda (R9.2)
+ele alinacak.
+
+Dosyada yalniz etkinlik turu, gun, saat (varsa), yer ve rezervasyon sayfasinin
+baglantisi vardir. Kisi adi, tutar ve iletisim bilgisi YAZILMAZ.
+
+### Ne eklendi
+
+- `app/lib/takvim-ics.ts`: saf fonksiyonlar (`icsMetni`, `icsKatla`,
+  `icsKacis`). Istanbul saati sabit UTC+3 farkiyla UTC'ye cevrilir. Baslangic
+  saati yoksa tum gun; bitis yoksa 1 saat; bitis baslangictan onceyse ertesi
+  gune tasar; iptal edilmis rezervasyon `STATUS:CANCELLED`.
+- `app/rezervasyon/[id]/takvim/route.ts`: GET. Okuma kullanicinin oturumuyla
+  yapilir (RLS); girissiz istek girise, askidaki hesap aski sayfasina
+  yonlenir; tarihsiz rezervasyon 404.
+- `app/rezervasyon/[id]/page.tsx`: Etkinlik kartinda "Takvime ekle"
+  baglantisi (tarihsiz ya da iptal edilmis rezervasyonda gosterilmez).
+- Goc YOK.
+
+### Yerel dogrulama
+
+- Sekiz durum uretildi (saatli, tum gun, bitissiz, gece yarisini asan, gece
+  erken saat, iptal, uzun ve ozel karakterli baslik, bozuk saat) ve bagimsiz
+  bir kutuphaneyle (Python `icalendar`) cozuldu: satir sonlari CRLF, hicbir
+  satir 75 okteti asmiyor, saatler Istanbul saatine geri cevrildiginde ayni,
+  kacislar geri aciliyor. Sekiz olayli tek dosya da cozuldu.
+- Gecersiz gun ve bos liste `null` doner (bos takvim dosyasi uretilmez).
+- `tsc` cikis 0; `eslint` (yeni ve degisen dosyalar) cikis 0.
+- Indirme yolu tarayicida DENENMEDI (onizleme veritabani duraklatilmis).
+
+### Yayina alirken
+
+Onizleme turunda onayli bir rezervasyon acilir, "Takvime ekle" tiklanir,
+inen dosya bir takvim uygulamasinda acilir: gun, saat ve yer dogru olmali.
+Baska bir uyenin rezervasyon adresine `/takvim` eklenerek denenir: dosya
+inmemeli ("Rezervasyon bulunamadi").
