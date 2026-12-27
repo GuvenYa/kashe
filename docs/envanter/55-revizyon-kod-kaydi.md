@@ -267,3 +267,12 @@ Ayrintili kayit: `56-isletim-verisi-dongusu.md`. Goc
 `isletim_etiket_ozeti`. Yeni tablo ve yeni veri toplama YOK; uygulama kodu
 degismedi. asama52 K1-K7 ESIT, asama52b 26/26, 18 mutasyonun hepsi yakalandi.
 Yayina alirken: Sahne'de goc + asama52 + asama52b; uretimde goc + asama52.
+
+## R3.2 - model secim deneyi: tasarim ve iki arac (27 Aralik 2026)
+
+Ayrintili kayit: `57-model-secim-deneyi.md`. Eklenenler:
+`app/lib/talep-kural-cozucu.ts` (kural tabanli taban cizgi),
+`app/lib/talep-olcum.ts` (alan bazinda kesinlik, duyarlilik, F1),
+`docs/envanter/araclar/talep-kural-deneme.mjs` (66 deneme). Ikisi de urune
+bagli degildir; goc yok. Deneyin kendisi etiketli test kumesini (R6.2) ve
+canli ortami bekler.
