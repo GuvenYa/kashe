@@ -342,3 +342,50 @@ altyapisi baglanana kadar bu acik kalir.
 
 Kontrol: tsc 0 hata, eslint 0 hata. Goc yok. Canliya alma sirasi ayri
 belgede: `58-canliya-alma-sirasi.md`.
+
+## Teklif ucreti Asama A: goc ve testler (1 Ocak 2027)
+
+Tasarim ve kurallar: `59-teklif-ucreti-tasarimi.md`. Bu turda yalniz
+veritabani yazildi; uygulama kodu degismedi.
+
+### Kararlar
+
+- Kurucu (Guven, 1 Ocak 2027): "herkese gonder" taleplerinde ust sinir 8.
+- Claude (Guven'in devri; degistirilebilir): kategori referans tutari
+  tekliflerin medyanidir (15 is, 5 saglayici, tek saglayici payi en cok %50),
+  yonetici elle yazabilir, ikisi de yoksa en alt kademe; "herkese gonder" =
+  20'den cok alici; ajans Teklif Topla talebini sohbet ici teklifle yanitlar.
+
+### Ne eklendi
+
+- `supabase/migrations/20270101100000_teklif_ucreti_asama_a.sql`: dort
+  tablo (`offer_fee_settings`, `offer_fee_bands`,
+  `category_reference_amounts`, `offer_fees`), `quotes.quote_request_id` ve
+  `quotes.first_viewed_at`, uc tetikleyici, sekiz ic fonksiyon, alti RPC.
+- `asama53-teklif-ucreti-kontrol.sql` (15 kontrol) ve
+  `asama53b-teklif-ucreti-davranis.sql` (101 test).
+
+### Davranis degisikligi
+
+- Kontenjani dolan talebe teklif eklenmez (`TU001`): 5 teklif; 20'den cok
+  aliciya giden talepte 8.
+- Alici satiri ancak o talebe bagli teklifle `quoted` olur.
+- Para hareketi yoktur; her teklifin ucreti `offer_fees` tablosuna golge
+  olarak yazilir.
+
+### Yerel dogrulama
+
+Yerel PostgreSQL 16 (130 goc + Sahne tohumlari): goc iki kez uygulandi;
+`asama53` 15 ESIT; `asama53b` 101 GECTI / 101 (iki veritabaninda, ikiser
+kez); onceki 28 davranis dosyasi goc oncesiyle ayni (742 GECTI); 49 degisim
+denemesinin 49'u yakalandi; es zamanli dort teklif 1-4 sirasini aldi.
+Ayrinti belge 59, bolum 8.
+
+Sinir: Supabase uzerinde (Sahne, uretim) denenmedi; iki veritabani da
+kapali. Yerel ortam `auth`, `storage`, `cron`, `net` semalarini taklit eder.
+
+### Yazilmayanlar
+
+Asama A ekranlari (`submitOffer` baglantisi, teklif ver penceresi, talep
+kartlari, "Musteri gordu" rozeti, `/admin/teklif-ucretleri`, bes sayfada
+`teklif_goruldu` cagrisi) ve Asama B (bakiye, tahsilat, iade).

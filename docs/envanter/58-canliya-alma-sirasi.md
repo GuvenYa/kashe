@@ -29,7 +29,7 @@ yazilmaz.
 
 ## Kapsam
 
-### Gocler (7 dosya, bu sirayla uygulanir)
+### Gocler (8 dosya, bu sirayla uygulanir)
 
 | Dosya | Ne yapar | Dikkat |
 | --- | --- | --- |
@@ -40,6 +40,7 @@ yazilmaz.
 | `20261227100000_revizyon_r83_fiyat_kiyasi_anonimlik.sql` | Fiyat kiyasinda anonimlik kurali | Kurala uymayan eski yayimlanmis hucreler yayindan kalkar |
 | `20261228100000_revizyon_r122_kayit_kaynagi.sql` | `signup_sources` ve kayit tetikleyicisi | Gizlilik ve KVKK sayfalarindaki birer madde Fahri onayi bekliyor |
 | `20261229100000_revizyon_r64_isletim_etiketleri.sql` | Uc etiket fonksiyonu | Yeni tablo yok |
+| `20270101100000_teklif_ucreti_asama_a.sql` | Teklif ucreti Asama A (golge): dort tablo, `quotes` tablosuna iki sutun, teklif ve alici satiri tetikleyicileri, alti RPC | Teklif eklemeyi ETKILER: kontenjani dolan talebe teklif reddedilir (`TU001`). Para hareketi yok. Ayrinti: `59-teklif-ucreti-tasarimi.md` |
 
 ### Edge fonksiyonu
 
@@ -50,9 +51,9 @@ ayrica dagitilir; `db push` fonksiyonu dagitmaz.
 
 | Tur | Dosyalar | Nerede | Beklenen |
 | --- | --- | --- | --- |
-| Kontrol | `asama45`, `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52` (`-kontrol.sql`) | Sahne ve uretim | Hepsi ESIT |
-| Davranis | `asama45b`, `asama46b`, `asama47b`, `asama48b`, `asama49b`, `asama50b`, `asama51b`, `asama52b` | YALNIZ Sahne | Son satir "N GECTI / N"; 48b 72, 50b 20, 51b 21, 52b 26 |
-| Davranis (guncellenen) | `asama4`, `asama26b`, `asama28b`, `asama38b` | YALNIZ Sahne | Son satir "N GECTI / N"; asama4 44 |
+| Kontrol | `asama45`, `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53` (`-kontrol.sql`) | Sahne ve uretim | Hepsi ESIT |
+| Davranis | `asama45b`, `asama46b`, `asama47b`, `asama48b`, `asama49b`, `asama50b`, `asama51b`, `asama52b`, `asama53b` | YALNIZ Sahne | Son satir "N GECTI / N"; 48b 72, 50b 20, 51b 21, 52b 26, 53b 101 (53b'de ozet satiri 999 numaralidir) |
+| Davranis (guncellenen) | `asama4`, `asama26b`, `asama28b`, `asama38b` | YALNIZ Sahne | Son satir "N GECTI / N"; asama4 44; asama26b 12 / 26 (beklenen, dosya basindaki nota bakiniz) |
 
 ## Adimlar
 
@@ -94,19 +95,24 @@ npx supabase@3 link --project-ref ukqhgspaallzjscjodbb
 npx supabase@3 migration list --remote
 ```
 
-Uzak tarafta eksik gorunen 7 dosya yukaridaki tabloyla ayni olmali. Baska bir
+Uzak tarafta eksik gorunen 8 dosya yukaridaki tabloyla ayni olmali. Baska bir
 dosya eksik ya da fazla gorunuyorsa DURULUR.
 
 ```
 npx supabase@3 db push --remote
 ```
 
-Komut uygulayacagi dosyalari listeler; liste 7 dosyaysa `y` yanitlanir.
+Komut uygulayacagi dosyalari listeler; liste 8 dosyaysa `y` yanitlanir.
 
 ### 2. Sahne testleri (Claude)
 
 Once kontrol dosyalari, sonra davranis dosyalari calisir. Bir dosya FARKLI ya
 da eksik GECTI verirse DURULUR; uretime gecilmez.
+
+Teklif ucreti gocu teklif eklemeye tetikleyici ekledigi icin, teklif akisina
+dokunan onceki davranis dosyalari da (yukaridaki tablonun tamami) goc
+uygulandiktan SONRA kosulur. Yerel test veritabaninda goc oncesi ve sonrasi
+sonuclar aynidir (28 dosya, 742 GECTI).
 
 ### 3. Onizleme turu (Claude, Sahne verisiyle)
 
@@ -138,6 +144,11 @@ revizyon-a maddeleri:
 - `/kazanclarim`: iki kart (toplam kazanc, tamamlanan is), tabloda tek tutar
   sutunu. `/profil`: gelir kutularinda "net" ibaresi yok.
 - `/premium`: sure seciminde yalniz 1 ay ve 3 ay; varsayilan 3 ay.
+- Teklif akisi (teklif ucreti gocu sonrasi, Sahne fikstur hesaplariyla):
+  saglayici acik bir Teklif Topla talebine teklif verir; teklif gider, talep
+  "teklif verildi" gorunur. Ayni saglayici sohbetten duzeltilmis teklif
+  gonderir. Musteri teklifi `/teklif-taleplerim` ve sohbette gorur, kabul
+  eder; rezervasyon olusur.
 
 ### 4. Uretim veritabani
 
@@ -155,11 +166,11 @@ npx supabase@3 migration list --remote
 npx supabase@3 db push --remote
 ```
 
-Liste yine ayni 7 dosya olmali; degilse `n` yanitlanir ve DURULUR.
+Liste yine ayni 8 dosya olmali; degilse `n` yanitlanir ve DURULUR.
 
 Ardindan Claude uretimde YALNIZ kontrol dosyalarini calistirir (`asama45`,
-`asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`); hepsi ESIT
-olmali.
+`asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`);
+hepsi ESIT olmali.
 
 ### 5. Edge fonksiyonu (uretim)
 
@@ -214,6 +225,12 @@ git checkout revizyon-a
   donulur. Gocler geri alinmaz; gerekirse ileri dogru duzeltme gocu yazilir.
 - `20261219100000` uretimde bildirim yazdigi icin ikinci kez
   calistirilmamalidir; `db push` uygulanmis gocu yeniden calistirmaz.
+- Teklif ucreti gocunden sonra uretimde teklif eklenemiyorsa (kontenjan
+  disinda bir hata): ucret tetikleyicileri yeni bir goc dosyasiyla
+  kapatilir, tablolar ve kayitlar yerinde kalir. Dosyanin icerigi:
+  `ALTER TABLE public.quotes DISABLE TRIGGER trg_tu_teklif;` ve
+  `ALTER TABLE public.quote_request_recipients DISABLE TRIGGER trg_tu_alici_teklif;`
+  Goc her zamanki yolla (`db push`) uygulanir; SQL Editor'a yapistirilmaz.
 
 ## Canliya cikis tarihine bagli isler
 
@@ -222,6 +239,10 @@ git checkout revizyon-a
   baslayacagi gun bu tarihten 3 ay sonradir. O gune kadar teklif ucreti kodu,
   odeme kurulusu sozlesmesi, bakiye ve fatura akisi ile hukuk metinleri hazir
   olmalidir.
+- Ucretsiz donemin bitis tarihi (canliya cikis + 3 ay)
+  `offer_fee_settings.free_until` alanina yonetici sayfasindan yazilir; sayfa
+  Asama A ekranlariyla gelir. Yazilana kadar ucretsiz donem acik sayilir.
+  Uretime SQL ile yazilmaz.
 - Premium lansman kampanyasi da 3 aydir (`LANSMAN_UCRETSIZ_AY`).
 - Canli acildiktan sonra: R10.3 yedekten geri yukleme denemesi, R6.2
   etiketleme testi, R3.2 model deneyi, R12.1 kampanya baglantilari.
