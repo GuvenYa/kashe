@@ -6,6 +6,7 @@ import { TopNav } from '@/app/components/sections/top-nav';
 import { KonusmaDetay } from './konusma-detay';
 import { KarsiTarafPaneli } from './karsi-taraf-paneli';
 import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
+import { teklifGoruldu } from '@/app/lib/teklif-ucreti';
 import type { Message } from '@/app/lib/types';
 import type { Quote } from '../quotes-data';
 import { getTeamContext } from '@/app/lib/business-write';
@@ -371,6 +372,12 @@ export default async function KonusmaPage({
     (quotesData || []).forEach((q) => {
       quotesById[q.id] = q as Quote;
     });
+  }
+
+  // Teklif ucreti Asama A: musteri tarafi sohbeti acinca teklif tutarlarini
+  // gormus olur (veritabani yalniz musteri tarafinin cagrisini isaretler).
+  if (!viewerIsProfessional && quoteIds.length > 0) {
+    await teklifGoruldu(supabase, quoteIds);
   }
 
   // İLETİŞİM GATE (komisyon-kritik) — telefon yalnızca gerçek anlaşmada açılır.

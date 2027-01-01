@@ -200,29 +200,27 @@ export function newConversationEmail(opts: {
 export function newQuoteEmail(opts: {
   recipientName: string;
   senderName: string;
-  amount: string;
   conversationId: string;
 }) {
   const url = `${SITE_URL}/mesajlar/${opts.conversationId}`;
+  // Tutar e-postada YAZMAZ: musteri tutari uygulamada gorur; gorulme kaydi
+  // teklif ucretinin dayanagidir (docs/envanter/59).
   const bodyHtml = `
     <p style="margin:0 0 14px 0;">Selam ${escapeHtml(opts.recipientName)},</p>
     <p style="margin:0 0 18px 0;"><strong style="color:${COLORS.ink};">${escapeHtml(opts.senderName)}</strong> sana bir teklif gönderdi.</p>
-    <div style="background-color:${COLORS.paper2};border-radius:10px;padding:18px 22px;margin:0 0 6px 0;">
-      <p style="margin:0 0 4px 0;font-size:11px;font-family:'SFMono-Regular',Consolas,monospace;letter-spacing:0.14em;text-transform:uppercase;color:${COLORS.ink50};">Toplam</p>
-      <p style="margin:0;font-size:24px;font-weight:500;color:${COLORS.ink};">${escapeHtml(opts.amount)}</p>
-    </div>
+    <p style="margin:0 0 6px 0;">Tutarı ve ayrıntıları Kashe’de görebilirsin.</p>
   `;
   return {
     subject: `${opts.senderName} sana teklif gönderdi`,
     html: baseLayout({
-      preheader: `Yeni teklif · ${opts.amount}`,
+      preheader: 'Yeni teklif',
       eyebrow: 'Yeni teklif',
       title: 'Sana bir teklif var.',
       bodyHtml,
       ctaText: 'Teklifi gör →',
       ctaUrl: url,
     }),
-    text: `Selam ${opts.recipientName},\n\n${opts.senderName} sana bir teklif gönderdi.\n\nToplam: ${opts.amount}\n\nTeklifi gör: ${url}\n\n— Kashe`,
+    text: `Selam ${opts.recipientName},\n\n${opts.senderName} sana bir teklif gönderdi.\n\nTutarı ve ayrıntıları Kashe'de görebilirsin.\n\nTeklifi gör: ${url}\n\n— Kashe`,
   };
 }
 

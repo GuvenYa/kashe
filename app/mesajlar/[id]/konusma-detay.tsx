@@ -987,6 +987,7 @@ export function KonusmaDetay({
                     bookingId={bookingIdByQuoteId[quote.id] ?? null}
                     talepNoGoster={talepSayisi > 1}
                     conversationId={conversationId}
+                    saticiGorunumu={isProfessional}
                     // Duzeltme 32-C: sozlesme eki teklifin mesaj satirinda tasinir.
                     sozlesme={
                       msg.attachment_path

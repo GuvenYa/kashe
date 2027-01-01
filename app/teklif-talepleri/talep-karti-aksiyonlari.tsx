@@ -14,6 +14,8 @@ type Props = {
   budgetMax: number | null;
   shareBudget: boolean;
   responseDeadline?: string | null;
+  /** Teklif ucreti Asama A: talebin teklif kontenjani doldu (yeni teklif kapali). */
+  kontenjanDolu?: boolean;
 };
 
 export function TalepKartiAksiyonlari({
@@ -25,6 +27,7 @@ export function TalepKartiAksiyonlari({
   budgetMax,
   shareBudget,
   responseDeadline = null,
+  kontenjanDolu = false,
 }: Props) {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
@@ -76,10 +79,10 @@ export function TalepKartiAksiyonlari({
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setModalOpen(true)}
-          disabled={isPending}
+          disabled={isPending || kontenjanDolu}
           className="px-4 py-2 bg-brand-ink text-paper rounded-lg font-mono text-[11px] uppercase tracking-[0.1em] hover:opacity-90 disabled:opacity-50 transition"
         >
-          Teklif ver
+          {kontenjanDolu ? 'Kontenjan doldu' : 'Teklif ver'}
         </button>
         <button
           onClick={handleDecline}

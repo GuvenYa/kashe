@@ -788,6 +788,7 @@ export async function musteriIsleri(
           : null,
         teklifler: satirlar,
         kalanTeklif: kalan,
+        gorulenTeklifler: satirlar.map((x) => x.id),
         kurulus: kurulusAdi(talep.customer_id),
       },
       oncelik: ton === 'vurgu' ? 0 : 1,
@@ -813,19 +814,24 @@ export async function musteriIsleri(
     let ton: IsTonu;
     let onay = false;
     let tutarKaynagi: { total_amount: number; currency: string } | null = enYeni;
+    // Teklif ucreti Asama A: kart tutari bir teklifinse onun kimligi.
+    let tutarTeklifi: string | null = enYeni?.id ?? null;
     if (aktifRez) {
       ({ asama, durum, ton, onay } = rezervasyonDurumu(aktifRez, bugun));
       tutarKaynagi = aktifRez;
+      tutarTeklifi = null;
     } else if (bekleyenler.length > 0) {
       asama = 'bekleyen';
       durum = 'Teklif geldi';
       ton = 'vurgu';
       tutarKaynagi = bekleyenler[0];
+      tutarTeklifi = bekleyenler[0].id;
     } else if (rez) {
       asama = 'sonuclanmayan';
       durum = 'İptal edildi';
       ton = 'soluk';
       tutarKaynagi = rez;
+      tutarTeklifi = null;
     } else if (!enYeni) {
       if (teklifsizAcik(b)) {
         asama = 'bekleyen';
@@ -899,6 +905,10 @@ export async function musteriIsleri(
           satirlar.length > 0
             ? Math.max(0, b.teklifler.length - KART_TEKLIF_SINIRI)
             : 0,
+        gorulenTeklifler: [
+          ...(tutarTeklifi ? [tutarTeklifi] : []),
+          ...satirlar.map((x) => x.id),
+        ],
         kurulus: kurulusAdi(s.customer_id),
       },
       oncelik: ton === 'vurgu' ? 0 : 1,

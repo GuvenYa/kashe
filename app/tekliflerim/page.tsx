@@ -9,6 +9,7 @@ import { KASHE_SAAT_DILIMI } from '@/app/lib/tarih';
 import { etiketle } from '@/app/lib/etkinlik-turu';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
 import { tamAdliKarsiTaraflar, tarafAdi } from '@/app/lib/kamu-adi';
+import { saticininGorulenTeklifleri } from '@/app/lib/teklif-ucreti';
 import {
   formatQuoteAmount,
   getQuoteStatusLabel,
@@ -130,6 +131,9 @@ export default async function TekliflerimPage({
     ...q,
     durum: gorunenDurum(q.status, q.expires_at),
   }));
+
+  // Teklif ucreti Asama A: musterinin tutarini gordugu teklifler (rozet).
+  const gorulenler = await saticininGorulenTeklifleri(supabase, user.id);
 
   // Onaylanan tekliflerin rezervasyonlari (baglanti icin)
   const onaylananIdler = satirlar
@@ -299,6 +303,11 @@ export default async function TekliflerimPage({
                       >
                         {getQuoteStatusLabel(q.durum)}
                       </p>
+                      {q.durum === 'pending' && gorulenler.has(q.id) && (
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] mt-0.5 text-moss">
+                          Müşteri gördü
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-4 mt-2.5 text-sm">

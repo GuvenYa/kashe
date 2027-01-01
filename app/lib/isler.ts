@@ -65,6 +65,12 @@ export type Is = {
   teklifler: IsTeklifi[];
   /** Listede gosterilmeyen teklif sayisi. */
   kalanTeklif: number;
+  /**
+   * Teklif ucreti Asama A: bu kartta TUTARI yazan tekliflerin kimlikleri
+   * (kart basligindaki tutar bir teklifinse o + alttaki teklif satirlari).
+   * Yalniz musteri merkezinde dolar; kart cizilince "musteri gordu" sayilir.
+   */
+  gorulenTeklifler?: string[];
   /** Kurum adina acilan is (ekip uyesi goruyor). */
   kurulus: string | null;
   /**

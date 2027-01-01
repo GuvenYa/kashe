@@ -11,6 +11,7 @@ import {
   type TeklifSozlesmesi,
 } from '../quotes-data';
 import { createQuote } from '../quote-actions';
+import { TeklifUcretiKutusu } from '@/app/components/teklif/teklif-ucreti-kutusu';
 import { createClient } from '@/app/lib/supabase-browser';
 import { getQuoteTemplates } from '@/app/lib/message-templates';
 import { istanbulGunu } from '@/app/lib/tarih';
@@ -253,6 +254,9 @@ export function QuoteModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-5">
+          {/* Teklif ucreti: sira, ucret, kontenjan (Asama A: golge) */}
+          <TeklifUcretiKutusu sohbet={conversationId} />
+
           {/* Fiyat */}
           <div>
             <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-72 block mb-2">

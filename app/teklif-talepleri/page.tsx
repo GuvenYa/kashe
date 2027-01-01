@@ -6,6 +6,7 @@ import { panelKabukProps } from '@/app/lib/panel-kabuk';
 import { TalepKartiAksiyonlari } from './talep-karti-aksiyonlari';
 import { getCachedUser } from '@/app/lib/auth';
 import { talepButceleri } from '@/app/lib/talep-butcesi';
+import { teklifKontenjanlari } from '@/app/lib/teklif-ucreti';
 import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
 import { tamAdliKarsiTaraflar, tarafAdi } from '@/app/lib/kamu-adi';
 import { IptalRozeti } from '@/app/components/ui/iptal-rozeti';
@@ -196,7 +197,7 @@ export default async function TeklifTalepleriPage() {
   // okunur; yanit gelmeyen musteride rozet cizilmez.
   // Duzeltme 44 (Sorular 17-A): musteri adi "Ad S."; tam ad yalniz aralarinda
   // onayli / tamamlanmis rezervasyon olan musteride.
-  const [butceler, iptaller, tamAdlilar] = await Promise.all([
+  const [butceler, iptaller, tamAdlilar, kontenjanlar] = await Promise.all([
     talepButceleri(
       supabase,
       list.filter((r) => r.quote_requests.share_budget).map((r) => r.quote_requests.id)
@@ -206,6 +207,13 @@ export default async function TeklifTalepleriPage() {
       list.map((r) => r.quote_requests.customer_id)
     ),
     tamAdliKarsiTaraflar(supabase),
+    // Teklif ucreti Asama A: yanit bekleyen taleplerde verilen teklif / ust sinir.
+    teklifKontenjanlari(
+      supabase,
+      list
+        .filter((r) => r.status === 'sent' || r.status === 'viewed')
+        .map((r) => r.quote_requests.id)
+    ),
   ]);
   for (const r of list) {
     const b = butceler.get(r.quote_requests.id);
@@ -274,6 +282,10 @@ export default async function TeklifTalepleriPage() {
               ).slice(0, 4);
 
               const iptalSayisi = iptaller.get(req.customer_id);
+              // Teklif ucreti Asama A: "2/5 teklif verildi"; doluysa teklif kapali.
+              const kontenjan = req.status === 'active' ? kontenjanlar.get(req.id) : undefined;
+              const kontenjanDolu =
+                !!kontenjan && !kontenjan.kendi && kontenjan.verilen >= kontenjan.ustSinir;
 
               const budget =
                 req.share_budget && (req.budget_min || req.budget_max)
@@ -343,6 +355,18 @@ export default async function TeklifTalepleriPage() {
                     />
                   )}
 
+                  {kontenjan && (
+                    <p
+                      className={`font-mono text-[11px] mb-3 ${
+                        kontenjanDolu ? 'text-danger' : 'text-ink-72'
+                      }`}
+                    >
+                      {kontenjanDolu
+                        ? `Teklif kontenjanı doldu (${kontenjan.verilen}/${kontenjan.ustSinir})`
+                        : `${kontenjan.verilen}/${kontenjan.ustSinir} teklif verildi`}
+                    </p>
+                  )}
+
                   <div className="pt-3 border-t border-line">
                     <TalepKartiAksiyonlari
                       recipientId={r.id}
@@ -355,6 +379,7 @@ export default async function TeklifTalepleriPage() {
                       budgetMax={req.share_budget ? req.budget_max : null}
                       shareBudget={!!req.share_budget}
                       responseDeadline={req.response_deadline}
+                      kontenjanDolu={kontenjanDolu}
                     />
                   </div>
                 </div>

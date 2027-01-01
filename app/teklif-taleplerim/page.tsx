@@ -6,6 +6,7 @@ import { PanelKabugu, PanelBaslik } from '@/app/components/panel';
 import { panelKabukProps } from '@/app/lib/panel-kabuk';
 import { getCachedUser } from '@/app/lib/auth';
 import { createClient } from '@/app/lib/supabase-server';
+import { teklifGoruldu } from '@/app/lib/teklif-ucreti';
 import { getTeamContext } from '@/app/lib/business-write';
 import { gosterilecekAd } from '@/app/lib/kamu-adi';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
@@ -167,6 +168,12 @@ export default async function TeklifTaleplerimPage() {
           ? 1
           : 0
     );
+
+  // Teklif ucreti Asama A: bu listede tutari yazan teklifler gorulmus olur.
+  await teklifGoruldu(
+    supabase,
+    sohbetTeklifleri.map((q) => q.id)
+  );
 
   /**
    * Kamu ad kurali (Duzeltme 05-E) KISI bazinda: bu profesyonelle onayli ya

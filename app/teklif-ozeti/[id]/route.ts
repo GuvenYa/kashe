@@ -17,6 +17,7 @@
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@/app/lib/supabase-server';
+import { teklifGoruldu } from '@/app/lib/teklif-ucreti';
 import { getTeamContext } from '@/app/lib/business-write';
 import { gosterilecekAd } from '@/app/lib/kamu-adi';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
@@ -170,6 +171,8 @@ export async function GET(
   const rezervasyonVar = (rezervasyonlar ?? []).length > 0;
   const saglayiciTarafi = konusma.professional_id === user.id || atanmis;
   const musteriTarafi = konusma.customer_id === user.id || kurumUyesi;
+  // Teklif ucreti Asama A: ozet belgesi tutari icerir; musteri actiysa gorulmustur.
+  if (musteriTarafi) await teklifGoruldu(supabase, [teklif.id]);
   const saglayiciAdi = tarafAdi(
     konusma.professional,
     rezervasyonVar || saglayiciTarafi,

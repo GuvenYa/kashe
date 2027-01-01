@@ -1,10 +1,10 @@
 # 59 - Teklif ucreti: veritabani ve ekran tasarimi
 
-Yazim: 1 Ocak 2027. Son guncelleme: 1 Ocak 2027 (Asama A gocu ve testleri).
+Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (Asama A ekranlari).
 
-Durum: Asama A'nin VERITABANI kismi yazildi ve yerel test veritabaninda
-sinandi (dalda; Sahne ve uretime uygulanmadi). Asama A ekranlari ve Asama B
-yazilmadi. Is kurallarinin gerekcesi ve Armut karsilastirmasi "Armut'un gelir
+Durum: Asama A'nin veritabani kismi ve ekranlari yazildi (dalda; Sahne ve
+uretime uygulanmadi). Veritabani yerel test veritabaninda sinandi; ekranlar
+tarayicida DENENMEDI (iki veritabani da kapali). Asama B yazilmadi. Is kurallarinin gerekcesi ve Armut karsilastirmasi "Armut'un gelir
 modeli ve Kashe teklif ucreti onerisi" belgesindedir.
 
 ## 1. Kurallar
@@ -77,8 +77,13 @@ Icteki yuvarlama kusurat hatasini giderir (57,4999 -> 57,50 -> 60).
 - Musteri teklif TUTARINI bes yerde gorur: `/teklif-taleplerim` (liste),
   `/teklif-taleplerim/[id]`, `/mesajlar/[id]`, `/etkinliklerim`,
   `/teklif-ozeti/[id]`.
-- Bildirim e-postasi (`send-message-notification`) tutar icermiyor; boyle
-  kalmali, yoksa musteri teklifi "gormeden" fiyati ogrenir.
+- Bildirimler ve tutar. Mesaj bildirimi e-postasi
+  (`send-message-notification`) ve uygulama ici bildirim tutar icermez.
+  DUZELTME (2 Ocak 2027): bu belgenin ilk surumu "bildirim e-postasi tutar
+  icermiyor" diyordu; eksikti. Sohbet ici teklifin musteriye giden e-postasi
+  (`newQuoteEmail`) ve anlik bildirimi tutari YAZIYORDU. Ikisinden de tutar
+  kaldirildi: musteri tutari uygulamada gorur, yoksa teklifi "gormeden"
+  fiyati ogrenirdi ve gorulme olcumu anlamsiz kalirdi.
 - Mesaj suzgeci (`app/lib/message-validation.ts`) telefon, e-posta ve IBAN
   paylasimini her asamada engeller. Telefon yalniz onayli ya da tamamlanmis
   rezervasyonda gorunur (`app/mesajlar/[id]/page.tsx`, iletisim kapisi).
@@ -260,25 +265,51 @@ Asama B'de kapi, o sohbetteki ucret `kesildi` oldugunda da acilir: telefon
 gorunur ve mesaj suzgeci o sohbette devre disi kalir. Ucret kesilmeden once
 suzgec aynen calisir; boylece ucret odenmeden iletisim kurulamaz.
 
-## 7. Ekranlar (yazilmadi)
+## 7. Ekranlar (Asama A - yazildi, tarayicida denenmedi)
+
+Ortak parcalar: `app/lib/teklif-ucreti.ts` (uc RPC'nin sarmalayicisi; hesap
+yok), `app/lib/teklif-ucreti-actions.ts` (onizleme icin sunucu eylemi),
+`app/components/teklif/teklif-ucreti-kutusu.tsx` (ucret kutusu). RPC hata
+verirse kutu cizilmez ve teklif akisi etkilenmez.
 
 Saglayici:
 
-- `submitOffer`: teklife `quote_request_id` yazar; sohbeti acmadan once
-  `teklif_ucreti_onizle` ile kontenjana bakar; `TU001` icin Turkce mesaj.
-- Teklif ver penceresi: "Bu talebe 2 teklif verildi, seninki 3. olacak.
-  Ucret 260 TL." Ucretsiz donemde: "Bu teklifin ucreti 260 TL olacakti;
-  lansman doneminde ucretsiz." Altinda musteri hakkinda iki satir.
-- `/teklif-talepleri` kartlari: "2/5 teklif verildi"; kontenjan dolduysa
-  "Teklif kontenjani doldu" (`teklif_kontenjanlari`).
-- `/islerim`: teklifin yaninda "Musteri gordu" rozeti.
-- `/bakiye` (Asama B): bakiye, ayrilan tutar, hareketler, yukle, geri iste.
+- `submitOffer` (`app/teklif-topla/actions.ts`): teklife `quote_request_id`
+  yazar; sohbeti acmadan once kontenjana bakar; `TU001` icin Turkce mesaj.
+  Sutun yoksa (goc uygulanmamis ortam, `PGRST204`) talep bagi olmadan
+  yeniden dener.
+- Teklif ver penceresi ve sohbet ici teklif penceresi: ucret kutusu. Ornek:
+  "Bu talebe 2 teklif verildi; seninki 3. olacak. En cok 5 teklif kabul
+  edilir. Bu teklifin ucreti 260 TL olacakti. Lansman doneminde teklif vermek
+  ucretsiz." Altinda ucretin dayanagi ve musteri hakkinda bir satir.
+  Kontenjan doluysa gonder dugmesi kapanir.
+- `/teklif-talepleri` kartlari: "2/5 teklif verildi"; doluysa "Teklif
+  kontenjani doldu (5/5)" ve dugme "Kontenjan doldu".
+- "Musteri gordu": `/tekliflerim` (bekleyen teklifte rozet), `/islerim`
+  (durum satirinda), sohbetteki teklif karti (saglayici tarafi).
+- `/bakiye` (Asama B, yazilmadi).
 
-Musteri: ucretle ilgili hicbir sey gormez. Tutarin gosterildigi bes sayfa
-sunucu tarafinda `teklif_goruldu` cagirir.
+Musteri: ucretle ilgili hicbir sey gormez. `teklif_goruldu` su bes yerde
+sunucu tarafinda cagrilir ve yalniz TUTARI CIZILEN teklifleri isaretler:
 
-Yonetici `/admin/teklif-ucretleri`: ozet (`teklif_ucreti_ozeti`), ucretsiz
-donem bitis tarihi ve diger ayarlar, kategori referans tutarlari.
+| Sayfa | Isaretlenen teklifler |
+| --- | --- |
+| `/teklif-taleplerim` | "Sohbetlerden gelen teklifler" listesindekiler |
+| `/teklif-taleplerim/[id]` | Karsilastirma sayfasindaki teklifler |
+| `/mesajlar/[id]` | Sohbetteki teklif kartlari (musteri tarafi acinca) |
+| `/etkinliklerim` | Secili sekmede cizilen kartlardaki teklifler |
+| `/teklif-ozeti/[id]` | Ozet belgesinin teklifi (musteri tarafi acinca) |
+
+`/etkinliklerim/[id]` teklif tutari gostermez (yalniz rezervasyon ve teklif
+dosyasi); orada cagri yoktur.
+
+Kisit: bu sayfalara `prefetch={true}` ile baglanti verilmemeli. Tam on
+yukleme sayfayi calistirir ve teklif acilmadan goruldu sayilir. Varsayilan
+on yukleme kok `app/loading.tsx` sinirinda durur, sayfayi calistirmaz.
+
+Yonetici `/admin/teklif-ucretleri`: ozet (`teklif_ucreti_ozeti`, son 30
+gun), ucretsiz donemin son gunu ve diger ayarlar, kademeler (salt okunur),
+elle yazilan kategori referans tutarlari. Menude "Teklif ucretleri".
 
 ## 8. Testler (Asama A)
 
@@ -307,8 +338,13 @@ tohumlari) alinan sonuclar:
 
 Sinir: Sahne ve uretim veritabanlari kapali oldugu icin goc Supabase
 uzerinde denenmedi; yerel ortam Supabase'in `auth`, `storage`, `cron` ve
-`net` semalarini taklit eder. Ekranlar yazilmadigi icin uygulama tarafinda
-hicbir sey denenmedi.
+`net` semalarini taklit eder.
+
+Ekranlar (2 Ocak 2027): tsc 0 hata; eslint 0 hata (degisen ve yeni 30
+dosya; 3 uyari bu turdan once de vardi). Uygulamanin okudugu RPC alanlari
+yerel veritabanindaki gercek ciktilarla karsilastirildi (onizleme, kontenjan,
+ozet, ayar): alan adlari ve tipleri ayni. Sayfalar TARAYICIDA DENENMEDI;
+onizleme turunda denenecek (belge 58).
 
 Asama B icin test plani (yazilacak): bakiye yetersizse teklif reddedilir;
 gorulmeyen teklif suresi dolunca `serbest`; talep iadesi; defter satiri
@@ -329,12 +365,9 @@ ust siniri, ajansin yanit bicimi - bkz. bolum 1.
 
 ## 10. Siradaki adimlar
 
-1. Asama A ekranlari (bolum 7): `submitOffer` baglantisi, teklif ver
-   penceresi, talep kartlari, "Musteri gordu" rozeti, yonetici sayfasi; bes
-   sayfaya `teklif_goruldu` cagrisi.
-2. Canliya cikista: goc diger yedi gocle birlikte uygulanir
-   (`58-canliya-alma-sirasi.md`). Ucretsiz donemin bitis tarihi (canliya
-   cikis + 3 ay) yonetici sayfasindan yazilir; yazilana kadar ucretsiz donem
-   acik sayilir.
-3. Canliya cikistan sonra ilk ay sonunda olcumler finansal modele yazilir.
-4. Asama B: acik sorular yanitlandiktan sonra.
+1. Canliya cikista: goc diger yedi gocle birlikte uygulanir; ekranlar
+   onizleme turunda denenir (`58-canliya-alma-sirasi.md`). Ucretsiz donemin
+   son gunu (canliya cikis + 3 ay) `/admin/teklif-ucretleri` sayfasindan
+   yazilir; yazilana kadar ucretsiz donem acik sayilir.
+2. Canliya cikistan sonra ilk ay sonunda olcumler finansal modele yazilir.
+3. Asama B: acik sorular yanitlandiktan sonra.

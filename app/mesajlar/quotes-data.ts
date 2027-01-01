@@ -38,6 +38,8 @@ export type Quote = {
   location?: string | null;
   /** Duzeltme 12-B: sohbetteki talep numarasi (ayni profesyonelle kacinci is). */
   request_no?: number;
+  /** Teklif ucreti Asama A: musterinin tutari uygulamada ilk gordugu an. */
+  first_viewed_at?: string | null;
 };
 
 export type Booking = {

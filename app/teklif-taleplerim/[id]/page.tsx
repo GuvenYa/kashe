@@ -2,6 +2,7 @@ import { KASHE_SAAT_DILIMI } from '@/app/lib/tarih';
 import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/app/lib/supabase-server';
+import { teklifGoruldu } from '@/app/lib/teklif-ucreti';
 import { gosterilecekAd } from '@/app/lib/kamu-adi';
 import { TopNav } from '@/app/components/sections/top-nav';
 import {
@@ -247,6 +248,9 @@ export default async function TeklifKarsilastirPage({
   // (merkez kartiyla ayni soz: "Iptal edildi"). Aktif bir rezervasyonu varsa
   // iptal sayilmaz (iptal sonrasi yeniden anlasma).
   const secilenTeklifIdleri = Object.values(quotesByConv).map((q) => q.id);
+  // Teklif ucreti Asama A: karsilastirma sayfasinda tutari yazan teklifler
+  // gorulmus olur (talep sahibi ya da kurum ekibi uyesi).
+  await teklifGoruldu(supabase, secilenTeklifIdleri);
   const iptalTeklifler = new Set<string>();
   if (secilenTeklifIdleri.length > 0) {
     const { data: rezler, error: rezHatasi } = await supabase

@@ -24,6 +24,7 @@ import {
 import { sendPushToUser } from '@/app/lib/push-server';
 import { bildirimAdi } from '@/app/lib/kamu-adi';
 import { formatQuoteAmount as fmtPush } from './quotes-data';
+import { KONTENJAN_DOLU_KODU } from '@/app/lib/teklif-ucreti';
 
 type CreateQuoteInput = {
   conversationId: string;
@@ -286,6 +287,15 @@ export async function createQuote(
     if (sozlesme) {
       await supabase.storage.from(SOZLESME_KOVASI).remove([sozlesme.path]);
     }
+    // Teklif ucreti Asama A: sohbetteki teklif musterinin acik talebine
+    // baglandiysa ve o talebin kontenjani dolduysa veritabani reddeder.
+    if (quoteError?.code === KONTENJAN_DOLU_KODU) {
+      return {
+        success: false,
+        error:
+          'Bu müşterinin teklif talebinin kontenjanı doldu; yeni teklif kabul edilmiyor.',
+      };
+    }
     return {
       success: false,
       error: 'Teklif oluşturulamadı: ' + (quoteError?.message ?? 'bilinmeyen'),
@@ -334,9 +344,7 @@ export async function createQuote(
       supabase,
       input.conversationId,
       conv.customer_id,
-      conv.professional_id,
-      quote.total_amount,
-      quote.currency ?? 'TRY'
+      conv.professional_id
     );
   } catch (e) {
     console.error('[mail:new-quote]', e);
@@ -551,9 +559,7 @@ async function notifyNewQuote(
   supabase: any,
   conversationId: string,
   customerId: string,
-  professionalId: string,
-  totalAmount: number,
-  currency: string
+  professionalId: string
 ): Promise<void> {
   try {
     const [{ data: customerProfile }, { data: proProfile }, toEmail] =
@@ -581,12 +587,11 @@ async function notifyNewQuote(
         ? customerProfile.company_name
         : customerProfile?.full_name || '';
 
-    const formattedAmount = formatQuoteAmount(totalAmount, currency);
-
+    // Teklif ucreti: tutar e-postada ve anlik bildirimde YAZMAZ. Musteri
+    // tutari uygulamada gorur; gorulme kaydi ucretin dayanagidir (belge 59).
     const template = newQuoteEmail({
       recipientName,
       senderName,
-      amount: formattedAmount,
       conversationId,
     });
 
@@ -604,7 +609,7 @@ async function notifyNewQuote(
     // Web push — müşteriye anlık teklif bildirimi
     await sendPushToUser(customerId, {
       title: `${senderName} sana teklif gönderdi`,
-      body: `${formattedAmount} tutarında yeni bir teklif aldın.`,
+      body: 'Yeni bir teklif aldın. Tutarı görmek için aç.',
       url: `/mesajlar/${conversationId}`,
       tag: `quote-${conversationId}`,
     });

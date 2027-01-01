@@ -11,6 +11,7 @@ import type { Is, IsAsamasi, IsTeklifi, IsTonu } from '@/app/lib/isler';
 import { BRIEF_TERCIH_UYE_ADI, briefKonumu } from '@/app/lib/brief-anahtarlari';
 import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
 import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
+import { saticininGorulenTeklifleri } from '@/app/lib/teklif-ucreti';
 import {
   birimleriKur,
   gorunenDurum,
@@ -214,6 +215,8 @@ export async function saticiIsleri(
   );
   const sohbetListesi = (sohbetSonuc.data ?? []) as unknown as SaticiSohbeti[];
   const teklifListesi = (teklifSonuc.data ?? []) as unknown as IsTeklifSatiri[];
+  // Teklif ucreti Asama A: musterinin tutarini gordugu teklifler.
+  const gorulenTeklifler = await saticininGorulenTeklifleri(supabase, userId);
   // Teklif sekli rezervasyonlar (FAZ 7c, `quote_id` bos) kurulus yuzeylerinde.
   const rezListesi = ((rezSonuc.data ?? []) as unknown as IsRezervasyonu[]).filter(
     (r) => !!r.quote_id
@@ -306,7 +309,9 @@ export async function saticiIsleri(
     if (bekleyenler.length > 0) {
       return {
         asama: 'teklif',
-        durum: 'Yanıt bekleniyor',
+        durum: gorulenTeklifler.has(bekleyenler[0].id)
+          ? 'Yanıt bekleniyor · müşteri gördü'
+          : 'Yanıt bekleniyor',
         ton: 'notr',
         tamamla: false,
         acilanRez: null,
@@ -367,7 +372,10 @@ export async function saticiIsleri(
         id: t.id,
         kimden: `${gunAyMetni(t.created_at) ?? ''} tarihli teklif`.trim(),
         tutar: formatQuoteAmount(t.total_amount, t.currency),
-        durum: iptal ? 'İptal edildi' : getQuoteStatusLabel(d),
+        durum: iptal
+          ? 'İptal edildi'
+          : getQuoteStatusLabel(d) +
+            (d === 'pending' && gorulenTeklifler.has(t.id) ? ' · müşteri gördü' : ''),
         ton: iptal || (d !== 'pending' && d !== 'accepted') ? 'soluk' : d === 'pending' ? 'notr' : 'olumlu',
         href: `/mesajlar/${t.conversation_id}`,
       };

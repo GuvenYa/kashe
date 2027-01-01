@@ -37,6 +37,8 @@ type QuoteCardProps = {
   conversationId?: string;
   /** Profesyonelin teklife ekledigi sozlesme dosyasi (yoksa null). */
   sozlesme?: TeklifSozlesmesi | null;
+  /** Teklif ucreti Asama A: saglayici tarafinda "Musteri gordu" yazilir. */
+  saticiGorunumu?: boolean;
 };
 
 export function QuoteCard({
@@ -47,6 +49,7 @@ export function QuoteCard({
   talepNoGoster = false,
   conversationId,
   sozlesme = null,
+  saticiGorunumu = false,
 }: QuoteCardProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -177,6 +180,12 @@ export function QuoteCard({
             )}
           </div>
         </div>
+
+        {saticiGorunumu && quote.first_viewed_at && (
+          <p className="px-5 pb-3 -mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-moss">
+            Müşteri gördü
+          </p>
+        )}
 
         {/* Tarih / saat / yer (Duzeltme 12-A) */}
         {(tarihMetni || saatMetni || yerMetni) && (

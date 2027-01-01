@@ -144,11 +144,23 @@ revizyon-a maddeleri:
 - `/kazanclarim`: iki kart (toplam kazanc, tamamlanan is), tabloda tek tutar
   sutunu. `/profil`: gelir kutularinda "net" ibaresi yok.
 - `/premium`: sure seciminde yalniz 1 ay ve 3 ay; varsayilan 3 ay.
-- Teklif akisi (teklif ucreti gocu sonrasi, Sahne fikstur hesaplariyla):
-  saglayici acik bir Teklif Topla talebine teklif verir; teklif gider, talep
-  "teklif verildi" gorunur. Ayni saglayici sohbetten duzeltilmis teklif
-  gonderir. Musteri teklifi `/teklif-taleplerim` ve sohbette gorur, kabul
-  eder; rezervasyon olusur.
+
+Teklif ucreti (Asama A; Sahne fikstur hesaplariyla, ayrinti belge 59 bolum 7):
+
+- Saglayici `/teklif-talepleri`: yanit bekleyen talep kartinda "0/5 teklif
+  verildi" yazar. "Teklif ver" penceresinde ucret kutusu cikar (kacinci
+  teklif, "olacakti" ucreti, ucretin dayanagi, musteri satiri).
+- Teklif gider; kart "Teklifi gor" olur. Ayni saglayici sohbetten duzeltilmis
+  teklif gonderir: kutu "daha once teklif verdin" der.
+- Musteri teklifi `/teklif-taleplerim` ve sohbette gorur. Sonra saglayici
+  tarafinda `/tekliflerim`, `/islerim` ve sohbetteki teklif kartinda "Musteri
+  gordu" cikar. Musteri sayfalarinda ucretle ilgili hicbir sey gorunmez.
+- Musteri teklifi kabul eder; rezervasyon olusur (teklif akisi bozulmadi).
+- `/admin/teklif-ucretleri` acilir: ozet, ayarlar, kademeler. Yalniz
+  goruntuleme: Sahne'deki tek yonetici Fahri'nin rehber hesabidir; kaydet
+  dugmelerine basilmaz.
+- Sohbet ici teklifin musteriye giden e-postasinda ve anlik bildiriminde
+  tutar yazmaz (sablon koddan okunur; gercek adrese e-posta gonderilmez).
 
 ### 4. Uretim veritabani
 
@@ -204,7 +216,9 @@ Girissiz: ana sayfa, `/fiyatlandirma`, `/yardim`, `/ilanlar`, `/uye-ol`.
 Ilan ayrinti ve profil sayfalari (`/p/<id>`) acilmaz.
 
 Guven yonetici hesabiyla `/admin/kullanim` sayfasini acar ve test hesaplarini
-isaretler. Uretime SQL ile veri yazilmaz.
+isaretler. Sonra `/admin/teklif-ucretleri` sayfasinda "Ucretsiz donemin son
+gunu" alanina canliya cikis + 3 ay tarihini yazar ve kaydeder. Uretime SQL
+ile veri yazilmaz.
 
 ### 8. Sahne'ye geri baglan
 
@@ -239,9 +253,8 @@ git checkout revizyon-a
   baslayacagi gun bu tarihten 3 ay sonradir. O gune kadar teklif ucreti kodu,
   odeme kurulusu sozlesmesi, bakiye ve fatura akisi ile hukuk metinleri hazir
   olmalidir.
-- Ucretsiz donemin bitis tarihi (canliya cikis + 3 ay)
-  `offer_fee_settings.free_until` alanina yonetici sayfasindan yazilir; sayfa
-  Asama A ekranlariyla gelir. Yazilana kadar ucretsiz donem acik sayilir.
+- Ucretsiz donemin son gunu (canliya cikis + 3 ay) `/admin/teklif-ucretleri`
+  sayfasindan yazilir (adim 7). Yazilana kadar ucretsiz donem acik sayilir.
   Uretime SQL ile yazilmaz.
 - Premium lansman kampanyasi da 3 aydir (`LANSMAN_UCRETSIZ_AY`).
 - Canli acildiktan sonra: R10.3 yedekten geri yukleme denemesi, R6.2

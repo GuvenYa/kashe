@@ -1,4 +1,5 @@
 import { createClient } from '@/app/lib/supabase-server';
+import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 import {
   PanelBaslik,
   PanelKart,
@@ -22,7 +23,7 @@ import { TestHesabiYonetimi } from './test-hesabi-yonetimi';
  * VERI KAYNAGI iki RPC'dir: `kullanim_raporu(p_hafta)` ve (Revizyon R12.2)
  * `kayit_kaynagi_raporu()`; tablolar buradan DOGRUDAN sorgulanmaz. Test hesaplari ve yonetici hesaplari sayilara girmez.
  *
- * ERISIM KORUMASI `app/admin/layout.tsx`'te; burada ikinci bir kontrol YOK.
+ * ERISIM: ilk satir `yoneticiKapisi()` (Guvenlik 09 kurali: her admin sayfasi).
  * RPC de yonetici degilse 42501 doner ve o durum asagida anlasilir bir
  * cumleye cevrilir.
  */
@@ -76,6 +77,7 @@ function kaynakSatirlari(
 }
 
 export default async function KullanimRaporuSayfasi() {
+  await yoneticiKapisi();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('kullanim_raporu', {
     p_hafta: HAFTA_SAYISI,

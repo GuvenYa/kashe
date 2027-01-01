@@ -74,6 +74,47 @@ const BIRINCIL_DUGME =
 const IKINCIL_DUGME =
   'inline-flex items-center gap-2 px-4 py-2.5 border border-line-strong text-ink rounded-lg font-display font-semibold text-sm hover:border-brand-ink hover:text-brand-ink transition-colors whitespace-nowrap';
 
+/**
+ * Sekme secimi ve cizilen kartlar. Bilesen ve `merkezdeGorulenTeklifler`
+ * AYNI kurali kullansin diye tek yerde.
+ */
+function merkezSecimi(veri: MusteriIsleri, sekme: string | undefined) {
+  const { isler } = veri;
+  const sayi: Record<IsAsamasi, number> = {
+    bekleyen: 0,
+    teklif: 0,
+    yaklasan: 0,
+    tamamlanan: 0,
+    sonuclanmayan: 0,
+  };
+  for (const is of isler) sayi[is.asama] += 1;
+
+  // Sonuclanmayan sekmesi yalniz doluysa (Fahri'nin uc sekmesi sade kalsin).
+  const asamalar: IsAsamasi[] = ['bekleyen', 'yaklasan', 'tamamlanan'];
+  if (sayi.sonuclanmayan > 0) asamalar.push('sonuclanmayan');
+
+  // Adres secmediyse ilk dolu sekme acilir.
+  const secili: IsAsamasi =
+    asamaMi(sekme) && asamalar.includes(sekme)
+      ? sekme
+      : (asamalar.find((a) => sayi[a] > 0) ?? 'bekleyen');
+
+  const secilenler = isler.filter((is) => is.asama === secili);
+  const gosterilen = secilenler.slice(0, GOSTERIM_SINIRI);
+  return { sayi, asamalar, secili, secilenler, gosterilen };
+}
+
+/**
+ * Teklif ucreti Asama A: secili sekmede cizilen kartlarda TUTARI yazan
+ * tekliflerin kimlikleri. Sayfa bunlari "musteri gordu" diye isaretler.
+ */
+export function merkezdeGorulenTeklifler(
+  veri: MusteriIsleri,
+  sekme: string | undefined
+): string[] {
+  return merkezSecimi(veri, sekme).gosterilen.flatMap((is) => is.gorulenTeklifler ?? []);
+}
+
 export function MusteriMerkezi({
   veri,
   sekme,
@@ -97,28 +138,8 @@ export function MusteriMerkezi({
   kurum?: { id: string; name: string } | null;
 }) {
   const { isler, ozet } = veri;
-  const sayi: Record<IsAsamasi, number> = {
-    bekleyen: 0,
-    teklif: 0,
-    yaklasan: 0,
-    tamamlanan: 0,
-    sonuclanmayan: 0,
-  };
-  for (const is of isler) sayi[is.asama] += 1;
-
-  // Sonuclanmayan sekmesi yalniz doluysa (Fahri'nin uc sekmesi sade kalsin).
-  const asamalar: IsAsamasi[] = ['bekleyen', 'yaklasan', 'tamamlanan'];
-  if (sayi.sonuclanmayan > 0) asamalar.push('sonuclanmayan');
-
-  // Adres secmediyse ilk dolu sekme acilir.
-  const secili: IsAsamasi =
-    asamaMi(sekme) && asamalar.includes(sekme)
-      ? sekme
-      : (asamalar.find((a) => sayi[a] > 0) ?? 'bekleyen');
-
-  const secilenler = isler.filter((is) => is.asama === secili);
+  const { sayi, asamalar, secili, secilenler, gosterilen } = merkezSecimi(veri, sekme);
   const bosMetin = (ajans && AJANS_BOS_METIN[secili]) || BOS_METIN[secili];
-  const gosterilen = secilenler.slice(0, GOSTERIM_SINIRI);
   const hicYok = isler.length === 0;
 
   const dikkat = (metin: string) => (

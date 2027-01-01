@@ -66,6 +66,12 @@ function adminMenusu(acikItiraz: number): PanelMenuGrubu[] {
         { href: '/admin/zeka', etiket: 'Zeka', ikon: 'zeka' },
         // Revizyon R13.2: test hesaplari disarida tutulan haftalik kullanim raporu.
         { href: '/admin/kullanim', etiket: 'Kullanım', ikon: 'istatistik' },
+        // Teklif ucreti Asama A: golge ucret ozeti, ucretsiz donem ve ayarlar.
+        {
+          href: '/admin/teklif-ucretleri',
+          etiket: 'Teklif ücretleri',
+          ikon: 'istatistik',
+        },
       ],
     },
     {

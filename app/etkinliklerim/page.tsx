@@ -11,7 +11,8 @@ import {
   musteriMerkeziAcik,
 } from '@/app/lib/musteri-merkezi';
 import { musteriIsleri } from './musteri-isleri';
-import { MusteriMerkezi } from './musteri-merkezi';
+import { MusteriMerkezi, merkezdeGorulenTeklifler } from './musteri-merkezi';
+import { teklifGoruldu } from '@/app/lib/teklif-ucreti';
 
 export const metadata = {
   title: 'Etkinliklerim — Kashe',
@@ -95,6 +96,8 @@ export default async function EtkinliklerimPage({
       // Duzeltme 19-A: ajansin kendi hesabi (ajans panelinden acildi).
       ajansPanelindeEtkinlikMerkezi(),
     ]);
+    // Teklif ucreti Asama A: secili sekmede tutari cizilen teklifler gorulmus olur.
+    await teklifGoruldu(supabase, merkezdeGorulenTeklifler(veri, sekme));
     return (
       <PanelKabugu {...merkezKabugu}>
         <MusteriMerkezi veri={veri} sekme={sekme} kurum={kurum} ajans={ajans} />

@@ -389,3 +389,43 @@ kapali. Yerel ortam `auth`, `storage`, `cron`, `net` semalarini taklit eder.
 Asama A ekranlari (`submitOffer` baglantisi, teklif ver penceresi, talep
 kartlari, "Musteri gordu" rozeti, `/admin/teklif-ucretleri`, bes sayfada
 `teklif_goruldu` cagrisi) ve Asama B (bakiye, tahsilat, iade).
+
+## Teklif ucreti Asama A: ekranlar (2 Ocak 2027)
+
+Ayrinti: `59-teklif-ucreti-tasarimi.md` bolum 7. Goc degismedi; bu turda
+yalniz uygulama kodu yazildi.
+
+### Ne eklendi
+
+- `app/lib/teklif-ucreti.ts`, `teklif-ucreti-actions.ts`,
+  `teklif-ucreti-ozeti.ts`: RPC sarmalayicilari, onizleme eylemi, yonetici
+  ozeti tipleri. Ucret ve kontenjan hesabi veritabaninda; uygulamada hesap
+  yok.
+- `app/components/teklif/teklif-ucreti-kutusu.tsx`: teklif ver penceresinde
+  ve sohbet ici teklif penceresinde ucret kutusu.
+- `app/admin/teklif-ucretleri/` (sayfa, iki form, eylemler) ve menude
+  "Teklif ucretleri".
+
+### Ne degisti
+
+- `submitOffer`: teklife talep bagi (`quote_request_id`) yazar; sohbeti
+  acmadan once kontenjana bakar; kontenjan hatasi Turkce mesaj verir; sutun
+  yoksa talep bagi olmadan yeniden dener.
+- `/teklif-talepleri`: kartta "2/5 teklif verildi"; doluysa dugme kapali.
+- "Musteri gordu": `/tekliflerim`, `/islerim`, sohbetteki teklif karti.
+- Musteri tarafindaki bes yerde `teklif_goruldu` cagrisi (yalniz tutari
+  cizilen teklifler).
+- Sohbet ici teklifin e-postasindan ve anlik bildiriminden TUTAR kaldirildi
+  (`newQuoteEmail`, `notifyNewQuote`). Gerekce: musteri tutari uygulamada
+  gormeli; yoksa gorulme olcumu anlamsiz kalir. Belge 59'un ilk surumundeki
+  "bildirim e-postasi tutar icermiyor" tespiti eksikti; duzeltildi.
+- `/admin/kullanim`: ilk satira `yoneticiKapisi()` eklendi (Guvenlik 09
+  kurali her admin sayfasinda bu cagriyi ister; sayfada yoktu).
+
+### Yerel dogrulama
+
+tsc 0 hata; eslint 0 hata (30 dosya; 3 uyari onceden vardi). Uygulamanin
+okudugu RPC alanlari yerel veritabanindaki gercek ciktilarla karsilastirildi.
+
+Sinir: sayfalar tarayicida DENENMEDI (iki veritabani da kapali). Onizleme
+turunda denenecek maddeler `58-canliya-alma-sirasi.md` icinde.

@@ -20,6 +20,11 @@ import { gorunenEtkinlikId } from '@/app/lib/eventspec-server';
 import { talepButceleri } from '@/app/lib/talep-butcesi';
 import { istanbulGunu } from '@/app/lib/tarih';
 import { teklifYonlendirmeleri } from '@/app/lib/teklif-yonlendirme';
+import {
+  KONTENJAN_DOLU_KODU,
+  KONTENJAN_DOLU_METNI,
+  teklifUcretiOnizle,
+} from '@/app/lib/teklif-ucreti';
 
 type ActionResult<T = void> =
   | { success: true; data?: T }
@@ -411,6 +416,14 @@ export async function submitOffer(
   // teklif onaylaninca dogacak rezervasyon yeri buradan alir.
   const talepKonumu = briefKonumu(request.brief_data);
 
+  // Teklif ucreti Asama A: kontenjan doluysa sohbet acilmadan ve sistem
+  // karti yazilmadan durulur (veritabani teklifi zaten reddeder: TU001).
+  // Onizleme alinamazsa akis surer; kurali veritabani uygular.
+  const ucretOnizleme = await teklifUcretiOnizle(supabase, { alici: recipient.id });
+  if (ucretOnizleme && ucretOnizleme.dolu && !ucretOnizleme.mevcut) {
+    return { success: false, error: KONTENJAN_DOLU_METNI };
+  }
+
   let conversationId: string;
 
   const { data: existingConv } = await supabase
@@ -524,27 +537,42 @@ export async function submitOffer(
     butceMax != null &&
     input.total_amount > butceMax;
 
-  const { data: quote, error: quoteError } = await supabase
+  const teklifSatiri = {
+    conversation_id: conversationId,
+    sender_id: user.id,
+    total_amount: input.total_amount,
+    services_description: input.services_description.trim(),
+    cancellation_policy: input.cancellation_policy?.trim() || null,
+    expires_at: expiresAt,
+    status: 'pending',
+    over_budget: overBudget,
+    // Duzeltme 12-A: teklif talebin tarihini tasir (gecmis tarih yazilmaz)
+    event_date:
+      request.event_date && request.event_date >= istanbulGunu()
+        ? request.event_date
+        : null,
+  };
+  // Teklif ucreti Asama A: teklif, yanitladigi talebi tasir; veritabani
+  // dogrular, sirayi ve kontenjani buna gore uygular.
+  let { data: quote, error: quoteError } = await supabase
     .from('quotes')
-    .insert({
-      conversation_id: conversationId,
-      sender_id: user.id,
-      total_amount: input.total_amount,
-      services_description: input.services_description.trim(),
-      cancellation_policy: input.cancellation_policy?.trim() || null,
-      expires_at: expiresAt,
-      status: 'pending',
-      over_budget: overBudget,
-      // Duzeltme 12-A: teklif talebin tarihini tasir (gecmis tarih yazilmaz)
-      event_date:
-        request.event_date && request.event_date >= istanbulGunu()
-          ? request.event_date
-          : null,
-    })
+    .insert({ ...teklifSatiri, quote_request_id: request.id })
     .select('id')
     .single();
+  // Goc uygulanmamis veritabaninda sutun yoktur (PGRST204): talep bagi
+  // olmadan yeniden denenir; veritabani talebi kendisi bulur.
+  if (quoteError?.code === 'PGRST204') {
+    ({ data: quote, error: quoteError } = await supabase
+      .from('quotes')
+      .insert(teklifSatiri)
+      .select('id')
+      .single());
+  }
 
   if (quoteError || !quote) {
+    if (quoteError?.code === KONTENJAN_DOLU_KODU) {
+      return { success: false, error: KONTENJAN_DOLU_METNI };
+    }
     return {
       success: false,
       error: 'Teklif oluşturulamadı: ' + (quoteError?.message ?? 'bilinmeyen'),
