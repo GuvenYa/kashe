@@ -62,7 +62,7 @@ export function FooterCTA({
       altMetin={
         girisli
           ? "Profilini güncel tut, teklif topla, gelen talepleri yanıtla — hepsi tek yerde."
-          : "Ücretsiz hesap aç, profilini oluştur, hizmet ver ya da ihtiyacın olan profesyoneli bul. Lansman döneminde komisyonsuz; sonrasında yalnız tamamlanan işten."
+          : "Ücretsiz hesap aç, profilini oluştur, hizmet ver ya da ihtiyacın olan profesyoneli bul. Kashe işlerden komisyon almaz."
       }
     >
       <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

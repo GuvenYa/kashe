@@ -55,7 +55,7 @@ import {
 import { VurguEtiketi } from '@/app/components/ui/vurgu-etiketi';
 import { selamlama } from '@/app/lib/tarih';
 import { panelGunBugun, ayAraligi } from '@/app/lib/panel-gosterge-data';
-import { calcCommission, formatTRY } from '@/app/lib/premium';
+import { formatTRY } from '@/app/lib/premium';
 import { banaAtananGorevler } from '@/app/lib/gorev-data';
 import { gorevDurumEtiketi } from '@/app/lib/gorevler';
 import {
@@ -494,7 +494,7 @@ export default async function ProfilPage() {
         !!b.event_date &&
         b.event_date.slice(0, 10) >= bugunGun
     ).length;
-    // "Bu ay kazanc" = TAMAMLANMIS islerin NET'i (komisyon dusulmus).
+    // "Bu ay kazanc" = TAMAMLANMIS islerin tutari (komisyon yok: 1 Ocak 2027).
     // Olcut etkinlik gunu: kazancin hangi aya yazildigi is yapilan gundur.
     const ayBrut = rezervasyonlar
       .filter(
@@ -505,19 +505,18 @@ export default async function ProfilPage() {
           b.event_date.slice(0, 10) <= aySon
       )
       .reduce((toplam, b) => toplam + (b.total_amount ?? 0), 0);
-    kpiAyKazanc = calcCommission(ayBrut).net;
-    // Duzeltme 12-H: beklenen = onayli (henuz tamamlanmamis) islerin neti;
-    // toplam = tum tamamlanan islerin neti. /kazanclarim ile ayni kaynak.
+    kpiAyKazanc = ayBrut;
+    // Duzeltme 12-H: beklenen = onayli (henuz tamamlanmamis) islerin tutari;
+    // toplam = tum tamamlanan islerin tutari. /kazanclarim ile ayni kaynak.
     const onayli = rezervasyonlar.filter((b) => b.status === 'confirmed');
     kpiBeklenenIs = onayli.length;
-    kpiBeklenenGelir = calcCommission(
-      onayli.reduce((toplam, b) => toplam + (b.total_amount ?? 0), 0)
-    ).net;
-    kpiToplamKazanc = calcCommission(
-      rezervasyonlar
-        .filter((b) => b.status === 'completed')
-        .reduce((toplam, b) => toplam + (b.total_amount ?? 0), 0)
-    ).net;
+    kpiBeklenenGelir = onayli.reduce(
+      (toplam, b) => toplam + (b.total_amount ?? 0),
+      0
+    );
+    kpiToplamKazanc = rezervasyonlar
+      .filter((b) => b.status === 'completed')
+      .reduce((toplam, b) => toplam + (b.total_amount ?? 0), 0);
   }
 
   if (isClientUser) {
@@ -670,13 +669,13 @@ export default async function ProfilPage() {
           <KpiKutu
             etiket="Beklenen gelir"
             deger={formatTRY(kpiBeklenenGelir)}
-            altNot={`${kpiBeklenenIs} onaylı iş · net`}
+            altNot={`${kpiBeklenenIs} onaylı iş`}
             href="/kazanclarim"
           />
           <KpiKutu
             etiket="Toplam kazanç"
             deger={formatTRY(kpiToplamKazanc)}
-            altNot={`Bu ay ${formatTRY(kpiAyKazanc)} · net`}
+            altNot={`Bu ay ${formatTRY(kpiAyKazanc)}`}
             vurgu={kpiToplamKazanc > 0 ? 'moss' : 'none'}
             href="/kazanclarim"
           />

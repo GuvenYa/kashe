@@ -14,7 +14,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Komisyon ödüyor muyum?",
     answer:
-      "Kashe lansman döneminde komisyon almıyor — gelen tüm işlerin geliri sana ait. İleride şeffaf bir komisyon modeline geçeceğiz, bunu önceden duyuracağız. Müşteriden de hizmet bedeli dışında ekstra ücret almıyoruz.",
+      "Hayır. Kashe işlerden komisyon almıyor; gelen tüm işlerin geliri sana ait ve ödeme seninle müşteri arasında kalır. Lansman döneminde teklif vermek de ücretsiz; sonrasında alınacak teklif ücretini önceden duyuracağız. Müşteriden de hizmet bedeli dışında ekstra ücret almıyoruz.",
   },
   {
     question: "Profesyoneller nasıl seçiliyor?",
@@ -29,7 +29,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Ödeme nasıl güvende?",
     answer:
-      "Lansman dönemde iletişim Kashe üzerinden yapılır, ödeme tarafları kendi anlaşmasıyla belirler. Yakın zamanda platform içi güvenli ödeme (iyzico altyapısıyla) ve iş tamamlanınca transfer modeli eklenecek.",
+      "İletişim Kashe üzerinden yapılır; ödemeyi taraflar kendi anlaşmasıyla belirler ve doğrudan birbirine yapar. Kashe ödemeye aracılık etmez ve komisyon almaz. Teklif ve rezervasyon kayıtların Kashe'de saklanır.",
   },
   {
     question: "Etkinlik iptal olursa ne olur?",

@@ -608,8 +608,7 @@ export default async function AjansPanelPage() {
           {kurulus.canViewFinance && (
             <PanelKart baslik="Kazançlar">
               <p className="text-sm text-ink-72">
-                Tamamlanan işlerin geliri ve komisyon dökümü kazançlar
-                sayfasında.
+                Tamamlanan işlerin gelir dökümü kazançlar sayfasında.
               </p>
               <Link
                 href="/kazanclarim"

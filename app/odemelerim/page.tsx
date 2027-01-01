@@ -266,9 +266,8 @@ export default async function OdemelerimPage() {
           {/* Bilgi notu */}
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8">
             <p className="text-sm text-amber-800 leading-relaxed">
-              Online ödeme (iyzico) entegrasyonu yakında. Şu an ödemeler
-              profesyonelle aranızda gerçekleşir; aşağıdaki kayıtlar
-              rezervasyon geçmişin içindir.
+              Ödeme Kashe üzerinden yapılmaz; profesyonelle aranızda
+              gerçekleşir. Aşağıdaki kayıtlar rezervasyon geçmişin içindir.
             </p>
           </div>
 

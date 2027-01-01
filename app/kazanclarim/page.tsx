@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { PanelKabugu, PanelBaslik } from '@/app/components/panel';
 import { panelKabukProps } from '@/app/lib/panel-kabuk';
 import { getCachedUser } from '@/app/lib/auth';
-import { calcCommission, formatTRY, COMMISSION_RATE } from '@/app/lib/premium';
+import { formatTRY } from '@/app/lib/premium';
 import { etiketle } from '@/app/lib/etkinlik-turu';
 import { etkinlikTurleri } from '@/app/lib/etkinlik-turleri';
 import { tamAdAcanDurum, tarafAdi } from '@/app/lib/kamu-adi';
@@ -17,9 +17,9 @@ export const metadata = {
  * Kazanc satiri — IKI REZERVASYON SEKLI (CLAUDE.md FAZ 7c; A8).
  *
  * Teklif sekli (`proposal_version_id` dolu) `professional_id` TASIMAZ;
- * satici `seller_provider_id`de. O satirlarda tutar KDV DAHIL toplamdir ve
- * platform ucreti YOKTUR (Kashe teklif dosyasindan komisyon almiyor) — ucret
- * `satirUcreti` icinde acikca ayrilir, `calcCommission` oraya uygulanmaz.
+ * satici `seller_provider_id`de. O satirlarda tutar KDV DAHIL toplamdir.
+ * Iki sekilde de platform ucreti YOKTUR (1 Ocak 2027 karari: islemden
+ * komisyon alinmaz); satirlar rezervasyon tutarini oldugu gibi gosterir.
  */
 type BookingRow = {
   id: string;
@@ -127,18 +127,6 @@ export default async function KazanclarimPage() {
     ...teklifSatirlari,
   ];
 
-  /**
-   * Satir basina brut / platform ucreti / net.
-   *
-   * Eski sekilde komisyon `calcCommission` ile; teklif seklinde ucret 0
-   * (tutar zaten KDV dahil ve tahsilat ajansin kendi akisinda).
-   */
-  function satirUcreti(b: BookingRow) {
-    const brut = b.total_amount ?? 0;
-    if (b.teklifSekli) return { gross: brut, commission: 0, net: brut };
-    return calcCommission(brut);
-  }
-
   const completed = bookings.filter((b) => b.status === 'completed');
   const onayli = bookings.filter((b) => b.status === 'confirmed');
   // Tarihi gecmis ama tamamlanmamis kayitlar "Yaklasan" basligi altinda yaniltiyordu.
@@ -178,18 +166,11 @@ export default async function KazanclarimPage() {
     });
   }
 
-  // Toplam ozet (yalniz completed = gerceklesmis kazanc). Ucret SATIR BASINA
-  // hesaplanir: teklif sekli komisyonsuzdur, toplama 0 katar.
-  const summary = completed.reduce(
-    (t, b) => {
-      const u = satirUcreti(b);
-      return {
-        gross: t.gross + u.gross,
-        commission: t.commission + u.commission,
-        net: t.net + u.net,
-      };
-    },
-    { gross: 0, commission: 0, net: 0 }
+  // Toplam ozet (yalniz completed = gerceklesmis kazanc). Komisyon yok:
+  // toplam, tamamlanan islerin rezervasyon tutarlarinin toplamidir.
+  const toplamKazanc = completed.reduce(
+    (toplam, b) => toplam + (b.total_amount ?? 0),
+    0
   );
 
   // Beklenen (confirmed) brüt
@@ -210,10 +191,9 @@ export default async function KazanclarimPage() {
             eyebrow="Kazançlarım"
             altNot={
               <>
-                Tamamlanan rezervasyonlardan elde ettiğin gelir. Platform
-                komisyonu (%{Math.round(COMMISSION_RATE * 100)}) sohbetteki
-                teklifle açılan rezervasyonlara uygulanır; teklif dosyasıyla
-                aldığın işlerde komisyon alınmaz.
+                Tamamlanan rezervasyonlardan elde ettiğin gelir. Kashe
+                işlerden komisyon almaz; tutarlar müşteriyle anlaştığın
+                bedeldir.
               </>
             }
           >
@@ -230,52 +210,31 @@ export default async function KazanclarimPage() {
             </div>
           ) : (
             <>
-              {/* Komisyon bilgi notu */}
+              {/* Odeme bilgi notu */}
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8">
                 <p className="text-sm text-amber-800 leading-relaxed">
-                  Ödeme sistemi (iyzico) entegrasyonu tamamlandığında ödemeler
-                  otomatik tahsil edilip komisyon kesintisiyle hesabına
-                  aktarılacaktır. Aşağıdaki tutarlar bilgilendirme amaçlıdır.
+                  Ödeme Kashe üzerinden yapılmaz; tahsilat müşteriyle senin
+                  aranda kalır. Aşağıdaki tutarlar rezervasyon kayıtlarından
+                  gelir ve bilgilendirme amaçlıdır.
                 </p>
               </div>
 
               {/* Özet kartları */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-                <div className="bg-card border border-line rounded-2xl p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-50 mb-1.5">
-                    Toplam brüt
-                  </p>
-                  <p className="font-display text-3xl text-ink tabular-nums leading-none">
-                    {formatTRY(summary.gross)}
-                  </p>
-                </div>
-                <div className="bg-card border border-line rounded-2xl p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-50 mb-1.5">
-                    Komisyon (%{Math.round(COMMISSION_RATE * 100)})
-                  </p>
-                  {/* Duzeltme 09-B3: komisyon 0 ise "-0 TL" yerine tire +
-                      kisa not (teklif dosyasi islerinde komisyon yok). */}
-                  {summary.commission === 0 ? (
-                    <>
-                      <p className="font-display text-3xl text-ink-50 tabular-nums leading-none">
-                        —
-                      </p>
-                      <p className="font-mono text-[10px] text-ink-50 mt-1.5">
-                        Teklif dosyası işlerinde komisyon yok
-                      </p>
-                    </>
-                  ) : (
-                    <p className="font-display text-3xl text-brand-ink-deep tabular-nums leading-none">
-                      −{formatTRY(summary.commission)}
-                    </p>
-                  )}
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
                 <div className="bg-[#F0F7F0] border border-moss/30 rounded-2xl p-5">
                   <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-moss mb-1.5">
-                    Net kazanç
+                    Toplam kazanç
                   </p>
                   <p className="font-display text-3xl text-moss tabular-nums leading-none">
-                    {formatTRY(summary.net)}
+                    {formatTRY(toplamKazanc)}
+                  </p>
+                </div>
+                <div className="bg-card border border-line rounded-2xl p-5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-50 mb-1.5">
+                    Tamamlanan iş
+                  </p>
+                  <p className="font-display text-3xl text-ink tabular-nums leading-none">
+                    {completed.length}
                   </p>
                 </div>
               </div>
@@ -305,19 +264,13 @@ export default async function KazanclarimPage() {
                               Tarih
                             </th>
                             <th className="text-right px-4 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-50">
-                              Brüt
-                            </th>
-                            <th className="text-right px-4 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-50">
-                              Komisyon
-                            </th>
-                            <th className="text-right px-4 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-50">
-                              Net
+                              Tutar
                             </th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-line">
                           {completed.map((b) => {
-                            const c = satirUcreti(b);
+                            const tutar = b.total_amount ?? 0;
                             return (
                               <tr key={b.id} className="hover:bg-paper-2/30">
                                 <td className="px-4 py-3">
@@ -342,25 +295,8 @@ export default async function KazanclarimPage() {
                                 <td className="px-4 py-3 text-[12px] text-ink-72 font-mono whitespace-nowrap">
                                   {formatDate(b.event_date)}
                                 </td>
-                                <td className="px-4 py-3 text-right text-sm text-ink tabular-nums whitespace-nowrap">
-                                  {formatTRY(c.gross)}
-                                </td>
-                                <td className="px-4 py-3 text-right text-sm text-brand-ink-deep tabular-nums whitespace-nowrap">
-                                  {/* Duzeltme 08 (#56): teklif seklinde platform
-                                      ucreti YOK; "-0 TL" yerine tire + kisa not. */}
-                                  {b.teklifSekli ? (
-                                    <span className="text-ink-50">
-                                      —
-                                      <span className="block font-mono text-[10px] normal-case tracking-normal">
-                                        Teklif dosyasından komisyon alınmaz
-                                      </span>
-                                    </span>
-                                  ) : (
-                                    <>−{formatTRY(c.commission)}</>
-                                  )}
-                                </td>
                                 <td className="px-4 py-3 text-right text-sm font-semibold text-moss tabular-nums whitespace-nowrap">
-                                  {formatTRY(c.net)}
+                                  {formatTRY(tutar)}
                                 </td>
                               </tr>
                             );
@@ -418,7 +354,7 @@ export default async function KazanclarimPage() {
                     Yaklaşan işler ({upcoming.length})
                   </h2>
                   <p className="text-sm text-ink-72 mb-4">
-                    Onaylı ama henüz tamamlanmamış rezervasyonlar. Beklenen brüt:{' '}
+                    Onaylı ama henüz tamamlanmamış rezervasyonlar. Beklenen tutar:{' '}
                     <span className="font-semibold text-ink">
                       {formatTRY(upcomingGross)}
                     </span>

@@ -31,7 +31,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: 'Üyelik ücretli mi?',
-        a: 'Şu an Kashe’deki tüm temel özellikler ücretsizdir: kayıt, profil oluşturma, arama, mesajlaşma, teklif alma/verme ve rezervasyon. İlerleyen dönemde komisyon ve premium üyelik paketleri eklenecek; bu değişiklikler kullanıcılara önceden duyurulacaktır.',
+        a: 'Şu an Kashe’deki tüm temel özellikler ücretsizdir: kayıt, profil oluşturma, arama, mesajlaşma, teklif alma/verme ve rezervasyon. Kashe işlerden komisyon almaz. İlerleyen dönemde premium üyelik paketleri ve profesyoneller için teklif ücreti eklenecek; bu değişiklikler kullanıcılara önceden duyurulacaktır.',
       },
       {
         q: 'Kashe kimlere uygun?',
@@ -108,7 +108,7 @@ const FAQ_GROUPS: FaqGroup[] = [
     questions: [
       {
         q: 'Ödeme nasıl yapılır?',
-        a: 'Şu an platform içi ödeme aktif değil. Müşteri ve profesyonel ödemeyi kendi aralarında belirledikleri yöntemle yapar. Lansman sonrası iyzico ile güvenli ödeme altyapısı entegre edilecek, %10 komisyon platform tarafından kesilecektir.',
+        a: 'Ödeme Kashe üzerinden yapılmaz. Müşteri ve profesyonel ödemeyi kendi aralarında belirledikleri yöntemle yapar. Kashe bu ödemeden komisyon almaz.',
       },
       {
         q: 'Rezervasyonum onaylandı, sonra ne olacak?',

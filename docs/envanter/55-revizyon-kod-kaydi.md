@@ -276,3 +276,51 @@ Ayrintili kayit: `57-model-secim-deneyi.md`. Eklenenler:
 `docs/envanter/araclar/talep-kural-deneme.mjs` (66 deneme). Ikisi de urune
 bagli degildir; goc yok. Deneyin kendisi etiketli test kumesini (R6.2) ve
 canli ortami bekler.
+
+## Komisyon ve platform odemesi ifadeleri kaldirildi (1 Ocak 2027)
+
+Kurucu kararlari (1 Ocak 2027): islemden komisyon alinmaz; musteri ile
+saglayici arasindaki tahsilat platformdan gecmez; saglayici teklif
+verebilmek icin ucret oder. Teklif ucretinin kurallari da ayni gun
+kararlastirildi:
+
+- ilk teklif is tutarinin yaklasik binde 5'i (en az 50 TL, en cok 1.000 TL),
+- her sonraki teklif ilk ucretin %15'i kadar pahali,
+- bir talebe en cok 5 teklif,
+- canliya cikistan sonra 6 ay ucretsiz; sonrasinda yeni saglayicinin ilk
+  3 teklifi ucretsiz,
+- musterinin profilden dogrudan yazdigi saglayicinin teklifi ucretli.
+
+Teklif ucretinin KODU henuz yazilmadi. Bu kalem yalniz eski komisyon ve
+"platform ici odeme gelecek" ifadelerini kaldirir; goc yok.
+
+Degisen dosyalar:
+
+- `app/fiyatlandirma/page.tsx`: "%10 komisyon alinir" notu kalkti; yerine
+  "komisyon almaz" ve lansman doneminde teklif vermenin ucretsiz oldugu yazildi.
+- `app/components/sections/faq-section.tsx`: "Komisyon oduyor muyum?" ve
+  "Odeme nasil guvende?" yanitlari.
+- `app/components/sections/footer-cta.tsx`, `pro-cta-section.tsx`:
+  "sonrasinda yalniz tamamlanan isten" vaadi kalkti.
+- `app/yardim/page.tsx`: "Uyelik ucretli mi?" ve "Odeme nasil yapilir?".
+- `app/odemelerim/page.tsx`, `app/ajans/page.tsx`: bilgi notlari.
+- `app/lib/premium.ts`: `COMMISSION_RATE` ve `calcCommission` silindi.
+- `app/kazanclarim/page.tsx`: Komisyon ve Net sutunlari ile kartlari kalkti;
+  sayfa rezervasyon tutarini oldugu gibi gosterir (iki kart: toplam kazanc,
+  tamamlanan is).
+- `app/profil/page.tsx`: "Beklenen gelir" ve "Toplam kazanc" kutulari artik
+  tutarin tamami (eskiden %10 dusulmus net); "net" ibaresi kalkti.
+
+Bilerek dokunulmayanlar:
+
+- `app/kullanim-kosullari/page.tsx`: "ilerleyen donemde ... komisyon almaya"
+  hakki hukuk metnidir; teklif ucreti maddesiyle birlikte Fahri yazacak.
+- Mesajlardaki telefon, e-posta ve IBAN suzgeci ile iletisim kapisi
+  ("komisyon-kritik" yorumlari): teklif ucreti yazilirken ele alinacak.
+- `app/premium/plan-secici.tsx`: premium satisi icin odeme altyapisi notu
+  gecerli kaldi.
+
+Kontrol: tsc 0 hata; eslint 0 hata (degisen 10 dosya). Sayfalar tarayicida
+denenmedi (canli ve Sahne veritabani kapali). Yayina alirken onizleme
+turunda `/fiyatlandirma`, `/yardim`, ana sayfa SSS, `/kazanclarim` ve
+`/profil` kutularina bakilir.

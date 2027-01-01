@@ -18,9 +18,9 @@ type Promise = {
 const PROMISES: Promise[] = [
   {
     number: "1",
-    title: "Komisyonsuz başlangıç.",
+    title: "Komisyon yok.",
     description:
-      "Lansman döneminde komisyon yok; sonrasında yalnız tamamlanan işten alınır.",
+      "Kashe işten pay almaz; ödeme seninle müşteri arasında kalır. Lansman döneminde teklif vermek de ücretsiz.",
   },
   {
     number: "2",

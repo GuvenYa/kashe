@@ -76,22 +76,9 @@ export const PREMIUM_DURATIONS: { months: number; label: string }[] = [
   { months: 12, label: '1 yıl' },
 ];
 
-/** Komisyon oranı (doküman 12.1 — %10) */
-export const COMMISSION_RATE = 0.1;
-
-/** Bir tutardan komisyon ve net hesapla (anlık — DB'ye yazılmaz) */
-export function calcCommission(gross: number): {
-  gross: number;
-  commission: number;
-  net: number;
-} {
-  const commission = Math.round(gross * COMMISSION_RATE * 100) / 100;
-  return {
-    gross,
-    commission,
-    net: Math.round((gross - commission) * 100) / 100,
-  };
-}
+// Komisyon hesabi kaldirildi (1 Ocak 2027 karari: islemden komisyon
+// alinmaz, tahsilat platformdan gecmez). Kazanc ekranlari rezervasyon
+// tutarini oldugu gibi gosterir.
 
 /**
  * TL formati — "1.500 TL". Bicim TEK KAYNAK app/lib/para.ts.

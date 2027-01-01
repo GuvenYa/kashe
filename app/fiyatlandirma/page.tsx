@@ -202,12 +202,15 @@ export default async function FiyatlandirmaPage() {
 
         {/* Duzeltme 41: "Ilan one cikarma" bolumu kalkti (ilanlar kapandi). */}
 
-        {/* KOMİSYON NOTU */}
+        {/* KOMISYON NOTU: 1 Ocak 2027 karari, islemden komisyon alinmaz ve
+            tahsilat platformdan gecmez (docs/envanter/55). */}
         <section className="max-w-3xl mx-auto px-6 md:px-12 py-14 text-center">
           <p className="text-ink-72 leading-relaxed">
-            Kashe üzerinden gerçekleşen rezervasyonlarda, hizmet bedeli üzerinden{' '}
-            <span className="text-ink font-medium">%10 komisyon</span> alınır.
-            Profil oluşturmak ve teklif almak ücretsizdir.
+            Kashe işlerden{' '}
+            <span className="text-ink font-medium">komisyon almaz</span>; ödeme
+            müşteri ile profesyonel arasında kalır. Profil oluşturmak ve teklif
+            almak ücretsizdir. Lansman döneminde teklif vermek de ücretsizdir;
+            sonrasında alınacak teklif ücreti önceden duyurulur.
           </p>
         </section>
 
