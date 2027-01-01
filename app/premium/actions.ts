@@ -2,7 +2,7 @@
 
 import { createClient } from '@/app/lib/supabase-server';
 import { revalidatePath } from 'next/cache';
-import { PREMIUM_PLANS } from '@/app/lib/premium';
+import { PREMIUM_PLANS, LANSMAN_UCRETSIZ_AY } from '@/app/lib/premium';
 
 type ActionResult = { success: true } | { success: false; error: string };
 
@@ -50,7 +50,7 @@ export async function activatePremiumSimulation(
       error: 'Bu plan senin hesap türün için uygun değil.',
     };
   }
-  if (![1, 3, 6, 12].includes(months)) {
+  if (![1, 3, 6, 12].includes(months) || months > LANSMAN_UCRETSIZ_AY) {
     return { success: false, error: 'Geçersiz süre.' };
   }
 

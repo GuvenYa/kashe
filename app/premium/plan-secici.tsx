@@ -10,6 +10,7 @@ import {
 import {
   PREMIUM_PLANS,
   PREMIUM_DURATIONS,
+  LANSMAN_UCRETSIZ_AY,
   formatTRY,
   tierLabel,
   type PremiumPlan,
@@ -33,7 +34,7 @@ export function PlanSecici({
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmPlan, setConfirmPlan] = useState<PremiumPlan | null>(null);
-  const [months, setMonths] = useState(6);
+  const [months, setMonths] = useState(LANSMAN_UCRETSIZ_AY);
   const [cancelConfirm, setCancelConfirm] = useState(false);
 
   // Kullanıcının rolüne uygun planlar
@@ -103,7 +104,7 @@ export function PlanSecici({
           <p className="text-sm text-amber-800 leading-relaxed">
             Online ödeme (iyzico) entegrasyonu hazırlanıyor. Şimdilik premium
             özellikleri test amaçlı, ücretsiz aktifleştirebilirsin. Lansman
-            döneminde premium üyelik zaten ücretsizdir.
+            kampanyasında premium üyelik {LANSMAN_UCRETSIZ_AY} ay ücretsizdir.
           </p>
         </div>
       </div>
@@ -261,7 +262,9 @@ export function PlanSecici({
                 disabled={isPending}
                 className="w-full px-3 py-2.5 bg-paper border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-brand-ink focus:ring-2 focus:ring-brand-ink-08 transition disabled:opacity-60"
               >
-                {PREMIUM_DURATIONS.map((d) => (
+                {PREMIUM_DURATIONS.filter(
+                  (d) => d.months <= LANSMAN_UCRETSIZ_AY
+                ).map((d) => (
                   <option key={d.months} value={d.months}>
                     {d.label}
                   </option>

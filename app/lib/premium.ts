@@ -76,6 +76,13 @@ export const PREMIUM_DURATIONS: { months: number; label: string }[] = [
   { months: 12, label: '1 yıl' },
 ];
 
+/**
+ * Lansman kampanyasi: premium paketler bu kadar ay ucretsiz (1 Ocak 2027
+ * karari: 6 aydan 3 aya indi). Kullanicinin kendi baslattigi ucretsiz
+ * aktivasyon bu sureyi asamaz; yonetici atamasi (`PREMIUM_DURATIONS`) asabilir.
+ */
+export const LANSMAN_UCRETSIZ_AY = 3;
+
 // Komisyon hesabi kaldirildi (1 Ocak 2027 karari: islemden komisyon
 // alinmaz, tahsilat platformdan gecmez). Kazanc ekranlari rezervasyon
 // tutarini oldugu gibi gosterir.

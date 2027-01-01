@@ -5,7 +5,7 @@ import { getZiyaretci, saticiRol } from '@/app/lib/ziyaretci';
 export const metadata = {
   title: 'Fiyatlandırma — Kashe',
   description:
-    "Kashe premium profil paketleri ve fiyatları. Lansmana özel 6 ay ücretsiz.",
+    "Kashe premium profil paketleri ve fiyatları. Lansmana özel 3 ay ücretsiz.",
 };
 
 // Premium profil paketleri (doküman 12.2)
@@ -121,7 +121,7 @@ export default async function FiyatlandirmaPage() {
                 <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
               </svg>
               <span className="font-display font-semibold text-sm">
-                Lansmana özel: tüm premium paketler 6 ay ücretsiz
+                Lansmana özel: tüm premium paketler 3 ay ücretsiz
               </span>
             </div>
           </div>
@@ -227,8 +227,8 @@ export default async function FiyatlandirmaPage() {
             </h2>
             <p className="text-ink-72 mt-3 max-w-xl mx-auto">
               {ziyaretci.girisli
-                ? 'Profilini güncel tut, lansman kampanyasıyla premium özellikleri 6 ay ücretsiz dene.'
-                : 'Profilini oluştur, lansman kampanyasıyla premium özellikleri 6 ay ücretsiz dene.'}
+                ? 'Profilini güncel tut, lansman kampanyasıyla premium özellikleri 3 ay ücretsiz dene.'
+                : 'Profilini oluştur, lansman kampanyasıyla premium özellikleri 3 ay ücretsiz dene.'}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-7">
               <Link

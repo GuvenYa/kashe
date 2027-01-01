@@ -287,8 +287,8 @@ kararlastirildi:
 - ilk teklif is tutarinin yaklasik binde 5'i (en az 50 TL, en cok 1.000 TL),
 - her sonraki teklif ilk ucretin %15'i kadar pahali,
 - bir talebe en cok 5 teklif,
-- canliya cikistan sonra 6 ay ucretsiz; sonrasinda yeni saglayicinin ilk
-  3 teklifi ucretsiz,
+- canliya cikistan sonra 3 ay ucretsiz (ilk karar 6 aydi, ayni gun 3 aya
+  indirildi); sonrasinda yeni saglayicinin ilk 3 teklifi ucretsiz,
 - musterinin profilden dogrudan yazdigi saglayicinin teklifi ucretli.
 
 Teklif ucretinin KODU henuz yazilmadi. Bu kalem yalniz eski komisyon ve
@@ -324,3 +324,21 @@ Kontrol: tsc 0 hata; eslint 0 hata (degisen 10 dosya). Sayfalar tarayicida
 denenmedi (canli ve Sahne veritabani kapali). Yayina alirken onizleme
 turunda `/fiyatlandirma`, `/yardim`, ana sayfa SSS, `/kazanclarim` ve
 `/profil` kutularina bakilir.
+
+## Premium lansman kampanyasi 3 aya indi (1 Ocak 2027)
+
+Kurucu karari: premium kampanyasi da teklif ucretindeki ucretsiz donem gibi
+3 aydir. `app/lib/premium.ts` icine `LANSMAN_UCRETSIZ_AY = 3` eklendi.
+
+- `app/fiyatlandirma/page.tsx`: dort "6 ay ucretsiz" ifadesi "3 ay ucretsiz".
+- `app/premium/plan-secici.tsx`: sure seciminde yalniz 1 ay ve 3 ay;
+  varsayilan 3 ay; bilgi notu sabitten okur.
+- `app/premium/actions.ts`: kullanicinin kendi baslattigi ucretsiz
+  aktivasyon 3 aydan uzun sureyi reddeder. Yonetici atamasi 6 ay ve 1 yil
+  verebilir (`PREMIUM_DURATIONS` degismedi).
+
+Sinir: sure bitince kullanici yeniden ucretsiz aktivasyon yapabilir; odeme
+altyapisi baglanana kadar bu acik kalir.
+
+Kontrol: tsc 0 hata, eslint 0 hata. Goc yok. Canliya alma sirasi ayri
+belgede: `58-canliya-alma-sirasi.md`.
