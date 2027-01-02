@@ -605,3 +605,74 @@ guncelleme reddediliyordu); kural duzeltildi, ikisi de gecti.
 
 Sinir: tarayicida DENENMEDI. Uygulamanin yazdigi satirlarin kabul edildigi
 yerelde benzetimle gosterildi; gercek akis onizleme turunda denenecek.
+
+## Gorulmeden icerik ulasmaz (2 Ocak 2027)
+
+Ayrinti: `59-teklif-ucreti-tasarimi.md` bolum 6c. Goc:
+`20270104100000_teklif_ucreti_gorulmeden_icerik.sql`. Guven, onceki bolumun
+"kalan yollar" listesindeki oneriyi 2 Ocak 2027'de onayladi: 1 - 3 kapatildi;
+4, 5 ve 8 simdilik acik birakildi.
+
+### Ne degisti
+
+- Kapali sohbet tanimi sikilasti: teklif vermek sohbeti acmaz; musteri tarafi
+  yazmali ya da saglayicinin bir teklifini gormeli (kabul / reddetmeli).
+  Atanmis ekip uyeleri de saglayici tarafi sayilir.
+- `quotes.note`: teklifin notu teklifin icinde. Teklif Topla yaniti notu ayri
+  mesaj olarak yazmaz.
+- Teklifin sohbetteki mesaj satirinin govdesi veritabaninda sabitlenir.
+- Gorulmeden sona eren teklifi (geri cekildi, suresi doldu, suresi gecti) ve
+  mesaj satirini musteri tarafi okuyamaz: `quotes` ve `messages` tablolarinda
+  birer kisitlayici okuma politikasi. Bu gocten once olusturulmus teklifler
+  gizlenmez.
+- `sohbet_kapali(sohbet)`: saglayici ekranindaki aciklama icin.
+- Suresi gecen teklifler saatte bir `expired` olur (`quotes-expire-hourly`;
+  gunluk is yerinde).
+- Uygulama: `submitOffer` (not teklifte), teklif karti ("Not"), sohbet sayfasi
+  (saglayiciya kapali sohbet aciklamasi), teklif penceresi ("Teklif notun"),
+  `TU003` iletileri. 6 dosya.
+- `asama56-gorulmeden-icerik-kontrol.sql` (10 kontrol),
+  `asama56b-gorulmeden-icerik-davranis.sql` (60 test). `asama55b` yeni kurala
+  gore guncellendi (103 test).
+
+### Kararlar (Claude)
+
+- Gizleme, var olan okuma politikalarini degistirmeden EK (kisitlayici)
+  politikayla yapildi: geri almasi iki `DROP POLICY`.
+- Gizleme yalniz gocten sonra olusturulan tekliflere uygulanir. Gorulme
+  isareti Asama A ile geldigi icin eski tekliflerin hicbirinde yoktur; kural
+  hepsine uygulansaydi musterinin gecmisindeki butun suresi dolmus teklifler
+  kaybolurdu.
+- `teklif_goruldu` ve ucretin yasam dongusu degistirilmedi. Musteri sayfalari
+  gizli teklifin kimligini alamadigi icin gizli teklif goruldu diye
+  isaretlenemez.
+- Oneri listesindeki "teklif notu ve aciklamasi icerik suzgecinden gecer"
+  maddesi UYGULANMADI: icerik artik yalniz teklif gorulunce (ucretin kesildigi
+  anda) okunuyor; ucret kesildikten sonra iletisim paylasimi iletisim kapisinin
+  konusu. Suzgec, tutar ve sure iceren teklif metinlerinde yanlis alarm da
+  verebilir.
+- Ekip atamasi icin ayri (gevsek) bir kural yazilmadi: kapali sohbete saglayici
+  tarafi teklif disinda hicbir sey koyamaz.
+
+### Davranis degisikligi
+
+Saglayici, Teklif Topla teklifinden sonra musteri teklifi gorene ya da yazana
+kadar o sohbete mesaj ve dosya gonderemez; sayfanin ustunde bunu soyleyen bir
+aciklama gorur. Musteri, gormeden sona eren teklifin tutarini ve aciklamasini
+goremez; sohbette yalniz durum satirini gorur.
+
+Goc uygulandiktan sonra yeni kod birlestirilene kadar eski kod Teklif Topla
+notunu yazamaz (teklif gider). Canliya alma sirasinda birlestirme geciktirilmez.
+
+### Yerel dogrulama
+
+Goc iki kez ust uste hatasiz; `asama56` ve `asama55` 10'ar ESIT; `asama56b`
+60 / 60; guncellenen `asama55b` 103 / 103; `asama53b` 101 / 101; `asama54b`
+80 / 80; onceki 28 davranis dosyasi ayni (742 GECTI); dort ucret gocu
+uygulanmis sifirdan kurulumda tohumlar yuklendi ve sonuclar ayni; 42 degisim
+denemesinin 42'si yakalandi. Yeni teklif akisi tohumdaki 22 alici icin bastan
+sona benzetildi. tsc 0 hata; eslint 0 hata (1 uyari bu turdan once de vardi).
+
+Sinir: tarayicida DENENMEDI. Teklif karti, sohbet sayfasindaki aciklama ve
+musteri ekranlarinin gizli teklifle davranisi onizleme turunda denenecek
+(belge 58, adim 3).

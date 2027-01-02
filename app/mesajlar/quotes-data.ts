@@ -40,6 +40,8 @@ export type Quote = {
   request_no?: number;
   /** Teklif ucreti Asama A: musterinin tutari uygulamada ilk gordugu an. */
   first_viewed_at?: string | null;
+  /** Saglayicinin teklifle birlikte yazdigi not (goc 20270104100000). */
+  note?: string | null;
 };
 
 export type Booking = {

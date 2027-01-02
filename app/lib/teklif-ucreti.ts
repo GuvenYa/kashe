@@ -36,17 +36,22 @@ export const BAKIYE_YETERSIZ_METNI =
   'Bakiyen bu teklifin ücretine yetmiyor. Teklif verebilmek için bakiye yüklemen gerekiyor.';
 
 /**
- * Teklifsiz yazisma kapisi (goc 20270103100000). Saglayicinin kendi actigi
- * sohbet, icinde teklifi ya da musteri tarafinin mesaji olana kadar kapalidir:
- * duz mesaj, dosya, teklif dosyasi bagi ve ekip atamasi reddedilir.
+ * Yazisma kapisi (gocler 20270103100000 ve 20270104100000). Saglayicinin
+ * kendi actigi sohbet, musteri tarafi yazana ya da saglayicinin bir teklifini
+ * gorene (kabul / reddedene) kadar kapalidir: duz mesaj, dosya, teklif dosyasi
+ * bagi ve ekip atamasi reddedilir. Teklif her zaman gonderilebilir.
  */
 export const TEKLIFSIZ_YAZISMA_KODU = 'TU003';
 
 export const TEKLIFSIZ_YAZISMA_METNI =
-  'Bu sohbette yazabilmek için önce teklif göndermen gerekiyor.';
+  'Bu sohbette yazışma, müşteri teklifini gördüğünde ya da sana yazdığında açılır.';
 
 export const TEKLIFSIZ_ATAMA_METNI =
-  'Bu sohbete ekip üyesi atayabilmek için önce teklif göndermen gerekiyor.';
+  'Ekip üyesi, müşteri teklifini gördüğünde ya da sana yazdığında atanabilir.';
+
+/** Saglayici tarafina kapali sohbette gosterilen aciklama. */
+export const SOHBET_KAPALI_BILGISI =
+  'Bu sohbette yazışma, müşteri teklifini gördüğünde ya da sana yazdığında açılır. O zamana kadar mesaj ve dosya gönderemezsin; teklif gönderebilirsin.';
 
 /**
  * Saglayici sohbetin tanitici alanlarini yalniz yanitladigi talebin
@@ -265,4 +270,22 @@ export async function teklifGoruldu(
       return;
     }
   }
+}
+
+/**
+ * Saglayici tarafi icin: bu sohbette yazisma kapali mi (`sohbet_kapali`).
+ * Hatada ve goc uygulanmamis ortamda false doner; kurali veritabani uygular.
+ */
+export async function sohbetKapaliMi(
+  supabase: SunucuIstemcisi,
+  sohbetId: string
+): Promise<boolean> {
+  const { data, error } = await supabase.rpc('sohbet_kapali', {
+    p_sohbet: sohbetId,
+  });
+  if (error) {
+    console.error('[teklif-ucreti] sohbet kapali:', error.code);
+    return false;
+  }
+  return data === true;
 }

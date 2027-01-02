@@ -1,7 +1,7 @@
 # 58 - Canliya alma sirasi: tur5-f ve revizyon-a
 
-Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (10. goc: teklifsiz yazisma
-kapisi). Bu belge, Supabase odemesi yapilip iki proje yeniden
+Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (11. goc: gorulmeden icerik
+ulasmaz). Bu belge, Supabase odemesi yapilip iki proje yeniden
 acildiginda izlenecek sirayi verir. Uretim `main` dalindadir (`ecb2544`).
 Bekleyen is iki daldadir: `tur5-f` (`05c7566`, 6 commit) ve onun uzerine
 kurulu `revizyon-a`.
@@ -30,7 +30,7 @@ yazilmaz.
 
 ## Kapsam
 
-### Gocler (10 dosya, bu sirayla uygulanir)
+### Gocler (11 dosya, bu sirayla uygulanir)
 
 | Dosya | Ne yapar | Dikkat |
 | --- | --- | --- |
@@ -44,6 +44,7 @@ yazilmaz.
 | `20270101100000_teklif_ucreti_asama_a.sql` | Teklif ucreti Asama A (golge): dort tablo, `quotes` tablosuna iki sutun, teklif ve alici satiri tetikleyicileri, alti RPC | Teklif eklemeyi ETKILER: kontenjani dolan talebe teklif reddedilir (`TU001`). Para hareketi yok. Ayrinti: `59-teklif-ucreti-tasarimi.md` |
 | `20270102100000_teklif_ucreti_asama_b_bakiye.sql` | Teklif ucreti Asama B, 1. kisim: saglayici bakiyesi, degismez defter, ucretin ayrilmasi / kesilmesi / iadesi | KAPALI gelir: tahsilat anahtari kapaliyken davranis Asama A ile aynidir, hicbir teklif bakiye istemez. `quotes` tablosuna durum degisimi tetikleyicisi ekler. Ayrinti: belge 59 bolum 5b |
 | `20270103100000_teklif_ucreti_teklifsiz_yazisma.sql` | Teklifsiz yazisma kapisi: `conversations` tablosuna bir sutun; sohbet, mesaj, teklif dosyasi ve ekip atamasi tetikleyicileri | Uygulandigi anda YURURLUKTE (tahsilat anahtarindan bagimsiz). Saglayicinin kendi actigi sohbete teklif vermeden yazmasini ve sohbet alanlarina talep disi deger yazmasini reddeder (`TU003`, `TU004`). Onceden acilmis sohbetler etkilenmez; uygulamanin teklif akisi degismez. Ayrinti: belge 59 bolum 6b |
+| `20270104100000_teklif_ucreti_gorulmeden_icerik.sql` | Gorulmeden icerik ulasmaz: `quotes.note`, gizleme baslangici, `quotes` ve `messages` tablolarina birer kisitlayici okuma politikasi, kapali sohbet taniminin sikilastirilmasi, saatlik sure sonu isi | Uygulandigi anda YURURLUKTE. Teklif Topla teklifinden sonra musteri teklifi gorene ya da yazana kadar saglayici o sohbete yazamaz; gorulmeden sona eren teklifi musteri okuyamaz. Bu gocten once olusturulmus teklifler gizlenmez. ESKI uygulama koduyla Teklif Topla notu yazilmaz (teklif gider); birlestirme (adim 6) geciktirilmez. Ayrinti: belge 59 bolum 6c |
 
 ### Edge fonksiyonu
 
@@ -54,8 +55,8 @@ ayrica dagitilir; `db push` fonksiyonu dagitmaz.
 
 | Tur | Dosyalar | Nerede | Beklenen |
 | --- | --- | --- | --- |
-| Kontrol | `asama45`, `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`, `asama54`, `asama55` (`-kontrol.sql`) | Sahne ve uretim | Hepsi ESIT. `asama54` K20 satiri (tahsilat acik mi) uretimde `false` olmali |
-| Davranis | `asama45b`, `asama46b`, `asama47b`, `asama48b`, `asama49b`, `asama50b`, `asama51b`, `asama52b`, `asama53b`, `asama54b`, `asama55b` | YALNIZ Sahne | Son satir "N GECTI / N"; 48b 72, 50b 20, 51b 21, 52b 26, 53b 101, 54b 80, 55b 96 (53b, 54b ve 55b'de ozet satiri 999 numaralidir) |
+| Kontrol | `asama45`, `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`, `asama54`, `asama55`, `asama56` (`-kontrol.sql`) | Sahne ve uretim | Hepsi ESIT. `asama54` K20 satiri (tahsilat acik mi) uretimde `false` olmali |
+| Davranis | `asama45b`, `asama46b`, `asama47b`, `asama48b`, `asama49b`, `asama50b`, `asama51b`, `asama52b`, `asama53b`, `asama54b`, `asama55b`, `asama56b` | YALNIZ Sahne | Son satir "N GECTI / N"; 48b 72, 50b 20, 51b 21, 52b 26, 53b 101, 54b 80, 55b 103, 56b 60 (53b, 54b, 55b ve 56b'de ozet satiri 999 numaralidir) |
 | Davranis (teklifsiz yazisma kapisinin dokundugu yollar) | `asama27b`, `asama35b`, `asama36b`, `asama39b`, `asama40b`, `asama41b`, `asama44b` | YALNIZ Sahne | Son satir "N GECTI / N" (yerelde 24, 13, 14, 25, 34, 30, 23). `asama35b` ve `asama36b` uygulamanin sohbet guncellemesini yazar; kalirsa DURULUR |
 | Davranis (guncellenen) | `asama4`, `asama26b`, `asama28b`, `asama38b` | YALNIZ Sahne | Son satir "N GECTI / N"; asama4 44; asama26b 12 / 26 (beklenen, dosya basindaki nota bakiniz) |
 
@@ -99,14 +100,14 @@ npx supabase@3 link --project-ref ukqhgspaallzjscjodbb
 npx supabase@3 migration list --remote
 ```
 
-Uzak tarafta eksik gorunen 10 dosya yukaridaki tabloyla ayni olmali. Baska bir
+Uzak tarafta eksik gorunen 11 dosya yukaridaki tabloyla ayni olmali. Baska bir
 dosya eksik ya da fazla gorunuyorsa DURULUR.
 
 ```
 npx supabase@3 db push --remote
 ```
 
-Komut uygulayacagi dosyalari listeler; liste 10 dosyaysa `y` yanitlanir.
+Komut uygulayacagi dosyalari listeler; liste 11 dosyaysa `y` yanitlanir.
 
 ### 2. Sahne testleri (Claude)
 
@@ -123,6 +124,11 @@ Teklifsiz yazisma kapisi gocu sohbet, mesaj, teklif dosyasi ve ekip atamasi
 yazimina tetikleyici ekler; bu yollara dokunan onceki dosyalar (tablodaki son
 satir) da gocten SONRA kosulur. Yerelde 28 dosyanin sonucu bu gocten sonra da
 aynidir (742 GECTI).
+
+Gorulmeden icerik ulasmaz gocu `quotes` ve `messages` okumasina kisitlayici
+politika ekler. Yerelde 28 dosyanin sonucu bu gocten sonra da aynidir. Sahne'de
+bir dosya bu gocten sonra farkli sonuc verirse once okuma politikalarindan
+suphelenilir (sorun cikarsa bolumundeki iki `DROP POLICY`).
 
 ### 3. Onizleme turu (Claude, Sahne verisiyle)
 
@@ -171,11 +177,21 @@ Teklif ucreti (Asama A; Sahne fikstur hesaplariyla, ayrinti belge 59 bolum 7):
   dugmelerine basilmaz.
 - Sohbet ici teklifin musteriye giden e-postasinda ve anlik bildiriminde
   tutar yazmaz (sablon koddan okunur; gercek adrese e-posta gonderilmez).
-- Teklifsiz yazisma kapisi: yukaridaki teklif akisi hem yeni sohbetle (ilk
-  kez yazisilan musteri) hem var olan sohbetle hatasiz tamamlanmalidir; kapi,
-  uygulamanin yazdigi sohbet satirini ve not mesajini kabul eder. "Konusma
-  acilamadi" ya da "once teklif gondermen gerekiyor" iletisi cikarsa DURULUR.
-  Kapinin reddettigi yollar arayuzde yoktur; onlari `asama55b` sinar.
+- Yazisma kapisi (Sahne fikstur hesaplariyla): saglayici, ilk kez yazisilan
+  bir musterinin talebine teklif verir ("Teklif notun" alani dolu). Teklif
+  gider, sohbet acilir; teklif kartinda "Not" gorunur, ayri not mesaji YOKTUR.
+  Sayfanin ustunde "Bu sohbette yazisma, musteri teklifini gordugunde ya da
+  sana yazdiginda acilir" aciklamasi cikar; mesaj gonderme denemesi ayni
+  iletiyle reddedilir. Musteri sohbeti acar (teklifi ve notu gorur); saglayici
+  sayfayi yeniler: aciklama kalkar, mesaj gider.
+- Gizleme: saglayici baska bir musterinin talebine teklif verip musteri
+  gormeden geri ceker. Musteri hesabiyla sohbette yalniz "Teklif geri cekildi"
+  satiri gorunur; teklif karti, tutar ve not gorunmez; `/teklif-taleplerim`
+  sayfasinda o teklif listelenmez. Saglayici kendi sohbetinde karti gorur.
+- Var olan sohbetle (musterinin daha once yazdigi) teklif verme de hatasiz
+  tamamlanir; orada yazisma kapali degildir. "Konusma acilamadi" iletisi
+  cikarsa DURULUR. Kapinin reddettigi diger yollar arayuzde yoktur; onlari
+  `asama55b` ve `asama56b` sinar.
 - Asama B kapali: `/admin/teklif-ucretleri` sayfasindaki "Bakiye ve
   tahsilat" karti "Tahsilat kapali" der. Teklif pencerelerindeki ucret
   kutusunda bakiyeyle ilgili satir CIKMAZ. Tahsilat anahtari Sahne'de de
@@ -203,11 +219,11 @@ npx supabase@3 migration list --remote
 npx supabase@3 db push --remote
 ```
 
-Liste yine ayni 10 dosya olmali; degilse `n` yanitlanir ve DURULUR.
+Liste yine ayni 11 dosya olmali; degilse `n` yanitlanir ve DURULUR.
 
 Ardindan Claude uretimde YALNIZ kontrol dosyalarini calistirir (`asama45`,
 `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`,
-`asama54`, `asama55`); hepsi ESIT olmali. `asama54` K20 satiri `false` gostermelidir
+`asama54`, `asama55`, `asama56`); hepsi ESIT olmali. `asama54` K20 satiri `false` gostermelidir
 (tahsilat kapali).
 
 ### 5. Edge fonksiyonu (uretim)
@@ -285,6 +301,13 @@ git checkout revizyon-a
   Teklif dosyasi: `trg_tu_teklif_dosyasi_sohbeti` (`proposals`). Atama:
   `trg_tu_atama_sohbeti` (`conversation_assignees`). Sutun ve fonksiyonlar
   yerinde kalir.
+- Gorulmeden icerik ulasmaz gocunden sonra musteri, gormesi gereken bir
+  teklifi ya da teklif kartini goremiyorsa: ayni yolla `DROP POLICY
+  quotes_gorulmeden_biten_gizli ON public.quotes;` ve `DROP POLICY
+  messages_gizli_teklif_mesaji ON public.messages;` iceren bir goc uygulanir;
+  okuma eski haline doner, baska hicbir sey degismez. Saglayici Teklif Topla
+  teklifinden sonra hic yazamiyorsa (musteri gordugu halde) ilgili tetikleyici
+  bir onceki maddedeki gibi kapatilir.
 
 ## Canliya cikis tarihine bagli isler
 

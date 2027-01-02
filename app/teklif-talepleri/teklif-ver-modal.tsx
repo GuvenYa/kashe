@@ -119,7 +119,7 @@ export function TeklifVerModal({
       return;
     }
     if (!message.trim()) {
-      setError('Bir mesaj yaz.');
+      setError('Teklif notunu yaz.');
       return;
     }
 
@@ -302,8 +302,12 @@ export function TeklifVerModal({
           {/* Mesaj */}
           <div className="pt-4 border-t border-line">
             <label className="block text-xs font-mono uppercase tracking-[0.16em] text-ink-72 mb-2">
-              Mesajın <span className="text-danger">*</span>
+              Teklif notun <span className="text-danger">*</span>
             </label>
+            <p className="-mt-1 mb-2 text-xs text-ink-72">
+              Teklifinle birlikte gösterilir. Yazışma, müşteri teklifini
+              gördüğünde ya da sana yazdığında açılır.
+            </p>
             <textarea
               rows={4}
               maxLength={2000}

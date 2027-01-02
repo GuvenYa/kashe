@@ -217,6 +217,18 @@ export function QuoteCard({
           </dl>
         )}
 
+        {/* Saglayicinin notu: teklif topla yanitinda teklifle birlikte yazilir */}
+        {quote.note && (
+          <div className="px-5 pb-4">
+            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-ink-72 mb-1.5">
+              Not
+            </p>
+            <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap">
+              {quote.note}
+            </p>
+          </div>
+        )}
+
         {/* Hizmet kapsamı */}
         <div className="px-5 pb-4">
           <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-ink-72 mb-1.5">

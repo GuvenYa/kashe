@@ -6,7 +6,11 @@ import { TopNav } from '@/app/components/sections/top-nav';
 import { KonusmaDetay } from './konusma-detay';
 import { KarsiTarafPaneli } from './karsi-taraf-paneli';
 import { iptalGecmisleri } from '@/app/lib/iptal-gecmisi';
-import { teklifGoruldu } from '@/app/lib/teklif-ucreti';
+import {
+  SOHBET_KAPALI_BILGISI,
+  sohbetKapaliMi,
+  teklifGoruldu,
+} from '@/app/lib/teklif-ucreti';
 import type { Message } from '@/app/lib/types';
 import type { Quote } from '../quotes-data';
 import { getTeamContext } from '@/app/lib/business-write';
@@ -380,6 +384,12 @@ export default async function KonusmaPage({
     await teklifGoruldu(supabase, quoteIds);
   }
 
+  // Yazisma kapisi: saglayici tarafina, musteri teklifi gorene ya da yazana
+  // kadar mesaj gonderemeyecegi soylenir (kurali veritabani uygular).
+  const yazismaKapali = viewerIsProfessional
+    ? await sohbetKapaliMi(supabase, conv.id)
+    : false;
+
   // İLETİŞİM GATE (komisyon-kritik) — telefon yalnızca gerçek anlaşmada açılır.
   // Anlaşma = bu konuşmaya bağlı onaylı/tamamlanmış rezervasyon (bookings).
   // Kilitliyken telefon client'a HİÇ gitmez (data katmanı, görsel gizleme değil).
@@ -712,6 +722,12 @@ export default async function KonusmaPage({
           >
             ← Tüm mesajlar
           </Link>
+
+          {yazismaKapali && (
+            <p className="mb-4 rounded-lg border border-line bg-card px-4 py-3 text-sm text-ink-72">
+              {SOHBET_KAPALI_BILGISI}
+            </p>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6">
             <div className="min-w-0">

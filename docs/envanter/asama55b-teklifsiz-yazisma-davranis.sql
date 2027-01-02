@@ -14,9 +14,11 @@
 --
 --   "Sohbeti saglayici acar" = saglayici kimligiyle conversations INSERT
 --   (uygulamadaki submitOffer'in yazdigi satir). "Kapali" = saglayici acti,
---   icinde teklif yok, musteri tarafi yazmadi.
+--   musteri tarafi yazmadi ve saglayicinin hicbir teklifini gormedi / kabul
+--   ya da reddetmedi (20270104100000 gocuyle: teklif vermek sohbeti acmaz).
+--   Gizleme, teklif notu ve politika testleri asama56b'dedir.
 --
--- Sonuc tablosunda hepsi GECTI olmali (96 test).
+-- Sonuc tablosunda hepsi GECTI olmali (103 test).
 -- =============================================================================
 
 BEGIN;
@@ -31,6 +33,9 @@ BEGIN
                      WHERE table_schema = 'public' AND table_name = 'conversations'
                        AND column_name = 'opened_by_provider') THEN
     RAISE EXCEPTION 'Teklifsiz yazisma kapisi gocu uygulanmamis';
+  END IF;
+  IF to_regprocedure('public.sohbet_kapali(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Gorulmeden icerik ulasmaz gocu (20270104100000) uygulanmamis';
   END IF;
 END $$;
 
@@ -365,7 +370,7 @@ BEGIN
 
   -- Talepler (sistem). Brief'teki yer basta ve sonda boslukludur; sayi 150.0
   -- yazilmistir (uygulama 150 olarak geri yazar).
-  PERFORM pg_temp.talep('R1', pg_temp.fx('m'), 20000, 30000, true, ARRAY[1, 2, 3, 4, 17]);
+  PERFORM pg_temp.talep('R1', pg_temp.fx('m'), 20000, 30000, true, ARRAY[1, 2, 3, 4, 17, 18]);
   UPDATE public.quote_requests
      SET brief_data = '{"location": "  Test Mekan, Kadikoy, Istanbul  ", "kisi": 150.0, "not": "Asama 55b"}'::jsonb,
          event_date = current_date + 40, event_type = 'corporate'
@@ -434,7 +439,7 @@ BEGIN
 END $$;
 
 -- ============================================== A. KAPI: MESAJ VE DOSYA
--- Uygulamadaki sira: sohbet -> (kart) -> teklif -> not mesaji -> teklif mesaji.
+-- Uygulamadaki sira: sohbet -> (kart) -> teklif (notu icinde) -> teklif mesaji.
 INSERT INTO sonuc VALUES
   (1, 'saglayici talebin degerleriyle sohbet acar; satir isaretlenir', 'OK|true',
    pg_temp.ac('s1', pg_temp.s(1), pg_temp.fx('m'), pg_temp.s(1),
@@ -466,86 +471,104 @@ INSERT INTO sonuc VALUES
   (8, 'saglayici teklif verir', 'OK',
    pg_temp.teklif('t1', pg_temp.s(1), pg_temp.fx('s1'), pg_temp.fx('R1'), 25000));
 INSERT INTO sonuc VALUES
-  (9, 'tekliften sonra not mesaji yazilir', 'OK', pg_temp.yaz(pg_temp.s(1), pg_temp.fx('s1')));
+  (9, 'teklif verildi ama gorulmedi: saglayici duz mesaj yazamaz', 'TU003', pg_temp.yaz(pg_temp.s(1), pg_temp.fx('s1')));
 INSERT INTO sonuc VALUES
   (10, 'teklif mesaji yazilir', 'OK',
    pg_temp.dene(pg_temp.s(1), format(
      'INSERT INTO public.messages (conversation_id, sender_id, body, message_type, quote_id)
       VALUES (%L, %L, ''Teklif gonderildi'', ''quote'', %L)', pg_temp.fx('s1'), pg_temp.s(1), pg_temp.fx('t1'))));
 INSERT INTO sonuc VALUES
-  (11, 'tekliften sonra dosya gonderilir', 'OK', pg_temp.yaz(pg_temp.s(1), pg_temp.fx('s1'), 'file'));
+  (11, 'gorulmemis teklifle dosya da gonderilemez', 'TU003', pg_temp.yaz(pg_temp.s(1), pg_temp.fx('s1'), 'file'));
+INSERT INTO sonuc VALUES
+  (12, 'musteri teklifi gorur', '1',
+   pg_temp.sayi(pg_temp.fx('m'), format('SELECT public.teklif_goruldu(ARRAY[%L]::uuid[])::text', pg_temp.fx('t1'))));
+INSERT INTO sonuc VALUES
+  (13, 'musteri teklifi gorunce saglayici yazabilir', 'OK', pg_temp.yaz(pg_temp.s(1), pg_temp.fx('s1')));
+INSERT INTO sonuc VALUES
+  (14, 'musteri teklifi gorunce dosya gonderilir', 'OK', pg_temp.yaz(pg_temp.s(1), pg_temp.fx('s1'), 'file'));
 
 -- Musteri tarafi yazarsa sohbet acilir.
 INSERT INTO sonuc VALUES
-  (12, 'ikinci saglayici yalniz kimliklerle sohbet acar', 'OK|true',
+  (15, 'ikinci saglayici yalniz kimliklerle sohbet acar', 'OK|true',
    pg_temp.ac('s2', pg_temp.s(2), pg_temp.fx('m'), pg_temp.s(2)));
 INSERT INTO sonuc VALUES
-  (13, 'musteri kapali sohbete yazabilir', 'OK', pg_temp.yaz(pg_temp.fx('m'), pg_temp.fx('s2')));
+  (16, 'musteri kapali sohbete yazabilir', 'OK', pg_temp.yaz(pg_temp.fx('m'), pg_temp.fx('s2')));
 INSERT INTO sonuc VALUES
-  (14, 'musteri yazinca saglayici da yazabilir', 'OK', pg_temp.yaz(pg_temp.s(2), pg_temp.fx('s2')));
+  (17, 'musteri yazinca saglayici da yazabilir', 'OK', pg_temp.yaz(pg_temp.s(2), pg_temp.fx('s2')));
 
 INSERT INTO sonuc VALUES
-  (15, 'kurum talebinin alicisi sohbet acar', 'OK|true',
+  (18, 'kurum talebinin alicisi sohbet acar', 'OK|true',
    pg_temp.ac('s5', pg_temp.s(5), pg_temp.fx('kurum'), pg_temp.s(5)));
 INSERT INTO sonuc VALUES
-  (16, 'kurum sohbeti kapaliyken saglayici yazamaz', 'TU003', pg_temp.yaz(pg_temp.s(5), pg_temp.fx('s5')));
+  (19, 'kurum sohbeti kapaliyken saglayici yazamaz', 'TU003', pg_temp.yaz(pg_temp.s(5), pg_temp.fx('s5')));
 INSERT INTO sonuc VALUES
-  (17, 'kurumun yonetici uyesi yazar', 'OK', pg_temp.yaz(pg_temp.fx('kurum_uyesi'), pg_temp.fx('s5')));
+  (20, 'kurumun yonetici uyesi yazar', 'OK', pg_temp.yaz(pg_temp.fx('kurum_uyesi'), pg_temp.fx('s5')));
 INSERT INTO sonuc VALUES
-  (18, 'yonetici yazinca saglayici da yazabilir', 'OK', pg_temp.yaz(pg_temp.s(5), pg_temp.fx('s5')));
+  (21, 'yonetici yazinca saglayici da yazabilir', 'OK', pg_temp.yaz(pg_temp.s(5), pg_temp.fx('s5')));
 
 INSERT INTO sonuc VALUES
-  (19, 'ucuncu saglayici sohbet acar', 'OK|true',
+  (22, 'ucuncu saglayici sohbet acar', 'OK|true',
    pg_temp.ac('s3', pg_temp.s(3), pg_temp.fx('m'), pg_temp.s(3)));
 INSERT INTO sonuc VALUES
-  (20, 'musterinin rezervasyon talebi (sistem mesaji) yazilir', 'OK',
+  (23, 'musterinin rezervasyon talebi (sistem mesaji) yazilir', 'OK',
    pg_temp.dene(pg_temp.fx('m'), format(
      'SELECT public.sistem_mesaji_ekle(%L, %L, NULL, %L)', pg_temp.fx('s3'), 'rezervasyon_talebi',
      U&'\+01F4C5 Rezervasyon talebi \2014 Tarih: 01.06.2027')));
 INSERT INTO sonuc VALUES
-  (21, 'musterinin sistem mesajindan sonra saglayici yazabilir', 'OK', pg_temp.yaz(pg_temp.s(3), pg_temp.fx('s3')));
+  (24, 'musterinin sistem mesajindan sonra saglayici yazabilir', 'OK', pg_temp.yaz(pg_temp.s(3), pg_temp.fx('s3')));
 
--- Bilinen sinir: geri cekilen teklif de sohbeti acik tutar (belge 59).
+-- Gorulmeden geri cekilen teklif sohbeti acmaz; musterinin yanitladigi teklif acar.
 INSERT INTO sonuc VALUES
-  (22, 'dorduncu saglayici sohbet acar', 'OK|true',
+  (25, 'dorduncu saglayici sohbet acar', 'OK|true',
    pg_temp.ac('s4', pg_temp.s(4), pg_temp.fx('m'), pg_temp.s(4)));
 INSERT INTO sonuc VALUES
-  (23, 'dorduncu saglayici teklif verir', 'OK',
+  (26, 'dorduncu saglayici teklif verir', 'OK',
    pg_temp.teklif('t4', pg_temp.s(4), pg_temp.fx('s4'), pg_temp.fx('R1'), 26000));
 INSERT INTO sonuc VALUES
-  (24, 'saglayici teklifini geri ceker', 'OK',
+  (27, 'saglayici teklifini geri ceker', 'OK',
    pg_temp.dene(pg_temp.s(4), format('UPDATE public.quotes SET status = ''withdrawn'' WHERE id = %L', pg_temp.fx('t4'))));
 INSERT INTO sonuc VALUES
-  (25, 'geri cekilen teklif sohbeti acik tutar (bilinen sinir)', 'OK', pg_temp.yaz(pg_temp.s(4), pg_temp.fx('s4')));
+  (28, 'gorulmeden geri cekilen teklif sohbeti acmaz', 'TU003', pg_temp.yaz(pg_temp.s(4), pg_temp.fx('s4')));
+INSERT INTO sonuc VALUES
+  (29, 'besinci saglayici sohbet acar', 'OK|true',
+   pg_temp.ac('s18', pg_temp.s(18), pg_temp.fx('m'), pg_temp.s(18)));
+INSERT INTO sonuc VALUES
+  (30, 'besinci saglayici teklif verir', 'OK',
+   pg_temp.teklif('t18', pg_temp.s(18), pg_temp.fx('s18'), pg_temp.fx('R1'), 27000));
+INSERT INTO sonuc VALUES
+  (31, 'musteri teklifi gormeden reddeder', 'OK',
+   pg_temp.dene(pg_temp.fx('m'), format('UPDATE public.quotes SET status = ''declined'' WHERE id = %L', pg_temp.fx('t18'))));
+INSERT INTO sonuc VALUES
+  (32, 'musterinin reddettigi teklif sohbeti acar', 'OK', pg_temp.yaz(pg_temp.s(18), pg_temp.fx('s18')));
 
 -- Kapsam disi: sistemin ve musterinin actigi sohbetler.
 INSERT INTO sonuc VALUES
-  (26, 'sistemin actigi sohbet isaretsiz', 'false',
+  (33, 'sistemin actigi sohbet isaretsiz', 'false',
    pg_temp.sistem_deger(format('SELECT c.opened_by_provider::text FROM public.conversations c WHERE c.id = %L', pg_temp.fx('L6'))));
 INSERT INTO sonuc VALUES
-  (27, 'isaretsiz bos sohbette saglayici yazabilir (eski davranis)', 'OK', pg_temp.yaz(pg_temp.s(6), pg_temp.fx('L6')));
+  (34, 'isaretsiz bos sohbette saglayici yazabilir (eski davranis)', 'OK', pg_temp.yaz(pg_temp.s(6), pg_temp.fx('L6')));
 INSERT INTO sonuc VALUES
-  (28, 'musteri sohbet acarken isareti secemez; alanlari serbest yazar', 'OK|false',
+  (35, 'musteri sohbet acarken isareti secemez; alanlari serbest yazar', 'OK|false',
    pg_temp.ac('c7', pg_temp.fx('m2'), pg_temp.fx('m2'), pg_temp.s(7),
      ', opened_by_provider, location, guest_count', ', true, ''Musterinin yazdigi yer'', 80'));
 INSERT INTO sonuc VALUES
-  (29, 'musterinin actigi bos sohbette saglayici yazabilir', 'OK', pg_temp.yaz(pg_temp.s(7), pg_temp.fx('c7')));
+  (36, 'musterinin actigi bos sohbette saglayici yazabilir', 'OK', pg_temp.yaz(pg_temp.s(7), pg_temp.fx('c7')));
 INSERT INTO sonuc VALUES
-  (30, 'saglayici sohbet acarken isareti kapatamaz', 'OK|true',
+  (37, 'saglayici sohbet acarken isareti kapatamaz', 'OK|true',
    pg_temp.ac('s17', pg_temp.s(17), pg_temp.fx('m'), pg_temp.s(17), ', opened_by_provider', ', false'));
 INSERT INTO sonuc VALUES
-  (31, 'isareti kapatamayan saglayici yazamaz', 'TU003', pg_temp.yaz(pg_temp.s(17), pg_temp.fx('s17')));
+  (38, 'isareti kapatamayan saglayici yazamaz', 'TU003', pg_temp.yaz(pg_temp.s(17), pg_temp.fx('s17')));
 INSERT INTO sonuc VALUES
-  (32, 'saglayici isareti sonradan degistiremez', '42501',
+  (39, 'saglayici isareti sonradan degistiremez', '42501',
    pg_temp.guncelle(pg_temp.s(17), pg_temp.fx('s17'), 'opened_by_provider = false'));
 INSERT INTO sonuc VALUES
-  (33, 'sistem (kimliksiz) kapali sohbete saglayici adina yazabilir', 'OK',
+  (40, 'sistem (kimliksiz) kapali sohbete saglayici adina yazabilir', 'OK',
    pg_temp.sistem(format('INSERT INTO public.messages (conversation_id, sender_id, body) VALUES (%L, %L, ''sistem'')',
                          pg_temp.fx('s17'), pg_temp.s(17))));
 INSERT INTO sonuc VALUES
-  (34, 'saglayicinin kendi mesaji sohbeti acmaz', 'TU003', pg_temp.yaz(pg_temp.s(17), pg_temp.fx('s17')));
+  (41, 'saglayicinin kendi mesaji sohbeti acmaz', 'TU003', pg_temp.yaz(pg_temp.s(17), pg_temp.fx('s17')));
 INSERT INTO sonuc VALUES
-  (35, 'sistem sohbet eklerken isareti secebilir (yedekten donus)', 'OK|true',
+  (42, 'sistem sohbet eklerken isareti secebilir (yedekten donus)', 'OK|true',
    pg_temp.sistem(format('INSERT INTO public.conversations (customer_id, professional_id, opened_by_provider)
                           VALUES (%L, %L, true)', pg_temp.fx('m2'), pg_temp.s(12)))
    || '|' || pg_temp.sistem_deger(format('SELECT c.opened_by_provider::text FROM public.conversations c
@@ -556,142 +579,142 @@ INSERT INTO sonuc VALUES
 -- Talep R3 (m2): yer "  Test Mekan, Kadikoy, Istanbul  ", tarih bugun + 40,
 -- tur corporate, butce 20 - 30 bin (paylasiliyor), etkinlik E1.
 INSERT INTO sonuc VALUES
-  (36, 'yer serbest metin olamaz', 'TU004',
+  (43, 'yer serbest metin olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', location', ', ''Fiyat 5000 TL, ara 0532 000 00 00'''));
 INSERT INTO sonuc VALUES
-  (37, 'brief talepten farkli olamaz', 'TU004',
+  (44, 'brief talepten farkli olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', brief_data', ', ''{"not": "5000 TL"}''::jsonb'));
 INSERT INTO sonuc VALUES
-  (38, 'kisi sayisi yazilamaz', 'TU004',
+  (45, 'kisi sayisi yazilamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', guest_count', ', 5000'));
 INSERT INTO sonuc VALUES
-  (39, 'baslangic saati yazilamaz', 'TU004',
+  (46, 'baslangic saati yazilamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', start_time', ', ''05:32'''));
 INSERT INTO sonuc VALUES
-  (40, 'bitis saati yazilamaz', 'TU004',
+  (47, 'bitis saati yazilamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', end_time', ', ''05:32'''));
 INSERT INTO sonuc VALUES
-  (41, 'talep turu degistirilemez', 'TU004',
+  (48, 'talep turu degistirilemez', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', request_type', ', ''booking_request'''));
 INSERT INTO sonuc VALUES
-  (42, 'tarih talepten farkli olamaz', 'TU004',
+  (49, 'tarih talepten farkli olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', event_date', format(', %L', pg_temp.gun(41))));
 INSERT INTO sonuc VALUES
-  (43, 'etkinlik turu talepten farkli olamaz', 'TU004',
+  (50, 'etkinlik turu talepten farkli olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', event_type', ', ''birthday'''));
 INSERT INTO sonuc VALUES
-  (44, 'etkinlik bagi talepten farkli olamaz', 'TU004',
+  (51, 'etkinlik bagi talepten farkli olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', event_id', format(', %L', pg_temp.fx('E2'))));
 INSERT INTO sonuc VALUES
-  (45, 'butce araligi talepten farkli olamaz', 'TU004',
+  (52, 'butce araligi talepten farkli olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8), ', budget_range', ', ''under_5k'''));
 INSERT INTO sonuc VALUES
-  (46, 'reddedilen denemeler sohbet acmadi', '0',
+  (53, 'reddedilen denemeler sohbet acmadi', '0',
    pg_temp.sistem_deger(format('SELECT count(*)::text FROM public.conversations c
                                  WHERE c.customer_id = %L AND c.professional_id = %L', pg_temp.fx('m2'), pg_temp.s(8))));
 INSERT INTO sonuc VALUES
-  (47, 'uygulamanin yazdigi satir kabul edilir (yer kirpilmis, sayi bicimi farkli)', 'OK|true',
+  (54, 'uygulamanin yazdigi satir kabul edilir (yer kirpilmis, sayi bicimi farkli)', 'OK|true',
    pg_temp.ac('s8', pg_temp.s(8), pg_temp.fx('m2'), pg_temp.s(8),
      ', event_date, event_type, location, guest_count, budget_range, brief_data, event_id',
      format(', %L, %L, %L, NULL, %L, %L::jsonb, %L', pg_temp.gun(40), 'corporate',
             'Test Mekan, Kadikoy, Istanbul', '15k_30k', pg_temp.fxm('brief13'), pg_temp.fx('E1'))));
 INSERT INTO sonuc VALUES
-  (48, 'yazilan alanlar talebin degerleri', 'Test Mekan, Kadikoy, Istanbul|BOS|BOS|BOS|quote|15k_30k|true|true|true',
+  (55, 'yazilan alanlar talebin degerleri', 'Test Mekan, Kadikoy, Istanbul|BOS|BOS|BOS|quote|15k_30k|true|true|true',
    pg_temp.alanlar(pg_temp.fx('s8'), 40, pg_temp.fx('E1'),
      (SELECT r.brief_data FROM public.quote_requests r WHERE r.id = pg_temp.fx('R3'))));
 INSERT INTO sonuc VALUES
-  (49, 'butce paylasiliyorsa open da yazilabilir; digerleri bos kalabilir', 'OK|true',
+  (56, 'butce paylasiliyorsa open da yazilabilir; digerleri bos kalabilir', 'OK|true',
    pg_temp.ac('s9', pg_temp.s(9), pg_temp.fx('m2'), pg_temp.s(9), ', budget_range', ', ''open'''));
 INSERT INTO sonuc VALUES
-  (50, 'yer, talebin konum metninin parcasi olabilir', 'OK|true',
+  (57, 'yer, talebin konum metninin parcasi olabilir', 'OK|true',
    pg_temp.ac('s11', pg_temp.s(11), pg_temp.fx('m2'), pg_temp.s(11), ', location', ', ''Kadikoy'''));
 INSERT INTO sonuc VALUES
-  (51, 'bos metin yer olamaz', 'TU004',
+  (58, 'bos metin yer olamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(10), pg_temp.fx('m2'), pg_temp.s(10), ', location', ', '''''));
 INSERT INTO sonuc VALUES
-  (52, 'saglayici ileri tarihli sohbet acmak ister', 'OK|true',
+  (59, 'saglayici ileri tarihli sohbet acmak ister', 'OK|true',
    pg_temp.ac('s10', pg_temp.s(10), pg_temp.fx('m2'), pg_temp.s(10), ', last_message_at, created_at',
      ', now() + interval ''10 years'', now() + interval ''10 years'''));
 INSERT INTO sonuc VALUES
-  (53, 'sohbetin zamanlari sunucu saatine cekildi', 'true',
+  (60, 'sohbetin zamanlari sunucu saatine cekildi', 'true',
    pg_temp.sistem_deger(format('SELECT (c.last_message_at <= now() AND c.created_at <= now())::text
                                   FROM public.conversations c WHERE c.id = %L', pg_temp.fx('s10'))));
 INSERT INTO sonuc VALUES
-  (54, 'butce paylasilmiyorsa aralik yazilamaz', 'TU004',
+  (61, 'butce paylasilmiyorsa aralik yazilamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(13), pg_temp.fx('m2'), pg_temp.s(13), ', budget_range', ', ''open'''));
 INSERT INTO sonuc VALUES
-  (55, 'butce paylasilmayan talepte bos aralikla acilir', 'OK|true',
+  (62, 'butce paylasilmayan talepte bos aralikla acilir', 'OK|true',
    pg_temp.ac('s13', pg_temp.s(13), pg_temp.fx('m2'), pg_temp.s(13), ', budget_range, brief_data', ', NULL, NULL'));
 INSERT INTO sonuc VALUES
-  (56, 'alanlar iki ayri talepten karistirilamaz', 'TU004',
+  (63, 'alanlar iki ayri talepten karistirilamaz', 'TU004',
    pg_temp.ac('x', pg_temp.s(14), pg_temp.fx('m2'), pg_temp.s(14), ', event_date, brief_data',
      format(', %L, ''{"a": 6}''::jsonb', pg_temp.gun(10))));
 INSERT INTO sonuc VALUES
-  (57, 'alanlar tek talepten gelirse kabul edilir', 'OK|true',
+  (64, 'alanlar tek talepten gelirse kabul edilir', 'OK|true',
    pg_temp.ac('s14', pg_temp.s(14), pg_temp.fx('m2'), pg_temp.s(14), ', event_date, brief_data',
      format(', %L, ''{"a": 6}''::jsonb', pg_temp.gun(20))));
 INSERT INTO sonuc VALUES
-  (58, 'alanlar baska musterinin talebinden alinamaz', 'TU004',
+  (65, 'alanlar baska musterinin talebinden alinamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(14), pg_temp.fx('s14'), 'brief_data = ''{"a": 9}''::jsonb'));
 INSERT INTO sonuc VALUES
-  (59, 'alanlar saglayicinin alicisi olmadigi talepten alinamaz', 'TU004',
+  (66, 'alanlar saglayicinin alicisi olmadigi talepten alinamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(13), pg_temp.fx('s13'), format('event_date = %L', pg_temp.gun(40))));
 INSERT INTO sonuc VALUES
-  (60, 'bos brief JSON null olarak da yazilabilir', '1',
+  (67, 'bos brief JSON null olarak da yazilabilir', '1',
    pg_temp.guncelle(pg_temp.s(13), pg_temp.fx('s13'), 'brief_data = ''null''::jsonb'));
 
 -- ======================================= C. ALANLAR: VAR OLAN SOHBETTE
 -- K1: musterinin onceki isi. Talep R7 (m2 -> sag 15): yer "Yeni Mekan, ...",
 -- tarih bugun + 50, tur birthday, butce ust siniri 4.000 (under_5k), etkinlik E1.
 INSERT INTO sonuc VALUES
-  (61, 'saglayici yeni is icin on alani talepten yazar (uygulamadaki guncelleme)', '1',
+  (68, 'saglayici yeni is icin on alani talepten yazar (uygulamadaki guncelleme)', '1',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), format(
      'event_date = %L, event_type = %L, budget_range = %L, brief_data = %L::jsonb, request_type = ''quote'',
       location = %L, guest_count = NULL, start_time = NULL, end_time = NULL, event_id = %L',
      pg_temp.gun(50), 'birthday', 'under_5k', pg_temp.fxm('brief7'), 'Yeni Mekan, Besiktas, Istanbul', pg_temp.fx('E1'))));
 INSERT INTO sonuc VALUES
-  (62, 'sohbet talebin degerlerini tasir', 'Yeni Mekan, Besiktas, Istanbul|BOS|BOS|BOS|quote|under_5k|true|true|true',
+  (69, 'sohbet talebin degerlerini tasir', 'Yeni Mekan, Besiktas, Istanbul|BOS|BOS|BOS|quote|under_5k|true|true|true',
    pg_temp.alanlar(pg_temp.fx('K1'), 50, pg_temp.fx('E1'), pg_temp.fxm('brief7')::jsonb));
 INSERT INTO sonuc VALUES
-  (63, 'guncellemede yer serbest metin olamaz', 'TU004',
+  (70, 'guncellemede yer serbest metin olamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'location = ''Fiyat 5000 TL'''));
 INSERT INTO sonuc VALUES
-  (64, 'guncellemede brief degistirilemez', 'TU004',
+  (71, 'guncellemede brief degistirilemez', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'brief_data = ''{"not": "ara 0532"}''::jsonb'));
 INSERT INTO sonuc VALUES
-  (65, 'guncellemede kisi sayisi yazilamaz', 'TU004',
+  (72, 'guncellemede kisi sayisi yazilamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'guest_count = 5000'));
 INSERT INTO sonuc VALUES
-  (66, 'guncellemede saat yazilamaz', 'TU004',
+  (73, 'guncellemede saat yazilamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'start_time = ''05:32'''));
 INSERT INTO sonuc VALUES
-  (67, 'guncellemede talep turu degistirilemez', 'TU004',
+  (74, 'guncellemede talep turu degistirilemez', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'request_type = ''booking_request'''));
 INSERT INTO sonuc VALUES
-  (68, 'guncellemede etkinlik bagi baska etkinlige cevrilemez', 'TU004',
+  (75, 'guncellemede etkinlik bagi baska etkinlige cevrilemez', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), format('event_id = %L', pg_temp.fx('E2'))));
 INSERT INTO sonuc VALUES
-  (69, 'guncellemede tarih ve tur talepten farkli olamaz', 'TU004|TU004',
+  (76, 'guncellemede tarih ve tur talepten farkli olamaz', 'TU004|TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), format('event_date = %L', pg_temp.gun(51)))
    || '|' || pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'event_type = ''corporate'''));
 INSERT INTO sonuc VALUES
-  (70, 'guncellemede butce araligi talepten farkli olamaz', 'TU004',
+  (77, 'guncellemede butce araligi talepten farkli olamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'budget_range = ''over_50k'''));
 INSERT INTO sonuc VALUES
-  (71, 'reddedilen guncellemeler satiri degistirmedi', 'Yeni Mekan, Besiktas, Istanbul|BOS|BOS|BOS|quote|under_5k|true|true|true',
+  (78, 'reddedilen guncellemeler satiri degistirmedi', 'Yeni Mekan, Besiktas, Istanbul|BOS|BOS|BOS|quote|under_5k|true|true|true',
    pg_temp.alanlar(pg_temp.fx('K1'), 50, pg_temp.fx('E1'), pg_temp.fxm('brief7')::jsonb));
 INSERT INTO sonuc VALUES
-  (72, 'ayni degerlerle guncelleme kabul edilir', '1',
+  (79, 'ayni degerlerle guncelleme kabul edilir', '1',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'location = ''Yeni Mekan, Besiktas, Istanbul'', guest_count = NULL'));
 
 DO $$ BEGIN
   PERFORM pg_temp.sistem(format('UPDATE public.conversations SET event_id = NULL WHERE id = %L', pg_temp.fx('K1')));
 END $$;
 INSERT INTO sonuc VALUES
-  (73, 'yalniz etkinlik bagi yazilabilir (uygulamanin yedek denemesi)', '1',
+  (80, 'yalniz etkinlik bagi yazilabilir (uygulamanin yedek denemesi)', '1',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), format('event_id = %L', pg_temp.fx('E1'))));
 INSERT INTO sonuc VALUES
-  (74, 'musteri kendi sohbetinin alanlarini serbestce yazar', '1',
+  (81, 'musteri kendi sohbetinin alanlarini serbestce yazar', '1',
    pg_temp.guncelle(pg_temp.fx('m2'), pg_temp.fx('K1'),
      'location = ''Musterinin yeni yeri'', guest_count = 40, start_time = ''19:00'', brief_data = ''{"m": 1}''::jsonb'));
 
@@ -701,50 +724,50 @@ DO $$ BEGIN
       WHERE id = %L', pg_temp.fx('K1')));
 END $$;
 INSERT INTO sonuc VALUES
-  (75, 'ayni talebin yaniti: tarih, tur, butce, brief ve yer talepten yazilir', '1',
+  (82, 'ayni talebin yaniti: tarih, tur, butce, brief ve yer talepten yazilir', '1',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), format(
      'event_date = %L, event_type = %L, budget_range = %L, brief_data = %L::jsonb, location = %L',
      pg_temp.gun(50), 'birthday', 'under_5k', pg_temp.fxm('brief7'), 'Yeni Mekan, Besiktas, Istanbul')));
 INSERT INTO sonuc VALUES
-  (76, 'musterinin yazdigi kisi sayisi ve saat yerinde kalir', 'Yeni Mekan, Besiktas, Istanbul|40|19:00:00|BOS|quote|under_5k|true|true|true',
+  (83, 'musterinin yazdigi kisi sayisi ve saat yerinde kalir', 'Yeni Mekan, Besiktas, Istanbul|40|19:00:00|BOS|quote|under_5k|true|true|true',
    pg_temp.alanlar(pg_temp.fx('K1'), 50, pg_temp.fx('E1'), pg_temp.fxm('brief7')::jsonb));
 INSERT INTO sonuc VALUES
-  (77, 'saglayici yeri ve butce araligini bosaltabilir', '1',
+  (84, 'saglayici yeri ve butce araligini bosaltabilir', '1',
    pg_temp.guncelle(pg_temp.s(15), pg_temp.fx('K1'), 'location = NULL, budget_range = NULL'));
 
 -- K2: m ile sag 16 arasinda talep yok.
 INSERT INTO sonuc VALUES
-  (78, 'talebi olmayan sohbette saglayici yer yazamaz', 'TU004',
+  (85, 'talebi olmayan sohbette saglayici yer yazamaz', 'TU004',
    pg_temp.guncelle(pg_temp.s(16), pg_temp.fx('K2'), 'location = ''Fiyat 5000 TL'''));
 INSERT INTO sonuc VALUES
-  (79, 'talebi olmayan sohbette yeri bosaltmak da talep ister', 'TU004',
+  (86, 'talebi olmayan sohbette yeri bosaltmak da talep ister', 'TU004',
    pg_temp.guncelle(pg_temp.s(16), pg_temp.fx('K2'), 'location = NULL'));
 INSERT INTO sonuc VALUES
-  (80, 'saglayici kisi sayisini ve saati bosaltabilir', '1',
+  (87, 'saglayici kisi sayisini ve saati bosaltabilir', '1',
    pg_temp.guncelle(pg_temp.s(16), pg_temp.fx('K2'), 'guest_count = NULL, start_time = NULL'));
 
 -- ================================ D. AJANS: TEKLIF DOSYASI VE EKIP ATAMASI
 INSERT INTO sonuc VALUES
-  (81, 'ajans talebin alicisi olarak sohbet acar', 'OK|true',
+  (88, 'ajans talebin alicisi olarak sohbet acar', 'OK|true',
    pg_temp.ac('sa', pg_temp.fx('ajans'), pg_temp.fx('m'), pg_temp.fx('ajans')));
 INSERT INTO sonuc VALUES
-  (82, 'ajans teklif dosyasi acar', 'OK', pg_temp.dosya_ac('td1', pg_temp.fx('ajans'), pg_temp.fx('ajans_org')));
+  (89, 'ajans teklif dosyasi acar', 'OK', pg_temp.dosya_ac('td1', pg_temp.fx('ajans'), pg_temp.fx('ajans_org')));
 INSERT INTO sonuc VALUES
-  (83, 'kapali sohbete teklif dosyasi baglanamaz', 'TU003',
+  (90, 'kapali sohbete teklif dosyasi baglanamaz', 'TU003',
    pg_temp.dene(pg_temp.fx('ajans'), format('SELECT public.proposal_link_conversation(%L, %L)',
                                             pg_temp.fx('td1'), pg_temp.fx('sa'))));
 INSERT INTO sonuc VALUES
-  (84, 'kapali sohbete ekip uyesi atanamaz', 'TU003',
+  (91, 'kapali sohbete ekip uyesi atanamaz', 'TU003',
    pg_temp.dene(pg_temp.fx('ajans'), format(
      'INSERT INTO public.conversation_assignees (conversation_id, professional_id) VALUES (%L, %L)',
      pg_temp.fx('sa'), pg_temp.fx('ajans_uyesi'))));
 INSERT INTO sonuc VALUES
-  (85, 'kapali sohbette mesaj da dosya bagi da yok', '0|BOS',
+  (92, 'kapali sohbette mesaj da dosya bagi da yok', '0|BOS',
    pg_temp.mesaj_sayisi(pg_temp.fx('sa')) || '|'
    || pg_temp.sistem_deger(format('SELECT COALESCE(p.source_conversation_id::text, ''BOS'') FROM public.proposals p WHERE p.id = %L',
                                   pg_temp.fx('td1'))));
 INSERT INTO sonuc VALUES
-  (86, 'sistem (kimliksiz) kapali sohbete dosya baglayabilir ve uye atayabilir', 'OK|OK',
+  (93, 'sistem (kimliksiz) kapali sohbete dosya baglayabilir ve uye atayabilir', 'OK|OK',
    pg_temp.sistem(format('UPDATE public.proposals SET source_conversation_id = %L WHERE id = %L',
                          pg_temp.fx('sa'), pg_temp.fx('td1')))
    || '|' || pg_temp.sistem(format(
@@ -755,34 +778,34 @@ DO $$ BEGIN
   PERFORM pg_temp.sistem(format('DELETE FROM public.conversation_assignees WHERE conversation_id = %L', pg_temp.fx('sa')));
 END $$;
 INSERT INTO sonuc VALUES
-  (87, 'sistemin yazdigi atama mesajlari sohbeti acmaz', 'true',
+  (94, 'sistemin yazdigi atama mesajlari sohbeti acmaz', 'true',
    pg_temp.sistem_deger(format('SELECT public.fn_tu_sohbet_kapali(%L)::text', pg_temp.fx('sa'))));
 INSERT INTO sonuc VALUES
-  (88, 'musteri ajansin actigi sohbete yazar', 'OK', pg_temp.yaz(pg_temp.fx('m'), pg_temp.fx('sa')));
+  (95, 'musteri ajansin actigi sohbete yazar', 'OK', pg_temp.yaz(pg_temp.fx('m'), pg_temp.fx('sa')));
 INSERT INTO sonuc VALUES
-  (89, 'musteri yazinca teklif dosyasi baglanir', 'OK',
+  (96, 'musteri yazinca teklif dosyasi baglanir', 'OK',
    pg_temp.dene(pg_temp.fx('ajans'), format('SELECT public.proposal_link_conversation(%L, %L)',
                                             pg_temp.fx('td1'), pg_temp.fx('sa'))));
 INSERT INTO sonuc VALUES
-  (90, 'musteri yazinca ekip uyesi atanir', 'OK',
+  (97, 'musteri yazinca ekip uyesi atanir', 'OK',
    pg_temp.dene(pg_temp.fx('ajans'), format(
      'INSERT INTO public.conversation_assignees (conversation_id, professional_id) VALUES (%L, %L)',
      pg_temp.fx('sa'), pg_temp.fx('ajans_uyesi'))));
 INSERT INTO sonuc VALUES
-  (91, 'ikinci teklif dosyasi acilir', 'OK', pg_temp.dosya_ac('td2', pg_temp.fx('ajans'), pg_temp.fx('ajans_org')));
+  (98, 'ikinci teklif dosyasi acilir', 'OK', pg_temp.dosya_ac('td2', pg_temp.fx('ajans'), pg_temp.fx('ajans_org')));
 INSERT INTO sonuc VALUES
-  (92, 'isaretsiz bos sohbete teklif dosyasi baglanir (eski davranis)', 'OK',
+  (99, 'isaretsiz bos sohbete teklif dosyasi baglanir (eski davranis)', 'OK',
    pg_temp.dene(pg_temp.fx('ajans'), format('SELECT public.proposal_link_conversation(%L, %L)',
                                             pg_temp.fx('td2'), pg_temp.fx('LA'))));
 INSERT INTO sonuc VALUES
-  (93, 'isaretsiz bos sohbete ekip uyesi atanir (eski davranis)', 'OK',
+  (100, 'isaretsiz bos sohbete ekip uyesi atanir (eski davranis)', 'OK',
    pg_temp.dene(pg_temp.fx('ajans'), format(
      'INSERT INTO public.conversation_assignees (conversation_id, professional_id) VALUES (%L, %L)',
      pg_temp.fx('LA'), pg_temp.fx('ajans_uyesi'))));
 
 -- ========================================================= E. YARDIMCILAR
 INSERT INTO sonuc VALUES
-  (94, 'butce araligi esikleri uygulamayla ayni',
+  (101, 'butce araligi esikleri uygulamayla ayni',
    'under_5k,5k_15k,5k_15k,15k_30k,15k_30k,30k_50k,30k_50k,over_50k,under_5k,30k_50k,open,BOS,BOS',
    pg_temp.sistem_deger($q$
      SELECT concat_ws(',',
@@ -795,24 +818,24 @@ INSERT INTO sonuc VALUES
        COALESCE(public.fn_tu_butce_araligi(false, 1, 2), 'BOS'),
        COALESCE(public.fn_tu_butce_araligi(NULL, 1, 2), 'BOS')) $q$));
 INSERT INTO sonuc VALUES
-  (95, 'uye ic fonksiyonlari calistiramaz', '42501|42501',
+  (102, 'uye ic fonksiyonlari calistiramaz', '42501|42501',
    pg_temp.sayi(pg_temp.s(1), format('SELECT public.fn_tu_sohbet_kapali(%L)::text', pg_temp.fx('s1')))
    || '|' || pg_temp.sayi(pg_temp.s(1), 'SELECT public.fn_tu_butce_araligi(true, 1, 2)'));
 INSERT INTO sonuc VALUES
-  (96, 'kapali mi: saglayicinin kendi mesaji olan | teklifli | musteri yazmis | isaretsiz | olmayan',
-   'true|false|false|false|false',
+  (103, 'kapali mi: saglayicinin kendi mesaji olan | teklifi gorulmus | musteri yazmis | isaretsiz | olmayan | gorulmeden geri cekilmis',
+   'true|false|false|false|false|true',
    pg_temp.sistem_deger(format(
      'SELECT concat_ws(''|'', public.fn_tu_sohbet_kapali(%L)::text, public.fn_tu_sohbet_kapali(%L)::text,
                        public.fn_tu_sohbet_kapali(%L)::text, public.fn_tu_sohbet_kapali(%L)::text,
-                       public.fn_tu_sohbet_kapali(%L)::text)',
-     pg_temp.fx('s17'), pg_temp.fx('s1'), pg_temp.fx('s2'), pg_temp.fx('L6'), gen_random_uuid())));
+                       public.fn_tu_sohbet_kapali(%L)::text, public.fn_tu_sohbet_kapali(%L)::text)',
+     pg_temp.fx('s17'), pg_temp.fx('s1'), pg_temp.fx('s2'), pg_temp.fx('L6'), gen_random_uuid(), pg_temp.fx('s4'))));
 
 -- ---------------------------------------------------------------- sonuc
 SELECT sira, test, beklenen, gercek,
        CASE WHEN gercek = beklenen THEN 'GECTI' ELSE 'KALDI' END AS durum
   FROM sonuc
 UNION ALL
-SELECT 999, 'OZET', '96 GECTI / 96',
+SELECT 999, 'OZET', '103 GECTI / 103',
        (SELECT count(*) FILTER (WHERE gercek = beklenen) || ' GECTI / ' || count(*) FROM sonuc), ''
  ORDER BY 1;
 

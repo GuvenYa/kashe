@@ -352,10 +352,10 @@ export async function submitOffer(
     return { success: false, error: 'Hizmet açıklaması en fazla 2000 karakter' };
   }
   if (!input.message.trim()) {
-    return { success: false, error: 'Mesaj boş olamaz' };
+    return { success: false, error: 'Teklif notu boş olamaz' };
   }
   if (input.message.length > 2000) {
-    return { success: false, error: 'Mesaj 2000 karakterden uzun olamaz' };
+    return { success: false, error: 'Teklif notu 2000 karakterden uzun olamaz' };
   }
 
   const expiryOption = QUOTE_EXPIRY_OPTIONS.find((o) => o.key === input.expiry_key);
@@ -567,14 +567,21 @@ export async function submitOffer(
   };
   // Teklif ucreti Asama A: teklif, yanitladigi talebi tasir; veritabani
   // dogrular, sirayi ve kontenjani buna gore uygular.
+  // Not teklifin icinde tasinir (quotes.note). Ayri mesaj olsaydi musteriye
+  // teklif gorulmeden ulasirdi; veritabani kapali sohbette duz mesaji zaten
+  // reddeder (TU003).
+  const teklifNotu = input.message.trim();
+  let notTeklifte = true;
   let { data: quote, error: quoteError } = await supabase
     .from('quotes')
-    .insert({ ...teklifSatiri, quote_request_id: request.id })
+    .insert({ ...teklifSatiri, quote_request_id: request.id, note: teklifNotu })
     .select('id')
     .single();
-  // Goc uygulanmamis veritabaninda sutun yoktur (PGRST204): talep bagi
-  // olmadan yeniden denenir; veritabani talebi kendisi bulur.
+  // Goc uygulanmamis veritabaninda sutun yoktur (PGRST204): talep bagi ve
+  // not olmadan yeniden denenir; veritabani talebi kendisi bulur, not eski
+  // yoldan (duz mesaj) gider.
   if (quoteError?.code === 'PGRST204') {
+    notTeklifte = false;
     ({ data: quote, error: quoteError } = await supabase
       .from('quotes')
       .insert(teklifSatiri)
@@ -595,12 +602,15 @@ export async function submitOffer(
     };
   }
 
-  // 5) Mesajlar: not + quote referansı
-  await supabase.from('messages').insert({
-    conversation_id: conversationId,
-    sender_id: user.id,
-    body: input.message.trim(),
-  });
+  // 5) Mesajlar: teklifin sohbetteki satiri. Not teklifin icindeyse ayri
+  // mesaj yazilmaz.
+  if (!notTeklifte) {
+    await supabase.from('messages').insert({
+      conversation_id: conversationId,
+      sender_id: user.id,
+      body: teklifNotu,
+    });
+  }
 
   await supabase.from('messages').insert({
     conversation_id: conversationId,

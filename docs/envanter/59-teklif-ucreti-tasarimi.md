@@ -1,7 +1,7 @@
 # 59 - Teklif ucreti: veritabani ve ekran tasarimi
 
 Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (Asama B: bakiye cekirdegi
-ve bakiye ekranlari; teklifsiz yazisma kapisi).
+ve bakiye ekranlari; teklifsiz yazisma kapisi; gorulmeden icerik ulasmaz).
 
 Durum: Asama A'nin veritabani kismi ve ekranlari yazildi. Asama B'nin odeme
 kurulusuna bagli OLMAYAN cekirdegi de yazildi: saglayici bakiyesi, degismez
@@ -11,7 +11,9 @@ aynidir. Hepsi dalda; Sahne ve uretime uygulanmadi. Veritabani yerel test
 veritabaninda sinandi; ekranlar tarayicida DENENMEDI (iki veritabani da
 kapali). Saglayicinin bakiye sayfasi ile yoneticinin bakiye, iade ve tahsilat
 anahtari ekrani da yazildi. Saglayicinin teklif vermeden musteriye yazabildigi
-yollari kapatan goc de yazildi (bolum 6b). Asama B'nin kalani (odeme kurulusu
+yollari kapatan goc de yazildi (bolum 6b). Teklif verildikten sonra icerigin
+ucret kesilmeden musteriye ulastigi yollari kapatan goc ve uygulama degisikligi
+de yazildi (bolum 6c). Asama B'nin kalani (odeme kurulusu
 ve cevrim ici yukleme, fatura, iletisim kapisi) yazilmadi. Is kurallarinin
 gerekcesi ve Armut
 karsilastirmasi "Armut'un gelir modeli ve Kashe teklif ucreti onerisi"
@@ -410,6 +412,10 @@ yollar" listesidir.
 
 ## 6b. Teklifsiz yazisma kapisi (yazildi)
 
+Not: bu bolumdeki kural `20270104100000` gocuyle SIKILASTI (bolum 6c): teklif
+vermek sohbeti artik acmaz; musteri yazmali ya da teklifi gormelidir. Asagidaki
+metin ilk gocun (`20270103100000`) yazildigi haliyle durur.
+
 Goc: `20270103100000_teklif_ucreti_teklifsiz_yazisma.sql`. Tahsilat
 anahtarindan bagimsizdir; uygulandigi anda yururluktedir (ucretsiz donemde
 de). Dalda; Sahne ve uretime uygulanmadi.
@@ -500,11 +506,13 @@ degerler kurala uyar). Eklenen yalniz hata iletileridir
 `TU003`, sohbet acilirken `TU004`. Arayuzde `TU003` yalniz yarim kalmis bir
 teklif denemesinden kalan bos sohbette gorulebilir.
 
-### Kalan yollar (bilerek kapsam disi; karar bekliyor)
+### Kalan yollar ve karar (2 Ocak 2027)
 
 Bu goc yalniz "hic teklif vermeden" icerik ulastirma yollarini kapatir.
-Asagidakiler aciktir; cogu normal arayuzden yapilabilir ve tahsilat acilmadan
-once karara baglanmalidir.
+Asagidaki yollar o gocten sonra acikti; cogu normal arayuzden yapilabiliyordu.
+Guven 2 Ocak 2027'de oneriyi onayladi: 1, 2 ve 3 KAPATILDI (bolum 6c); 4, 5
+ve 8 simdilik ACIK birakildi (mevcut iliskileri ve teklif oncesi sorulari da
+keserdi; canlida olcumden sonra yeniden bakilacak); 6 ve 7 degismedi.
 
 | No | Yol | Bugunku onlem |
 | --- | --- | --- |
@@ -517,23 +525,124 @@ once karara baglanmalidir.
 | 7 | Ajans, musterinin yazdigi sohbette teklif yerine ucretsiz teklif dosyasi gonderebilir (bolum 1, karar 3). `proposal_create` fonksiyonunun alici argumani dogrulanmiyor (uygulama hep bos gonderir; aliciya bildirim gitmez) | Karar 3; arguman kucuk bir sikilastirma adayi |
 | 8 | Talep sahibi yayinda bir saglayiciysa (or. ajans), alici saglayici ona profil sayfasindan MUSTERI olarak yazabilir; ters yonde ayri bir sohbet acilir | Icerik suzgeci ve otomatik bildirim |
 
-Oneri (Claude; onay bekliyor): "saglayicinin yazdigi icerik, ucret kesilmeden
-musteriye ulasmaz".
+Oneri (Claude) - "saglayicinin yazdigi icerik, ucret kesilmeden musteriye
+ulasmaz":
 
 - Saglayici, musteri teklifi gorene ya da sohbete yazana kadar duz mesaj ve
   dosya gonderemez; teklif notu ayri mesaj olarak degil teklifin icinde
   tasinir (1 ve 2 kapanir).
 - Hic gorulmeden geri cekilen ya da suresi dolan teklifin icerigi musteriye
   gosterilmez (3 kapanir).
-- Teklif notu ve aciklamasi da icerik suzgecinden gecer.
+- Teklif notu ve aciklamasi da icerik suzgecinden gecer. UYGULANMADI:
+  teklifin icerigi artik yalniz teklif gorulunce (ucretin kesildigi anda)
+  okunabiliyor; ucret kesildikten sonra iletisim paylasimi zaten iletisim
+  kapisinin konusudur (bolum 6). Suzgec ayrica tutar ve sure iceren teklif
+  metinlerinde yanlis alarm riski tasir.
 - 4, 5 ve 8 urun kararidir: saglayici eski sohbetten, musterinin actigi
   sohbetten ya da talep sahibinin profilinden teklif vermeden yazabilsin mi.
   Armut'ta yazamaz.
 - 6 icin: teklifle sohbetin tek islemde acilmasi (tek fonksiyon) ya da kapali
   sohbetin musteriden gizlenmesi. Riski dusuk; digerlerinden sonra.
 
-Bu oneri saglayicinin bugun yapabildigi bir seyi (teklifin yanina serbest
-mesaj) kisitladigi icin kurucu karari olmadan uygulanmadi.
+Oneri, saglayicinin yapabildigi bir seyi (teklifin yanina serbest mesaj)
+kisitladigi icin kurucu karari beklendi; onaydan sonra uygulandi (bolum 6c).
+
+## 6c. Gorulmeden icerik ulasmaz (yazildi)
+
+Goc: `20270104100000_teklif_ucreti_gorulmeden_icerik.sql`. Tahsilat
+anahtarindan bagimsizdir. Dalda; Sahne ve uretime uygulanmadi.
+
+### Kural
+
+- Saglayicinin actigi sohbet, musteri tarafi yazana ya da saglayicinin bir
+  teklifini GORENE (ya da kabul / reddedene) kadar kapalidir. Teklif vermek
+  sohbeti acmaz. Kapali sohbete saglayici tarafi duz mesaj ve dosya yazamaz,
+  teklif dosyasi baglayamaz, ekip uyesi atayamaz (`TU003`). Saglayici tarafi,
+  sohbetin saglayicisi ve atanmis ekip uyeleridir.
+- Teklifin notu teklifin icindedir (`quotes.note`, en cok 2.000 karakter);
+  ayri mesaj degildir. Teklifle birlikte gorunur, teklifle birlikte gizlenir.
+- Teklifin sohbetteki mesaj satirinin govdesi sabittir ("Teklif gonderildi");
+  istemci serbest metin yazamaz.
+- Hic gorulmeden sona eren teklifi (geri cekildi, suresi doldu ya da suresi
+  gecti) musteri tarafi OKUYAMAZ; teklifin mesaj satirini ve sozlesme ekini
+  de. Durum satiri ("Teklif geri cekildi", "Teklif suresi doldu") gorunur
+  kalir. Saglayici tarafi kendi teklifini gormeye devam eder.
+- Musterinin gordugu ya da yanitladigi teklif sonradan geri cekilse de
+  gorunur kalir.
+
+Bu gocten once olusturulmus teklifler gizlenmez (gecmis gorunur kalir;
+`offer_fee_settings.unseen_hidden_from` gocun uygulandigi andir). Musterinin
+actigi ve onceden acilmis sohbetlerde yazisma kurali degismedi.
+
+### Neden boyle
+
+"Ucret, musteri tutari gordugunde kesilir" kurali ancak gorulmeyen icerik
+musteriye baska yoldan ulasmiyorsa anlamlidir. Uc yol vardi (bolum 6b, kalan
+yollar 1 - 3): teklifin notu ayri bir duz mesajdi ve saglayici teklifi geri
+cekince musteride kaliyordu; not e-postada onizlemeyle gidiyordu; gorulmeden
+biten teklifin tutari ve aciklamasi okunabiliyordu. Incelemede bir yol daha
+cikti: e-posta bildirimi (edge fonksiyonu) okunmamis BUTUN mesajlarin govdesini
+onizleme olarak gonderiyor; teklif mesajinin govdesini uygulama sabit yazar ama
+dogrudan API cagrisiyla serbest metin yazilabiliyordu. Govde artik veritabaninda
+sabitlenir.
+
+### Veri modeli
+
+| Nesne | Is |
+| --- | --- |
+| `quotes.note` | Teklifin notu. Uyeler ekleyebilir, guncelleyemez |
+| `offer_fee_settings.unseen_hidden_from` | Gizleme kuralinin baslangici (gocun uygulandigi an) |
+| `quotes_gorulmeden_biten_gizli` (quotes, kisitlayici okuma politikasi) | Gorulmeden sona eren teklifi yalniz saglayici tarafi okur |
+| `messages_gizli_teklif_mesaji` (messages, kisitlayici okuma politikasi) | Gizli teklifin mesaj satirini (ve ekini) yalniz saglayici tarafi okur |
+| `fn_tu_saglayici_tarafi`, `fn_tu_teklif_gizli`, `fn_tu_gizleme_baslangici` | Politika yardimcilari (politikalar cagirdigi icin uyeler calistirabilir) |
+| `fn_tu_sohbet_kapali` (yeniden tanimlandi) | Saglayici acti; gorulmus / yanitlanmis teklif yok; musteri tarafi yazmadi |
+| `fn_tu_teklifsiz_mesaj` (yeniden tanimlandi) | Atanmis uye de saglayici tarafi; teklif mesajinin govdesi sabit |
+| `sohbet_kapali(sohbet)` | Saglayici tarafinin ekrani icin: yazisma kapali mi |
+| `quotes-expire-hourly` (pg_cron) | Suresi gecen teklifler saatte bir `expired` olur (gunluk is yerinde) |
+
+Kisitlayici politika, var olan okuma politikalarina EK kosuldur; onlari
+degistirmez. Geri almak icin iki `DROP POLICY` yeter (belge 58).
+
+"Gorulme" tanimi degismedi: `teklif_goruldu` ve ucretin yasam dongusu (Asama
+B) ayni. Musteri sayfalari teklifleri veritabanindan okudugu icin gizli bir
+teklifin kimligini alamaz; bu yuzden gizli teklif goruldu diye isaretlenemez.
+(Musteri saglayiciyla anlasip dogrudan API cagrisi yaparsa isaretleyebilir;
+bu, ucretten kacma yolu degildir: o durumda taraflar zaten anlasmistir.)
+
+### Uygulama
+
+- Teklif Topla yaniti (`submitOffer`): not tekliften ayri mesaj olarak degil
+  teklifin icinde (`note`) yazilir. Goc uygulanmamis veritabaninda eski yol
+  (duz mesaj) kullanilir.
+- Teklif karti (`quote-message.tsx`): not "Not" basligiyla gosterilir.
+- Sohbet sayfasi (saglayici tarafi): yazisma kapaliysa ustte aciklama cikar.
+- Teklif penceresi: alan adi "Teklif notun"; altinda kuralin aciklamasi.
+- `TU003` iletileri yeni kurala gore yazildi.
+- Musteri ekranlari degismedi: gizli teklif veritabanindan gelmedigi icin
+  listelerde ve sohbette kendiliginden yer almaz (teklif detay sayfasi teklifi
+  olmayan aliciyi zaten listelemiyordu).
+
+### Davranis degisikligi
+
+- Saglayici: Teklif Topla teklifinden sonra musteri teklifi gorene ya da
+  yazana kadar o sohbete mesaj ve dosya gonderemez; notunu teklifin icine
+  yazar. Teklifini guncelleyip yeniden gonderebilir.
+- Musteri: gormeden suresi dolan ya da geri cekilen teklifin tutarini ve
+  aciklamasini goremez; sohbette yalniz durum satirini gorur. Teklif icin
+  saglayiciya yazabilir (yazinca sohbet acilir).
+- Ajans: teklif dosyasi ve ekip atamasi da musteri teklifi gorene ya da yazana
+  kadar bekler.
+
+### Sinirlar
+
+- Suresi gecen teklif hemen gizlenir; "Teklif suresi doldu" satiri ise durum
+  `expired` olunca (en gec bir saat sonra) yazilir. Arada musteri sohbette
+  teklife dair bir iz gormez.
+- Goc uretime uygulandiktan sonra, yeni uygulama kodu birlestirilene kadar
+  eski kod Teklif Topla notunu duz mesaj olarak yazmayi dener; yeni acilan
+  sohbette veritabani reddeder ve not yazilmaz (eski kod bu hatayi yok sayar,
+  teklif gider). Canliya alma sirasinda bu aralik kisadir (belge 58).
+- Bolum 6b'deki kalan yollar 4, 5, 6, 7 ve 8 aciktir.
 
 ## 7. Ekranlar (Asama A - yazildi, tarayicida denenmedi)
 
@@ -707,11 +816,14 @@ yetkileri, search_path; uc tutarlilik denetimi: kapali sohbette duz mesaj,
 teklif dosyasi bagi ve ekip atamasi yok) ve 2 bilgi satiri. Hepsi ESIT.
 
 `asama55b-teklifsiz-yazisma-davranis.sql` (YALNIZ Sahne; tek islem, sonda
-ROLLBACK): 96 test. Son satir `999|OZET|96 GECTI / 96`. Bolumler: kapi (mesaj
-ve dosya), alanlar sohbet acarken, alanlar var olan sohbette, ajans (teklif
-dosyasi ve ekip atamasi), yardimcilar.
+ROLLBACK): 103 test. Son satir `999|OZET|103 GECTI / 103`. Bolumler: kapi
+(mesaj ve dosya), alanlar sohbet acarken, alanlar var olan sohbette, ajans
+(teklif dosyasi ve ekip atamasi), yardimcilar. Dosya, bolum 6c'nin kuralina
+gore guncellendi (teklif vermek sohbeti acmaz); iki goc de uygulanmis
+veritabaninda calisir.
 
-2 Ocak 2027'de yerel test veritabaninda alinan sonuclar:
+2 Ocak 2027'de, yalniz ilk goc uygulanmisken alinan sonuclar (`asama55b` o
+sirada 96 testti):
 
 | Denetim | Sonuc |
 | --- | --- |
@@ -733,6 +845,35 @@ yazdigi icin, kuralin uygulamayla uyumunun da kanitidir.
 Uygulama (2 Ocak 2027): tsc 0 hata; eslint 0 hata (3 dosya; 2 uyari bu turdan
 once de vardi). Tarayicida DENENMEDI.
 
+### Gorulmeden icerik ulasmaz
+
+`asama56-gorulmeden-icerik-kontrol.sql` (dal ve uretim, salt okuma): 10
+kontrol (not sutunu ve yetkisi, gizleme baslangici, iki kisitlayici politika,
+fonksiyon yetkileri, search_path; iki tutarlilik denetimi: kapali sohbette
+saglayici tarafinin duz mesaji, teklif dosyasi bagi ve ekip atamasi yok) ve 5
+bilgi satiri. Hepsi ESIT.
+
+`asama56b-gorulmeden-icerik-davranis.sql` (YALNIZ Sahne; tek islem, sonda
+ROLLBACK): 60 test. Son satir `999|OZET|60 GECTI / 60`. Bolumler: not ve
+teklif mesaji, gizleme, kapali sohbet ve saglayici tarafi.
+
+2 Ocak 2027'de yerel test veritabaninda alinan sonuclar:
+
+| Denetim | Sonuc |
+| --- | --- |
+| Goc iki kez ust uste uygulandi | Hatasiz |
+| `asama56` ve `asama55` (uc veritabaninda) | 10 ESIT; 10 ESIT |
+| `asama56b`; guncellenen `asama55b` (sonrasinda iz yok) | 60 GECTI / 60; 103 GECTI / 103 |
+| `asama53`, `asama53b`, `asama54`, `asama54b`, bu gocten sonra | 15 ESIT; 101 GECTI / 101; 19 ESIT; 80 GECTI / 80 |
+| Onceki 28 davranis dosyasi, bu gocten sonra | Ayni: 742 GECTI; `asama26b` 12 / 26 (beklenen) |
+| Sifirdan kurulum: goc zinciri, dort ucret gocu, sonra Sahne tohumlari | Yuklendi; butun dosyalar ayni sonucu verdi. Tohumdaki 45 gorulmeden bitmis teklifin hicbiri gizlenmedi (hepsi baslangictan once olusturulmus) |
+| Degisim denemesi: goc 42 ayri bicimde bozuldu | 42'si de yakalandi |
+| Yeni teklif akisi tohumdaki 22 alici icin bastan sona benzetildi (sohbet, notlu teklif, teklif mesaji, alici satiri; gorulmeden mesaj; musteri okur ve gorur; gorulunce mesaj) | 22'sinde de beklenen sonuc |
+| Saatlik sure sonu isinin komutlari yerel zamanlayici taklidinde calistirildi | Is bir kez kuruldu (yinelenince cogalmadi) |
+
+Uygulama (2 Ocak 2027): tsc 0 hata; eslint 0 hata (6 dosya; 1 uyari bu turdan
+once de vardi). Tarayicida DENENMEDI.
+
 ## 9. Acik sorular
 
 | Soru | Kime |
@@ -744,8 +885,7 @@ once de vardi). Tarayicida DENENMEDI.
 | Mesaj suzgecinin ucret kesilen sohbette kapanmasi KVKK acisindan uygun mu | Fahri |
 | Odenmis bakiyesi olan saglayici hesabini sildirmek isterse surec (once geri odeme) | Fahri |
 | Cevrim ici yukleme gelene kadar bakiye nasil yuklenecek (bakiye sayfasi gecici olarak info@kashe.net adresine yonlendiriyor) | Guven, Fahri |
-| Teklif verildikten sonra ucret kesilmeden icerigin musteriye ulasmasi (bolum 6b, kalan yollar 1 - 3): onerilen kural uygulansin mi | Guven |
-| Eski sohbeti olan saglayici yeni talebe teklif vermeden yazabilsin mi; musterinin actigi sohbette teklif zorunlu olsun mu (bolum 6b, kalan yollar 4, 5 ve 8) | Guven, Fahri |
+| Eski sohbetten, musterinin actigi sohbetten ve talep sahibinin profilinden teklifsiz yazma (bolum 6b, kalan yollar 4, 5 ve 8): simdilik acik; canlida olcumden sonra yeniden bakilacak | Guven, Fahri |
 
 Kapanan sorular (1 Ocak 2027): kategori referans tutari, "herkese gonder"
 ust siniri, ajansin yanit bicimi - bkz. bolum 1.
@@ -758,6 +898,10 @@ hemen" serbest birakma uygulanmaz.
 Kapanan sorular (2 Ocak 2027, Claude): saglayicinin teklif vermeden sohbet
 acip yazmasi veritabaninda kapatildi (bolum 6b).
 
+Kapanan sorular (2 Ocak 2027, Guven): teklif verildikten sonra icerigin ucret
+kesilmeden musteriye ulasmasi icin onerilen kural onaylandi ve uygulandi
+(bolum 6c). Kalan yollar 4, 5 ve 8 simdilik acik birakildi.
+
 ## 10. Siradaki adimlar
 
 1. Canliya cikista: goc diger yedi gocle birlikte uygulanir; ekranlar
@@ -767,8 +911,9 @@ acip yazmasi veritabaninda kapatildi (bolum 6b).
 2. Canliya cikistan sonra ilk ay sonunda olcumler finansal modele yazilir.
 3. Asama B, 1. kisim: goc diger gocle birlikte uygulanir; tahsilat kapali
    kalir. Uretimde `asama54` K20 satiri `false` gostermelidir.
-4. Teklifsiz yazisma kapisi: goc digerleriyle birlikte uygulanir. Sahne'de
-   `asama55` ve `asama55b`, uretimde `asama55` kosulur (K01 - K10 ESIT).
+4. Teklifsiz yazisma kapisi ve gorulmeden icerik ulasmaz: iki goc digerleriyle
+   birlikte uygulanir. Sahne'de `asama55`, `asama55b`, `asama56`, `asama56b`;
+   uretimde `asama55` ve `asama56` kosulur (K01 - K10 ESIT).
 5. Asama B'nin kalani (acik sorular yanitlandiktan sonra): odeme kurulusu ve
    cevrim ici yukleme, fatura, iletisim kapisi (bolum 6b'deki kalan yollar),
    `/bakiye` icin menu baglantisi, tahsilat baslangicinin saglayicilara
