@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { teklifUcretiOnizlemesi } from '@/app/lib/teklif-ucreti-actions';
 import type { TeklifUcretiOnizleme } from '@/app/lib/teklif-ucreti';
 
@@ -164,6 +165,17 @@ export function TeklifUcretiKutusu({ alici, sohbet, onEngel }: Props) {
 
   const yetersiz = bakiyeYetersiz(veri);
   const bakiye = bakiyeSatiri(veri);
+  // Bakiye sayfasi yeni sekmede acilir: teklif formu kaybolmasin. Ekip uyesine
+  // (bakiye tutarini gormeyen) gosterilmez.
+  const bakiyeBaglantisi =
+    veri.tahsilat && veri.bakiye && veri.bakiye.kullanilabilir !== null ? (
+      <>
+        {' '}
+        <Link href="/bakiye" target="_blank" rel="noopener noreferrer" className="underline">
+          Bakiye sayfası
+        </Link>
+      </>
+    ) : null;
 
   if (veri.mevcut) {
     // Asama B: onceki teklif gorulmeden sona erdiyse ucret serbest kalmistir;
@@ -183,7 +195,12 @@ export function TeklifUcretiKutusu({ alici, sohbet, onEngel }: Props) {
             Bu işteki önceki teklifin müşteri görmeden sona erdi ve ücreti bakiyene
             döndü. Yeni teklifi gönderdiğinde ücret ({tl(veri.ucret)}) yeniden ayrılır.
           </p>
-          {bakiye && <p className="mt-1 font-medium">{bakiye}</p>}
+          {bakiye && (
+            <p className="mt-1 font-medium">
+              {bakiye}
+              {bakiyeBaglantisi}
+            </p>
+          )}
         </div>
       );
     }
@@ -221,6 +238,7 @@ export function TeklifUcretiKutusu({ alici, sohbet, onEngel }: Props) {
           role={yetersiz ? 'alert' : undefined}
         >
           {bakiye}
+          {bakiyeBaglantisi}
         </p>
       )}
       {dayanak && <p className="mt-1 text-xs text-ink-72">{dayanak}</p>}

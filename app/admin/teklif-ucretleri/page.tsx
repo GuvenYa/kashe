@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { createClient } from '@/app/lib/supabase-server';
 import { yoneticiKapisi } from '@/app/lib/yonetici-kapisi';
 import {
@@ -25,7 +26,7 @@ import { ReferansFormu, type ReferansSatiri } from './referans-formu';
 /**
  * Teklif ucreti - yonetici sayfasi (`/admin/teklif-ucretleri`). Asama A (golge)
  * ve Asama B'nin bakiye ozeti (salt okunur; yukleme, iade ve tahsilat
- * anahtari icin ekran henuz yok).
+ * anahtari `/admin/bakiyeler` sayfasindadir).
  *
  * VERI KAYNAGI: ozet `teklif_ucreti_ozeti(p_gun)` RPC'sinden gelir; ucret
  * kayitlari buradan DOGRUDAN sorgulanmaz. Kademeler ve elle yazilmis referans
@@ -233,8 +234,11 @@ export default async function TeklifUcretleriSayfasi() {
           </p>
         ) : null}
         <p className="mt-2 text-xs text-ink-72">
-          Bu bölüm salt okunurdur. Tahsilat anahtarı, bakiye yükleme ve iade için
-          ekran henüz yok; tahsilat bu sayfadan açılamaz.
+          Bakiye yükleme, geri ödeme, iade ve tahsilat anahtarı{' '}
+          <Link href="/admin/bakiyeler" className="text-brand-ink hover:underline">
+            Bakiyeler
+          </Link>{' '}
+          sayfasındadır.
         </p>
       </PanelKart>
 

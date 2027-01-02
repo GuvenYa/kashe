@@ -72,6 +72,8 @@ function adminMenusu(acikItiraz: number): PanelMenuGrubu[] {
           etiket: 'Teklif ücretleri',
           ikon: 'istatistik',
         },
+        // Teklif ucreti Asama B: saglayici bakiyeleri, yukleme, iade, tahsilat anahtari.
+        { href: '/admin/bakiyeler', etiket: 'Bakiyeler', ikon: 'istatistik' },
       ],
     },
     {

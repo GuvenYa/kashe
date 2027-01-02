@@ -1,7 +1,7 @@
 # 59 - Teklif ucreti: veritabani ve ekran tasarimi
 
-Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (Asama B, 1. kisim: bakiye
-ve defter).
+Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (Asama B: bakiye cekirdegi
+ve bakiye ekranlari).
 
 Durum: Asama A'nin veritabani kismi ve ekranlari yazildi. Asama B'nin odeme
 kurulusuna bagli OLMAYAN cekirdegi de yazildi: saglayici bakiyesi, degismez
@@ -9,8 +9,9 @@ defter, ucretin ayrilmasi / kesilmesi / serbest kalmasi / iadesi. Bu cekirdek
 KAPALI gelir (tahsilat anahtari kapali); kapaliyken davranis Asama A ile
 aynidir. Hepsi dalda; Sahne ve uretime uygulanmadi. Veritabani yerel test
 veritabaninda sinandi; ekranlar tarayicida DENENMEDI (iki veritabani da
-kapali). Asama B'nin 2. kismi (odeme kurulusu, bakiye ve yukleme ekranlari,
-fatura, iletisim kapisi) yazilmadi. Is kurallarinin gerekcesi ve Armut
+kapali). Saglayicinin bakiye sayfasi ile yoneticinin bakiye, iade ve tahsilat
+anahtari ekrani da yazildi. Asama B'nin kalani (odeme kurulusu ve cevrim ici
+yukleme, fatura, iletisim kapisi) yazilmadi. Is kurallarinin gerekcesi ve Armut
 karsilastirmasi "Armut'un gelir modeli ve Kashe teklif ucreti onerisi"
 belgesindedir.
 
@@ -41,8 +42,9 @@ Guven'in Claude'a biraktigi uc karar (1 Ocak 2027; degistirilebilir):
    ici teklifle (`quotes`) yanitlar ve ayni ucrete tabidir. Teklif dosyasi
    (`proposals`) ve kurumsal teklif cagrisi (`rfps`) ucret dogurmaz.
 
-Asama B kurallari (ONERI; kurucu onayi bekliyor). Veritabaninda uygulandi,
-tahsilat kapali oldugu icin yururlukte degil:
+Asama B kurallari (Guven 2 Ocak 2027'de onayladi; hukuk ve muhasebe yanitlari
+bekleniyor). Veritabaninda uygulandi, tahsilat kapali oldugu icin yururlukte
+degil:
 
 - Ucret teklif gonderilirken bakiyeden AYRILIR; musteri teklifi gordugunde
   ya da suresi dolmamis teklifi kabul / reddettiginde KESILIR.
@@ -53,7 +55,7 @@ tahsilat kapali oldugu icin yururlukte degil:
   sonra" ve "musteri talebi iptal edince hemen" serbest birakma. Yazilan
   kuralda ayirma teklifin kendi gecerlilik suresine baglidir. Gerekce: teklif
   hala gecerliyken tutar birakilirsa musterinin sonradan gordugu teklif
-  ucretsiz kalir (acik soru, bolum 9).
+  ucretsiz kalir. Guven bu kurali 2 Ocak 2027'de onayladi.
 - Kashe'nin sahte, yinelenen ya da deneme diye kaldirdigi talepte gorulmus
   tekliflerin ucreti de iade edilir (yonetici islemi). Iade edilen ucret
   yeniden ayrilmaz.
@@ -119,7 +121,7 @@ Icteki yuvarlama kusurat hatasini giderir (57,4999 -> 57,50 -> 60).
 | Gorulme kaydi | Var | Var; kesimi tetikler |
 | Bakiye ve odeme | Yok | Var |
 | Iletisim kapisi | Degismez | Ucret kesilince acilir (2. kisim) |
-| Durum | Veritabani ve ekranlar yazildi | 1. kisim (bakiye, defter, yasam dongusu) yazildi ve kapali; 2. kisim bekliyor |
+| Durum | Veritabani ve ekranlar yazildi | Bakiye cekirdegi ve bakiye ekranlari yazildi, kapali; odeme kurulusu, fatura ve iletisim kapisi bekliyor |
 
 Asama A'nin amaci iki tanedir: saglayiciyi kurala alistirmak ve finansal
 modelin olculmemis hucrelerini doldurmak (gorulme orani, talep basina
@@ -309,12 +311,15 @@ gosterir.
 `charging_enabled = false` iken hicbir teklif bakiye istemez ve hicbir
 ayirma yapilmaz; `fn_tu_hesap` son dalda `golge` dondurur (Asama A ile ayni).
 Anahtar acik olsa da ucretsiz donem (`free_until` bos ya da gelmedi) surerken
-ayirma baslamaz. Anahtar `teklif_ucreti_ayar_guncelle` ile degisir; yonetici
-sayfasindaki form bu anahtari GONDERMEZ, yani tahsilat ekrandan acilamaz.
+ayirma baslamaz. Anahtar `teklif_ucreti_ayar_guncelle` ile degisir; ekrani
+`/admin/bakiyeler` sayfasindaki "Tahsilat anahtari" kartidir. Acmak ayri bir
+onay kutusu ister; kapatmak serbesttir.
 
-Anahtari acmadan once saglayicinin bakiye yukleyebilecegi bir yol olmalidir
-(2. kisim). Yol yokken anahtar acilirsa ucretsiz donem bitince bakiyesi
-olmayan hicbir saglayici teklif veremez.
+Anahtari acmadan once saglayicinin bakiye yukleyebilecegi bir yol olmalidir.
+Bugun tek yol yoneticinin elle yuklemesidir (`/admin/bakiyeler`); cevrim ici
+yukleme yoktur. Yol hazir degilken anahtar acilirsa ucretsiz donem bitince
+bakiyesi olmayan hicbir saglayici teklif veremez. Anahtar, kullanim kosullari
+maddesi, fatura akisi ve saglayicilara duyuru tamamlanmadan ACILMAMALIDIR.
 
 ### Ucretin yasam dongusu
 
@@ -424,10 +429,32 @@ Saglayici:
   kontenjani doldu (5/5)" ve dugme "Kontenjan doldu".
 - "Musteri gordu": `/tekliflerim` (bekleyen teklifte rozet), `/islerim`
   (durum satirinda), sohbetteki teklif karti (saglayici tarafi).
-- `/bakiye` (Asama B 2. kisim, yazilmadi).
+Asama B ekranlari (yazildi, tarayicida denenmedi). Ortak parca:
+`app/lib/bakiye.ts` (okunan satirlarin tipleri, hareket metinleri, elle
+girilen tutarin okunmasi; hesap yok).
 
-Asama B 1. kisim icin yalniz en kucuk baglantilar yazildi (tahsilat
-kapaliyken hicbiri gorunmez):
+- `/bakiye` (saglayici): kullanilabilir, odenmis, hediye ve ayrilan tutar;
+  bekleyen tekliflere ayrilan ucretler; son 100 hareket (ucretin sohbetine
+  baglanti). Tahsilat hic baslamamis ve hareket yoksa yalniz "tahsilat henuz
+  baslamadi" der. Yukleme dugmesi YOK: cevrim ici yukleme gelene kadar
+  `info@kashe.net` adresine yonlendirir (gecici surec; kurucu onayi bekliyor).
+  MENUDE BAGLANTISI YOK: tahsilat acilirken satici ve ajans menusune
+  eklenecek. Bugun yalniz ucret kutusundaki "Bakiye sayfasi" baglantisindan
+  (tahsilat acikken) ve adresinden acilir.
+- `/admin/bakiyeler`: tahsilat durumu ve toplamlar; bakiyesi olan
+  saglayicilar; ad, firma ya da e-postayla saglayici arama (ilk yukleme
+  icin); "Tahsilat anahtari" karti (anahtar ve en az yukleme).
+- `/admin/bakiyeler/[id]`: saglayicinin bakiyesi; yukleme (odenmis ya da
+  hediye), geri odeme ve duzeltme formu; para hareketi olan teklif ucretleri
+  ve iade dugmeleri (tek ucret ya da talebin tamami); defter.
+- Yonetici islemleri iki adimlidir: form once islemin ozetini gosterir, ikinci
+  dugme kaydeder. Gerekce: defter satiri degistirilemez. Tutarda ondalik
+  ayirici virguldur; "1250.50" gibi belirsiz yazim reddedilir (nokta binlik
+  sayilsaydi 125.050 TL okunurdu).
+- Yoneticinin yazdigi aciklama saglayicinin bakiye sayfasinda gorunur;
+  sistemin yazdigi notlar gorunmez.
+
+Teklif akisindaki baglantilar (tahsilat kapaliyken hicbiri gorunmez):
 
 - Ucret kutusu: tahsilat aciksa "Teklifi gonderdiginde bu tutar bakiyenden
   ayrilir; musteri teklifini gordugunde kesilir..." ve kullanilabilir bakiye
@@ -438,8 +465,9 @@ kapaliyken hicbiri gorunmez):
 - `submitOffer` ve sohbet ici teklif: `TU002` icin Turkce mesaj; `submitOffer`
   sohbeti acmadan once bakiyeye de bakar.
 - `/admin/teklif-ucretleri`: salt okunur "Bakiye ve tahsilat" karti
-  (tahsilat acik mi; toplam odenmis bakiye, hediye kredisi, ayrilan). Durum
-  dagiliminda yeni dort durumun Turkce adi.
+  (tahsilat acik mi; toplam odenmis bakiye, hediye kredisi, ayrilan) ve
+  Bakiyeler sayfasina baglanti. Durum dagiliminda yeni dort durumun Turkce
+  adi.
 
 Musteri: ucretle ilgili hicbir sey gormez. `teklif_goruldu` su bes yerde
 sunucu tarafinda cagrilir ve yalniz TUTARI CIZILEN teklifleri isaretler:
@@ -536,6 +564,13 @@ kesim iki katmanda (fonksiyon ve tekillik indeksi) denetlenir.
 Uygulama (2 Ocak 2027): tsc 0 hata; eslint 0 hata (8 dosya; 2 uyari bu
 turdan once de vardi). Sayfalar TARAYICIDA DENENMEDI.
 
+Bakiye ekranlari (2 Ocak 2027): tsc 0 hata; eslint 0 hata, 0 uyari (8 yeni,
+4 degisen dosya). Uygulamanin gonderdigi fonksiyon arguman adlari ve okudugu
+sutun ve alanlar, yerel veritabaninda saglayici, musteri ve yonetici
+kimligiyle yapilan gercek cagrilarla karsilastirildi: hepsi tutuyor. Tutar
+okuyucu sinir degerleriyle ve 100.000 rastgele tutarla denendi. Sayfalar
+TARAYICIDA DENENMEDI.
+
 ## 9. Acik sorular
 
 | Soru | Kime |
@@ -545,13 +580,17 @@ turdan once de vardi). Sayfalar TARAYICIDA DENENMEDI.
 | Kullanim kosullarina teklif ucreti maddesi; "komisyon alma" hakkinin yerine | Fahri |
 | Odeme kurulusu ve sozlesmesi (kodda iyzico geciyor) | Fahri |
 | Mesaj suzgecinin ucret kesilen sohbette kapanmasi KVKK acisindan uygun mu | Fahri |
-| Asama B kurallari (ayirma / kesim / serbest / iade, en az yukleme, hediye kredisi) onaylaniyor mu | Guven, Fahri |
-| Ayrilan tutar ne zaman serbest kalsin: teklifin gecerlilik suresi dolunca (yazilan) mi, yanit suresinden 7 gun sonra ve talep iptalinde de mi (oneri belgesi) | Guven |
 | Odenmis bakiyesi olan saglayici hesabini sildirmek isterse surec (once geri odeme) | Fahri |
+| Cevrim ici yukleme gelene kadar bakiye nasil yuklenecek (bakiye sayfasi gecici olarak info@kashe.net adresine yonlendiriyor) | Guven, Fahri |
 | Saglayicinin teklif vermeden (dogrudan API ile) sohbet acip mesajla fiyat vermesi | Claude (2. kisim) |
 
 Kapanan sorular (1 Ocak 2027): kategori referans tutari, "herkese gonder"
 ust siniri, ajansin yanit bicimi - bkz. bolum 1.
+
+Kapanan sorular (2 Ocak 2027, Guven): Asama B kurallari yazildigi haliyle
+onaylandi. Ayrilan tutar teklifin gecerlilik suresi dolunca ya da teklif geri
+cekilince serbest kalir; "yanit suresinden 7 gun sonra" ve "talep iptalinde
+hemen" serbest birakma uygulanmaz.
 
 ## 10. Siradaki adimlar
 
@@ -562,7 +601,8 @@ ust siniri, ajansin yanit bicimi - bkz. bolum 1.
 2. Canliya cikistan sonra ilk ay sonunda olcumler finansal modele yazilir.
 3. Asama B, 1. kisim: goc diger gocle birlikte uygulanir; tahsilat kapali
    kalir. Uretimde `asama54` K20 satiri `false` gostermelidir.
-4. Asama B, 2. kisim (acik sorular yanitlandiktan sonra): odeme kurulusu ve
-   yukleme, `/bakiye` sayfasi, yonetici bakiye / iade ekrani, fatura,
-   iletisim kapisi, teklifsiz mesaj yolunun kapatilmasi. Hepsi ucretsiz 3 ay
-   bitmeden hazir olmalidir; tahsilat anahtari en son acilir.
+4. Asama B'nin kalani (acik sorular yanitlandiktan sonra): odeme kurulusu ve
+   cevrim ici yukleme, fatura, iletisim kapisi, teklifsiz mesaj yolunun
+   kapatilmasi, `/bakiye` icin menu baglantisi, tahsilat baslangicinin
+   saglayicilara duyurulmasi. Hepsi ucretsiz 3 ay bitmeden hazir olmalidir;
+   tahsilat anahtari en son acilir.

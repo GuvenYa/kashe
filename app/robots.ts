@@ -28,6 +28,7 @@ export default function robots(): MetadataRoute.Robots {
         '/teklif-talepleri',
         '/kazanclarim',
         '/odemelerim',
+        '/bakiye',
         '/takvimim',
         '/giris',
         '/uye-ol',

@@ -488,3 +488,46 @@ Odeme kurulusu ve bakiye yukleme, `/bakiye` sayfasi, yonetici bakiye ve
 iade ekrani, tahsilat anahtarinin ekrani, fatura, iletisim kapisi,
 saglayicinin teklif vermeden (dogrudan API ile) sohbet acip mesajla fiyat
 vermesinin engellenmesi. Acik sorular belge 59 bolum 9'da.
+
+## Teklif ucreti Asama B: bakiye ekranlari (2 Ocak 2027)
+
+Ayrinti: `59-teklif-ucreti-tasarimi.md` bolum 7. Goc degismedi; bu turda
+yalniz uygulama kodu yazildi. Tahsilat kapali kalir.
+
+### Ne eklendi
+
+- `app/lib/bakiye.ts`: bakiye ve defter satirlarinin tipleri, hareket
+  metinleri, elle girilen tutarin okunmasi. Bakiye hesabi veritabaninda.
+- `/bakiye` (saglayici): bakiye ozeti, bekleyen tekliflere ayrilan ucretler,
+  hareketler. Tahsilat baslamadiysa yalniz bunu soyler. Menude baglantisi
+  yok; tahsilat acilirken eklenecek.
+- `/admin/bakiyeler` ve `/admin/bakiyeler/[id]`: bakiyesi olan saglayicilar,
+  saglayici arama, yukleme / geri odeme / duzeltme, tek ucretin ya da talebin
+  iadesi, defter, tahsilat anahtari ve en az yukleme. Menude "Bakiyeler".
+
+### Kararlar (Claude)
+
+Guven, Asama B kurallarini ve onceki turdaki ek kararlari 2 Ocak 2027'de
+onayladi (serbest birakma teklifin gecerlilik suresine baglidir). Bu turun
+kararlari:
+
+- Yonetici para islemleri iki adimli: once ozet, sonra kayit. Defter satiri
+  degistirilemedigi icin yanlis tutar ancak ters kayitla duzelir.
+- Tutarda ondalik ayirici virgul; "1250.50" reddedilir.
+- Tahsilat anahtari ekrana kondu; acmak ayri onay kutusu ister. Anahtar,
+  yukleme yolu, sozlesme maddesi, fatura ve duyuru hazir olmadan acilmaz.
+- Bakiye sayfasi yukleme icin gecici olarak `info@kashe.net` adresine
+  yonlendirir (cevrim ici yukleme yok). Surec kurucu onayi bekliyor.
+- Yoneticinin yazdigi aciklamayi saglayici gorur; sistem notlarini gormez.
+
+### Yerel dogrulama
+
+tsc 0 hata; eslint 0 hata, 0 uyari (8 yeni, 4 degisen dosya). Uygulamanin
+gonderdigi arguman adlari ve okudugu alanlar yerel veritabaninda saglayici,
+musteri ve yonetici kimligiyle gercek cagrilarla karsilastirildi. Tutar
+okuyucu sinir degerleri ve 100.000 rastgele tutarla denendi.
+
+Sinir: sayfalar tarayicida DENENMEDI. Sahne'deki tek yonetici Fahri'nin
+rehber hesabi oldugu icin yonetici dugmeleri onizleme turunda da denenmez;
+ilk gercek deneme Guven'in uretimdeki yonetici hesabiyla, kendi test
+saglayicisi uzerinde olur.

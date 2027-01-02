@@ -168,6 +168,12 @@ Teklif ucreti (Asama A; Sahne fikstur hesaplariyla, ayrinti belge 59 bolum 7):
   tahsilat" karti "Tahsilat kapali" der. Teklif pencerelerindeki ucret
   kutusunda bakiyeyle ilgili satir CIKMAZ. Tahsilat anahtari Sahne'de de
   acilmaz (acilirsa bakiyesi olmayan fikstur hesaplari teklif veremez).
+- Bakiye ekranlari (yalniz goruntuleme): saglayici hesabiyla `/bakiye`
+  "Teklif ucreti tahsilati henuz baslamadi" der; musteri hesabiyla ayni adres
+  "yalnizca profesyonel ve ajans hesaplari" der. Yonetici hesabiyla
+  `/admin/bakiyeler` acilir: Tahsilat "Kapali", liste bos; menude "Bakiyeler"
+  var. Hicbir dugmeye basilmaz (yukleme, iade ve tahsilat anahtari gercek
+  kayit yazar).
 
 ### 4. Uretim veritabani
 
