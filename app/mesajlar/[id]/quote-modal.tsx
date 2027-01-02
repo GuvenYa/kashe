@@ -80,6 +80,9 @@ export function QuoteModal({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Teklif ucreti: kontenjan doluysa ya da (tahsilat acikken) bakiye
+  // yetmiyorsa gonder dugmesi kapanir.
+  const [teklifEngelli, setTeklifEngelli] = useState(false);
 
   // Form state
   const [amount, setAmount] = useState('');
@@ -254,8 +257,8 @@ export function QuoteModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-5">
-          {/* Teklif ucreti: sira, ucret, kontenjan (Asama A: golge) */}
-          <TeklifUcretiKutusu sohbet={conversationId} />
+          {/* Teklif ucreti: sira, ucret, kontenjan, bakiye */}
+          <TeklifUcretiKutusu sohbet={conversationId} onEngel={setTeklifEngelli} />
 
           {/* Fiyat */}
           <div>
@@ -544,7 +547,7 @@ export function QuoteModal({
             </button>
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isPending || teklifEngelli}
               className="flex-1 px-5 py-3 bg-brand-ink text-paper rounded-lg font-display font-semibold text-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-brand-ink)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               {isPending ? 'Gönderiliyor...' : 'Teklifi gönder'}

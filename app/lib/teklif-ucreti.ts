@@ -3,11 +3,16 @@ import type { createClient } from '@/app/lib/supabase-server';
 type SunucuIstemcisi = Awaited<ReturnType<typeof createClient>>;
 
 /**
- * TEKLIF UCRETI - Asama A (golge). Tasarim: docs/envanter/59.
+ * TEKLIF UCRETI - Asama A (golge) ve Asama B'nin bakiye cekirdegi.
+ * Tasarim: docs/envanter/59.
  *
- * Kural VERITABANINDADIR (goc 20270101100000): ucret kaydi, sira ve kontenjan
- * `quotes` tablosundaki tetikleyiciyle uygulanir. Bu dosya yalniz uc RPC'yi
- * sarar; burada ikinci bir ucret ya da kontenjan hesabi YOKTUR.
+ * Kural VERITABANINDADIR (gocler 20270101100000 ve 20270102100000): ucret
+ * kaydi, sira, kontenjan ve (tahsilat aciksa) bakiyeden ayirma `quotes`
+ * tablosundaki tetikleyiciyle uygulanir. Bu dosya yalniz uc RPC'yi sarar;
+ * burada ikinci bir ucret, kontenjan ya da bakiye hesabi YOKTUR.
+ *
+ * Tahsilat anahtari kapali gelir (`offer_fee_settings.charging_enabled`).
+ * Kapaliyken onizlemede `tahsilat` false, `bakiye` bos doner.
  *
  *   teklif_ucreti_onizle  - saglayici teklif yazmadan once ne odeyecegini gorur
  *   teklif_kontenjanlari  - talep kartlarinda "2/5 teklif verildi"
@@ -24,6 +29,12 @@ export const KONTENJAN_DOLU_KODU = 'TU001';
 export const KONTENJAN_DOLU_METNI =
   'Bu talebin teklif kontenjanı doldu; yeni teklif kabul edilmiyor.';
 
+/** Veritabaninin "bakiye yetersiz" hata kodu (fn_tu_ayir; yalniz tahsilat acikken). */
+export const BAKIYE_YETERSIZ_KODU = 'TU002';
+
+export const BAKIYE_YETERSIZ_METNI =
+  'Bakiyen bu teklifin ücretine yetmiyor. Teklif verebilmek için bakiye yüklemen gerekiyor.';
+
 export type TeklifUcretiOnizleme = {
   tur: 'teklif_topla' | 'dogrudan';
   /** Bu ise daha once teklif verilmis: yeni teklif ucret dogurmaz. */
@@ -34,7 +45,8 @@ export type TeklifUcretiOnizleme = {
   /** Ucretin hesaplandigi is tutari; kaynak 'taban' ise bos. */
   tutar: number | null;
   kaynak: 'butce' | 'referans' | 'taban' | null;
-  durum: 'golge' | 'ucretsiz' | null;
+  /** Yeni teklifte golge / ucretsiz / ayrildi; `mevcut` iken kaydin son durumu. */
+  durum: 'golge' | 'ucretsiz' | 'ayrildi' | 'kesildi' | 'serbest' | 'iade' | null;
   neden: 'lansman' | 'ilk_teklifler' | 'test_hesabi' | null;
   verilen: number | null;
   ustSinir: number | null;
@@ -45,6 +57,13 @@ export type TeklifUcretiOnizleme = {
   /** Ucretsiz donemin bitisi (ISO); bos = bitis tarihi belirlenmedi. */
   ucretsizBitis: string | null;
   musteri: { uyeTarihi: string | null; tamamlananIs: number } | null;
+  /** Bu teklif gonderilirse ucret bakiyeden ayrilir (tahsilat acik). */
+  tahsilat: boolean;
+  /**
+   * Yalniz `tahsilat` iken dolu. `kullanilabilir` hesap sahibine gosterilir;
+   * ekip uyesi icin bos gelir (yalniz yeterli olup olmadigini ogrenir).
+   */
+  bakiye: { yeterli: boolean; kullanilabilir: number | null } | null;
 };
 
 export type TeklifKontenjani = {
@@ -105,6 +124,10 @@ export async function teklifUcretiOnizle(
     v.musteri && typeof v.musteri === 'object'
       ? (v.musteri as Record<string, unknown>)
       : null;
+  const b =
+    v.bakiye && typeof v.bakiye === 'object'
+      ? (v.bakiye as Record<string, unknown>)
+      : null;
   return {
     tur: v.tur === 'teklif_topla' ? 'teklif_topla' : 'dogrudan',
     mevcut: v.mevcut === true,
@@ -112,7 +135,14 @@ export async function teklifUcretiOnizle(
     ucret: sayi(v.ucret),
     tutar: sayi(v.tutar),
     kaynak: secenek(v.kaynak, ['butce', 'referans', 'taban'] as const),
-    durum: secenek(v.durum, ['golge', 'ucretsiz'] as const),
+    durum: secenek(v.durum, [
+      'golge',
+      'ucretsiz',
+      'ayrildi',
+      'kesildi',
+      'serbest',
+      'iade',
+    ] as const),
     neden: secenek(v.neden, ['lansman', 'ilk_teklifler', 'test_hesabi'] as const),
     verilen: sayi(v.verilen),
     ustSinir: sayi(v.ust_sinir),
@@ -125,6 +155,10 @@ export async function teklifUcretiOnizle(
           uyeTarihi: typeof m.uye_tarihi === 'string' ? m.uye_tarihi : null,
           tamamlananIs: sayi(m.tamamlanan_is) ?? 0,
         }
+      : null,
+    tahsilat: v.tahsilat === true,
+    bakiye: b
+      ? { yeterli: b.yeterli === true, kullanilabilir: sayi(b.kullanilabilir) }
       : null,
   };
 }

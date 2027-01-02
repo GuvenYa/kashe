@@ -429,3 +429,62 @@ okudugu RPC alanlari yerel veritabanindaki gercek ciktilarla karsilastirildi.
 
 Sinir: sayfalar tarayicida DENENMEDI (iki veritabani da kapali). Onizleme
 turunda denenecek maddeler `58-canliya-alma-sirasi.md` icinde.
+
+## Teklif ucreti Asama B, 1. kisim: bakiye ve defter (2 Ocak 2027)
+
+Ayrinti: `59-teklif-ucreti-tasarimi.md` bolum 4 ve 5b. Odeme kurulusuna
+bagli olmayan cekirdek yazildi ve KAPALI gelir.
+
+### Kararlar
+
+Asama B kurallari hala ONERIDIR (kurucu onayi bekliyor): ucret teklif
+gonderilirken ayrilir, musteri gorunce kesilir, gorulmeden sona eren
+teklifte serbest kalir; en az yukleme 250 TL; once hediye kredisi harcanir;
+eksi bakiye yok. Bu turda Claude'un verdigi ek kararlar:
+
+- Musteri goruldu kaydi olmadan teklifi kabul / reddederse ucret yine
+  kesilir (gormeden yanitlayamaz).
+- Serbest kalan ise yeniden teklif gonderilirse ucret yeniden ayrilir
+  (geri cekip yeniden gondermek ucretsiz teklif yolu olmasin).
+- Yonetici iadesi talebi de kapatir; iade edilen ucret yeniden ayrilmaz.
+- Odenmis bakiyesi olan saglayicinin hesabi silinemez; once geri odeme.
+- Bakiye islemindeki beklenmedik hata teklifin kabulunu, reddini ya da
+  geri cekilmesini durdurmaz; teklif eklemeyi durdurur.
+
+### Ne eklendi
+
+- Goc `20270102100000_teklif_ucreti_asama_b_bakiye.sql`: `provider_wallets`,
+  `wallet_ledger` (yalniz ekleme), `offer_fee_settings.charging_enabled`
+  (varsayilan kapali) ve `min_topup`, `offer_fees` icin dort yeni durum ve
+  alti sutun; teklif durum tetikleyicisi; gunluk tarama; `bakiyem`,
+  `bakiye_yukle`, `bakiye_cek`, `bakiye_duzelt`, `teklif_ucreti_iade`,
+  `teklif_talebi_iade`.
+- `asama54-teklif-ucreti-bakiye-kontrol.sql` (19 kontrol) ve
+  `asama54b-teklif-ucreti-bakiye-davranis.sql` (80 test).
+- Uygulama: `TU002` (bakiye yetersiz) icin Turkce mesaj; ucret kutusunda
+  tahsilat ve bakiye satirlari; yonetici sayfasinda salt okunur "Bakiye ve
+  tahsilat" karti. Tahsilat kapaliyken hicbiri gorunmez.
+
+### Davranis degisikligi
+
+Tahsilat kapaliyken YOK: Asama A testleri (101) ve onceki 28 davranis
+dosyasi (742) goc oncesiyle ayni sonucu verir. Tek fark: talep satiri
+kilitlendikten sonra talebin hala aktif oldugu yeniden denetlenir (kapanmakta
+olan talebe ayni anda gelen teklif reddedilir).
+
+### Yerel dogrulama
+
+Goc iki kez hatasiz; `asama54` 19 ESIT (uc veritabaninda); `asama54b` 80 / 80
+(iki kez, iz birakmadan; ucret kaydi olan veritabaninda da); 54 degisim
+denemesinin 54'u yakalandi; bes es zamanlilik senaryosu (cift teklif, dort
+saglayici, gorme ile geri cekme, ters sirali gorme, iade ile yeni teklif)
+beklenen sonucu verdi, kilitlenme yok. tsc 0 hata; eslint 0 hata (8 dosya).
+
+Sinir: Supabase uzerinde ve tarayicida DENENMEDI.
+
+### Yazilmayanlar (Asama B, 2. kisim)
+
+Odeme kurulusu ve bakiye yukleme, `/bakiye` sayfasi, yonetici bakiye ve
+iade ekrani, tahsilat anahtarinin ekrani, fatura, iletisim kapisi,
+saglayicinin teklif vermeden (dogrudan API ile) sohbet acip mesajla fiyat
+vermesinin engellenmesi. Acik sorular belge 59 bolum 9'da.

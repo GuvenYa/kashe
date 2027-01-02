@@ -24,7 +24,11 @@ import {
 import { sendPushToUser } from '@/app/lib/push-server';
 import { bildirimAdi } from '@/app/lib/kamu-adi';
 import { formatQuoteAmount as fmtPush } from './quotes-data';
-import { KONTENJAN_DOLU_KODU } from '@/app/lib/teklif-ucreti';
+import {
+  BAKIYE_YETERSIZ_KODU,
+  BAKIYE_YETERSIZ_METNI,
+  KONTENJAN_DOLU_KODU,
+} from '@/app/lib/teklif-ucreti';
 
 type CreateQuoteInput = {
   conversationId: string;
@@ -295,6 +299,10 @@ export async function createQuote(
         error:
           'Bu müşterinin teklif talebinin kontenjanı doldu; yeni teklif kabul edilmiyor.',
       };
+    }
+    // Asama B (tahsilat acikken): ucret bakiyeden ayrilamadi.
+    if (quoteError?.code === BAKIYE_YETERSIZ_KODU) {
+      return { success: false, error: BAKIYE_YETERSIZ_METNI };
     }
     return {
       success: false,

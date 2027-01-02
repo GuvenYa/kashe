@@ -11,6 +11,9 @@ export type TeklifUcretiAyari = {
   wide_recipient_threshold: number;
   free_until: string | null;
   welcome_free_offers: number;
+  /** Asama B: tahsilat acik mi (goc uygulanmadiysa alan yoktur). */
+  charging_enabled?: boolean;
+  min_topup?: number;
   updated_at?: string | null;
 };
 
@@ -25,6 +28,10 @@ export type TeklifUcretiOzeti = {
   kademe: { ilk_ucret: number; kayit: number; ucret: number }[];
   kaynak: { kaynak: string; kayit: number }[];
   talep: { talep: number; teklif_ortalama: number | null; dolu: number };
+  /** Asama B: bugunku toplam bakiye (donemden bagimsiz). */
+  bakiye?: { cuzdan: number; odenmis: number; hediye: number; ayrilan: number } | null;
+  /** Asama B: donemdeki defter hareketleri, ture gore. */
+  defter?: { tur: string; kayit: number; odenmis: number; hediye: number }[];
 };
 
 /** Turkiye saati sabit UTC+3 (yaz saati yok). */
@@ -54,6 +61,10 @@ export function durumEtiketi(durum: string, neden: string): string {
   if (neden === 'ilk_teklifler') return 'Yeni sağlayıcının ücretsiz teklifi';
   if (neden === 'test_hesabi') return 'Test hesabı';
   if (durum === 'golge') return 'Tahsil edilecekti';
+  if (durum === 'ayrildi') return 'Ayrıldı (teklif bekliyor)';
+  if (durum === 'kesildi') return 'Kesildi (müşteri gördü)';
+  if (durum === 'serbest') return 'Serbest kaldı (görülmedi)';
+  if (durum === 'iade') return 'İade edildi';
   return durum;
 }
 

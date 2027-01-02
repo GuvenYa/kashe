@@ -23,7 +23,9 @@ import { AyarFormu } from './ayar-formu';
 import { ReferansFormu, type ReferansSatiri } from './referans-formu';
 
 /**
- * Teklif ucreti - yonetici sayfasi (`/admin/teklif-ucretleri`). Asama A (golge).
+ * Teklif ucreti - yonetici sayfasi (`/admin/teklif-ucretleri`). Asama A (golge)
+ * ve Asama B'nin bakiye ozeti (salt okunur; yukleme, iade ve tahsilat
+ * anahtari icin ekran henuz yok).
  *
  * VERI KAYNAGI: ozet `teklif_ucreti_ozeti(p_gun)` RPC'sinden gelir; ucret
  * kayitlari buradan DOGRUDAN sorgulanmaz. Kademeler ve elle yazilmis referans
@@ -153,12 +155,18 @@ export default async function TeklifUcretleriSayfasi() {
 
   const t = ozet.toplam;
   const ucretsizDonem = ucretsizDonemSuruyor(ozet.ayar?.free_until ?? null);
+  const tahsilatAcik = ozet.ayar?.charging_enabled === true;
+  const bakiye = ozet.bakiye ?? null;
 
   return (
     <div className="space-y-6">
       <PanelBaslik
         eyebrow="Denetim"
-        altNot={`Son ${ozet.gun} gün. Test hesaplarının teklifleri sayılmaz. Para hareketi yok: tutarlar, tahsilat başlasaydı alınacak ücrettir.`}
+        altNot={
+          tahsilatAcik
+            ? `Son ${ozet.gun} gün. Test hesaplarının teklifleri sayılmaz. Tahsilat açık: “ayrıldı”, “kesildi” ve “iade edildi” satırları gerçek bakiye hareketidir.`
+            : `Son ${ozet.gun} gün. Test hesaplarının teklifleri sayılmaz. Para hareketi yok: tutarlar, tahsilat başlasaydı alınacak ücrettir.`
+        }
       >
         Teklif ücretleri
       </PanelBaslik>
@@ -207,6 +215,27 @@ export default async function TeklifUcretleriSayfasi() {
         ) : (
           <p className="text-sm text-ink-72">Ayar satırı okunamadı.</p>
         )}
+      </PanelKart>
+
+      <PanelKart baslik="Bakiye ve tahsilat">
+        <p className="text-sm text-ink-72">
+          {tahsilatAcik
+            ? 'Tahsilat açık: ücretsiz dönem bittikten sonra verilen tekliflerin ücreti sağlayıcının bakiyesinden ayrılıyor.'
+            : 'Tahsilat kapalı: hiçbir teklif bakiye istemiyor, ücret ayrılmıyor.'}
+        </p>
+        {bakiye ? (
+          <p className="mt-2 text-sm text-ink-72">
+            Bakiyesi olan sağlayıcı: <span className="text-ink">{sayiMetni(bakiye.cuzdan)}</span>
+            {' · '}ödenmiş bakiye: <span className="text-ink">{tlMetni(bakiye.odenmis)}</span>
+            {' · '}hediye kredisi: <span className="text-ink">{tlMetni(bakiye.hediye)}</span>
+            {' · '}bekleyen tekliflere ayrılan:{' '}
+            <span className="text-ink">{tlMetni(bakiye.ayrilan)}</span>
+          </p>
+        ) : null}
+        <p className="mt-2 text-xs text-ink-72">
+          Bu bölüm salt okunurdur. Tahsilat anahtarı, bakiye yükleme ve iade için
+          ekran henüz yok; tahsilat bu sayfadan açılamaz.
+        </p>
       </PanelKart>
 
       <PanelKart baslik="Sıra ve kademe dağılımı">

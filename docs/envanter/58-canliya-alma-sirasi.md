@@ -1,6 +1,7 @@
 # 58 - Canliya alma sirasi: tur5-f ve revizyon-a
 
-Yazim: 1 Ocak 2027. Bu belge, Supabase odemesi yapilip iki proje yeniden
+Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (9. goc: teklif ucreti
+Asama B, 1. kisim). Bu belge, Supabase odemesi yapilip iki proje yeniden
 acildiginda izlenecek sirayi verir. Uretim `main` dalindadir (`ecb2544`).
 Bekleyen is iki daldadir: `tur5-f` (`05c7566`, 6 commit) ve onun uzerine
 kurulu `revizyon-a`.
@@ -29,7 +30,7 @@ yazilmaz.
 
 ## Kapsam
 
-### Gocler (8 dosya, bu sirayla uygulanir)
+### Gocler (9 dosya, bu sirayla uygulanir)
 
 | Dosya | Ne yapar | Dikkat |
 | --- | --- | --- |
@@ -41,6 +42,7 @@ yazilmaz.
 | `20261228100000_revizyon_r122_kayit_kaynagi.sql` | `signup_sources` ve kayit tetikleyicisi | Gizlilik ve KVKK sayfalarindaki birer madde Fahri onayi bekliyor |
 | `20261229100000_revizyon_r64_isletim_etiketleri.sql` | Uc etiket fonksiyonu | Yeni tablo yok |
 | `20270101100000_teklif_ucreti_asama_a.sql` | Teklif ucreti Asama A (golge): dort tablo, `quotes` tablosuna iki sutun, teklif ve alici satiri tetikleyicileri, alti RPC | Teklif eklemeyi ETKILER: kontenjani dolan talebe teklif reddedilir (`TU001`). Para hareketi yok. Ayrinti: `59-teklif-ucreti-tasarimi.md` |
+| `20270102100000_teklif_ucreti_asama_b_bakiye.sql` | Teklif ucreti Asama B, 1. kisim: saglayici bakiyesi, degismez defter, ucretin ayrilmasi / kesilmesi / iadesi | KAPALI gelir: tahsilat anahtari kapaliyken davranis Asama A ile aynidir, hicbir teklif bakiye istemez. `quotes` tablosuna durum degisimi tetikleyicisi ekler. Ayrinti: belge 59 bolum 5b |
 
 ### Edge fonksiyonu
 
@@ -51,8 +53,8 @@ ayrica dagitilir; `db push` fonksiyonu dagitmaz.
 
 | Tur | Dosyalar | Nerede | Beklenen |
 | --- | --- | --- | --- |
-| Kontrol | `asama45`, `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53` (`-kontrol.sql`) | Sahne ve uretim | Hepsi ESIT |
-| Davranis | `asama45b`, `asama46b`, `asama47b`, `asama48b`, `asama49b`, `asama50b`, `asama51b`, `asama52b`, `asama53b` | YALNIZ Sahne | Son satir "N GECTI / N"; 48b 72, 50b 20, 51b 21, 52b 26, 53b 101 (53b'de ozet satiri 999 numaralidir) |
+| Kontrol | `asama45`, `asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`, `asama54` (`-kontrol.sql`) | Sahne ve uretim | Hepsi ESIT. `asama54` K20 satiri (tahsilat acik mi) uretimde `false` olmali |
+| Davranis | `asama45b`, `asama46b`, `asama47b`, `asama48b`, `asama49b`, `asama50b`, `asama51b`, `asama52b`, `asama53b`, `asama54b` | YALNIZ Sahne | Son satir "N GECTI / N"; 48b 72, 50b 20, 51b 21, 52b 26, 53b 101, 54b 80 (53b ve 54b'de ozet satiri 999 numaralidir) |
 | Davranis (guncellenen) | `asama4`, `asama26b`, `asama28b`, `asama38b` | YALNIZ Sahne | Son satir "N GECTI / N"; asama4 44; asama26b 12 / 26 (beklenen, dosya basindaki nota bakiniz) |
 
 ## Adimlar
@@ -95,14 +97,14 @@ npx supabase@3 link --project-ref ukqhgspaallzjscjodbb
 npx supabase@3 migration list --remote
 ```
 
-Uzak tarafta eksik gorunen 8 dosya yukaridaki tabloyla ayni olmali. Baska bir
+Uzak tarafta eksik gorunen 9 dosya yukaridaki tabloyla ayni olmali. Baska bir
 dosya eksik ya da fazla gorunuyorsa DURULUR.
 
 ```
 npx supabase@3 db push --remote
 ```
 
-Komut uygulayacagi dosyalari listeler; liste 8 dosyaysa `y` yanitlanir.
+Komut uygulayacagi dosyalari listeler; liste 9 dosyaysa `y` yanitlanir.
 
 ### 2. Sahne testleri (Claude)
 
@@ -112,7 +114,8 @@ da eksik GECTI verirse DURULUR; uretime gecilmez.
 Teklif ucreti gocu teklif eklemeye tetikleyici ekledigi icin, teklif akisina
 dokunan onceki davranis dosyalari da (yukaridaki tablonun tamami) goc
 uygulandiktan SONRA kosulur. Yerel test veritabaninda goc oncesi ve sonrasi
-sonuclar aynidir (28 dosya, 742 GECTI).
+sonuclar aynidir (28 dosya, 742 GECTI). Asama B gocu tahsilat kapali geldigi
+icin bu sonuclari degistirmez (yerelde dogrulandi).
 
 ### 3. Onizleme turu (Claude, Sahne verisiyle)
 
@@ -161,6 +164,10 @@ Teklif ucreti (Asama A; Sahne fikstur hesaplariyla, ayrinti belge 59 bolum 7):
   dugmelerine basilmaz.
 - Sohbet ici teklifin musteriye giden e-postasinda ve anlik bildiriminde
   tutar yazmaz (sablon koddan okunur; gercek adrese e-posta gonderilmez).
+- Asama B kapali: `/admin/teklif-ucretleri` sayfasindaki "Bakiye ve
+  tahsilat" karti "Tahsilat kapali" der. Teklif pencerelerindeki ucret
+  kutusunda bakiyeyle ilgili satir CIKMAZ. Tahsilat anahtari Sahne'de de
+  acilmaz (acilirsa bakiyesi olmayan fikstur hesaplari teklif veremez).
 
 ### 4. Uretim veritabani
 
@@ -178,11 +185,12 @@ npx supabase@3 migration list --remote
 npx supabase@3 db push --remote
 ```
 
-Liste yine ayni 8 dosya olmali; degilse `n` yanitlanir ve DURULUR.
+Liste yine ayni 9 dosya olmali; degilse `n` yanitlanir ve DURULUR.
 
 Ardindan Claude uretimde YALNIZ kontrol dosyalarini calistirir (`asama45`,
-`asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`);
-hepsi ESIT olmali.
+`asama46`, `asama47`, `asama49`, `asama50`, `asama51`, `asama52`, `asama53`,
+`asama54`); hepsi ESIT olmali. `asama54` K20 satiri `false` gostermelidir
+(tahsilat kapali).
 
 ### 5. Edge fonksiyonu (uretim)
 
@@ -245,6 +253,10 @@ git checkout revizyon-a
   `ALTER TABLE public.quotes DISABLE TRIGGER trg_tu_teklif;` ve
   `ALTER TABLE public.quote_request_recipients DISABLE TRIGGER trg_tu_alici_teklif;`
   Goc her zamanki yolla (`db push`) uygulanir; SQL Editor'a yapistirilmaz.
+- Asama B gocunden sonra teklifin durumu degistirilemiyorsa (kabul, ret,
+  geri cekme): ayni yolla `ALTER TABLE public.quotes DISABLE TRIGGER
+  trg_tu_teklif_durum;` iceren bir goc uygulanir. Tahsilat zaten kapalidir;
+  bakiye tablolari bostur, baska adim gerekmez.
 
 ## Canliya cikis tarihine bagli isler
 
@@ -252,7 +264,8 @@ git checkout revizyon-a
   Canliya cikis tarihi `55-revizyon-kod-kaydi.md` dosyasina yazilir; ucretin
   baslayacagi gun bu tarihten 3 ay sonradir. O gune kadar teklif ucreti kodu,
   odeme kurulusu sozlesmesi, bakiye ve fatura akisi ile hukuk metinleri hazir
-  olmalidir.
+  olmalidir. Bakiye cekirdegi yazildi (Asama B, 1. kisim); tahsilat anahtari,
+  2. kisim (odeme, ekranlar, fatura) tamamlanmadan ACILMAZ.
 - Ucretsiz donemin son gunu (canliya cikis + 3 ay) `/admin/teklif-ucretleri`
   sayfasindan yazilir (adim 7). Yazilana kadar ucretsiz donem acik sayilir.
   Uretime SQL ile yazilmaz.

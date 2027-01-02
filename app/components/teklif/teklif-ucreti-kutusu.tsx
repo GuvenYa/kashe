@@ -8,6 +8,8 @@ import type { TeklifUcretiOnizleme } from '@/app/lib/teklif-ucreti';
  * TEKLIF UCRETI KUTUSU - teklif ver pencerelerinde (Teklif Topla yaniti ve
  * sohbet ici teklif). Saglayici teklifi yazmadan ONCE gorur: kacinci teklif,
  * ucret ne (Asama A'da "olacakti"), kontenjan, musteri hakkinda iki bilgi.
+ * Tahsilat aciksa (Asama B) ucretin bakiyeden ayrilacagini ve bakiyenin yetip
+ * yetmedigini de soyler.
  *
  * Veri tek RPC'den gelir (`teklif_ucreti_onizle`); burada hesap yapilmaz.
  * Onizleme alinamazsa kutu HIC cizilmez ve teklif akisi etkilenmez.
@@ -18,8 +20,8 @@ type Props = {
   alici?: string;
   /** Sohbet ici teklif. `alici` ile birlikte verilmez. */
   sohbet?: string;
-  /** Kontenjan doluysa ust bilesen gonder dugmesini kapatir. */
-  onKontenjan?: (dolu: boolean) => void;
+  /** Kontenjan doluysa ya da bakiye yetmiyorsa ust bilesen gonder dugmesini kapatir. */
+  onEngel?: (engelli: boolean) => void;
 };
 
 const tl = (n: number): string => `${new Intl.NumberFormat('tr-TR').format(n)} TL`;
@@ -46,9 +48,38 @@ function siraSatiri(v: TeklifUcretiOnizleme): string {
   return `Bu talebe ${v.verilen} teklif verildi; seninki ${v.sira ?? v.verilen + 1}. olacak.${sinir}`;
 }
 
+/** Tahsilat acik ve bakiye bu teklifin ucretine yetmiyor. */
+function bakiyeYetersiz(v: TeklifUcretiOnizleme): boolean {
+  return v.tahsilat && !!v.bakiye && !v.bakiye.yeterli;
+}
+
+/** Teklif gonderilemez: kontenjan dolu (yeni teklifte) ya da bakiye yetersiz. */
+function engelli(v: TeklifUcretiOnizleme): boolean {
+  return (v.dolu && !v.mevcut) || bakiyeYetersiz(v);
+}
+
+function bakiyeSatiri(v: TeklifUcretiOnizleme): string | null {
+  if (!v.tahsilat || !v.bakiye) return null;
+  if (v.bakiye.kullanilabilir === null) {
+    // Ekip uyesi: hesabin bakiyesi gosterilmez.
+    return v.bakiye.yeterli ? null : 'Hesabın bakiyesi bu teklifin ücretine yetmiyor.';
+  }
+  const bakiye = tl(v.bakiye.kullanilabilir);
+  return v.bakiye.yeterli
+    ? `Kullanılabilir bakiyen: ${bakiye}.`
+    : `Kullanılabilir bakiyen ${bakiye}; bu teklifin ücretine yetmiyor. Teklif verebilmek için bakiye yüklemen gerekiyor.`;
+}
+
 function ucretSatiri(v: TeklifUcretiOnizleme): string | null {
   if (v.ucret === null) return null;
   const ucret = tl(v.ucret);
+  if (v.tahsilat) {
+    return (
+      `Bu teklifin ücreti ${ucret}. Teklifi gönderdiğinde bu tutar bakiyenden ayrılır; ` +
+      'müşteri teklifini gördüğünde kesilir. Müşteri görmeden teklifin süresi dolarsa ' +
+      'ya da teklifi geri çekersen tutar bakiyene döner.'
+    );
+  }
   if (v.neden === 'lansman') {
     const bitis = v.ucretsizBitis ? gunMetni(v.ucretsizBitis) : null;
     return (
@@ -95,14 +126,14 @@ const KUTU = 'rounded-lg border px-4 py-3 text-sm leading-relaxed';
 const ETIKET =
   'block text-[10px] font-mono uppercase tracking-[0.16em] text-ink-72 mb-1.5';
 
-export function TeklifUcretiKutusu({ alici, sohbet, onKontenjan }: Props) {
+export function TeklifUcretiKutusu({ alici, sohbet, onEngel }: Props) {
   const [veri, setVeri] = useState<TeklifUcretiOnizleme | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
   // Geri cagri etki bagimliligi olmasin: her cizimde yeni fonksiyon gelebilir.
-  const bildir = useRef(onKontenjan);
+  const bildir = useRef(onEngel);
   useEffect(() => {
-    bildir.current = onKontenjan;
-  }, [onKontenjan]);
+    bildir.current = onEngel;
+  }, [onEngel]);
 
   useEffect(() => {
     let iptal = false;
@@ -111,7 +142,7 @@ export function TeklifUcretiKutusu({ alici, sohbet, onKontenjan }: Props) {
         if (iptal) return;
         setVeri(sonuc);
         setYuklendi(true);
-        bildir.current?.(!!sonuc && sonuc.dolu && !sonuc.mevcut);
+        bildir.current?.(!!sonuc && engelli(sonuc));
       })
       .catch(() => {
         if (!iptal) setYuklendi(true);
@@ -131,7 +162,31 @@ export function TeklifUcretiKutusu({ alici, sohbet, onKontenjan }: Props) {
   }
   if (!veri) return null;
 
+  const yetersiz = bakiyeYetersiz(veri);
+  const bakiye = bakiyeSatiri(veri);
+
   if (veri.mevcut) {
+    // Asama B: onceki teklif gorulmeden sona erdiyse ucret serbest kalmistir;
+    // yeni teklif ucreti yeniden ayirir.
+    if (veri.tahsilat && veri.ucret !== null) {
+      return (
+        <div
+          className={
+            yetersiz
+              ? `${KUTU} border-danger/30 bg-danger-08 text-danger`
+              : `${KUTU} border-brand-ink/25 bg-brand-ink-08 text-ink`
+          }
+          role={yetersiz ? 'alert' : undefined}
+        >
+          <span className={yetersiz ? `${ETIKET} text-danger` : ETIKET}>Teklif ücreti</span>
+          <p>
+            Bu işteki önceki teklifin müşteri görmeden sona erdi ve ücreti bakiyene
+            döndü. Yeni teklifi gönderdiğinde ücret ({tl(veri.ucret)}) yeniden ayrılır.
+          </p>
+          {bakiye && <p className="mt-1 font-medium">{bakiye}</p>}
+        </div>
+      );
+    }
     return (
       <div className={`${KUTU} border-line bg-paper text-ink-72`}>
         <span className={ETIKET}>Teklif ücreti</span>
@@ -160,6 +215,14 @@ export function TeklifUcretiKutusu({ alici, sohbet, onKontenjan }: Props) {
       <span className={ETIKET}>Teklif ücreti</span>
       <p>{siraSatiri(veri)}</p>
       {ucret && <p className="mt-1 font-medium">{ucret}</p>}
+      {bakiye && (
+        <p
+          className={yetersiz ? 'mt-1 font-medium text-danger' : 'mt-1 text-xs text-ink-72'}
+          role={yetersiz ? 'alert' : undefined}
+        >
+          {bakiye}
+        </p>
+      )}
       {dayanak && <p className="mt-1 text-xs text-ink-72">{dayanak}</p>}
       {musteri && (
         <p className="mt-2 pt-2 border-t border-brand-ink/15 text-xs text-ink-72">

@@ -78,8 +78,9 @@ export function TeklifVerModal({
   const erkenDoluyor = sonTarihtenOnceDolar(expiryKey, responseDeadline);
   const gecti = sonTarihGecti(responseDeadline);
   const [message, setMessage] = useState('');
-  // Teklif ucreti Asama A: kontenjan doluysa gonder dugmesi kapanir.
-  const [kontenjanDolu, setKontenjanDolu] = useState(false);
+  // Teklif ucreti: kontenjan doluysa ya da (tahsilat acikken) bakiye
+  // yetmiyorsa gonder dugmesi kapanir.
+  const [teklifEngelli, setTeklifEngelli] = useState(false);
 
   // Bütçe yumuşak sınır uyarısı (sadece paylaşıldıysa + üst sınır + tutar aşıyorsa)
   const parsedAmount = parseFloat(amount.replace(/\./g, '').replace(',', '.'));
@@ -193,8 +194,8 @@ export function TeklifVerModal({
               )}
             </p>
           )}
-          {/* Teklif ucreti: sira, ucret, kontenjan (Asama A: golge) */}
-          <TeklifUcretiKutusu alici={recipientId} onKontenjan={setKontenjanDolu} />
+          {/* Teklif ucreti: sira, ucret, kontenjan, bakiye */}
+          <TeklifUcretiKutusu alici={recipientId} onEngel={setTeklifEngelli} />
 
           {/* Fiyat */}
           <div>
@@ -330,7 +331,7 @@ export function TeklifVerModal({
             </button>
             <button
               type="submit"
-              disabled={isPending || kontenjanDolu}
+              disabled={isPending || teklifEngelli}
               className="px-5 py-2.5 bg-brand-ink text-paper rounded-lg font-display font-semibold hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-brand-ink)] disabled:opacity-50 transition-all"
             >
               {isPending ? 'Gönderiliyor...' : 'Teklifi gönder'}

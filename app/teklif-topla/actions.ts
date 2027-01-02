@@ -21,6 +21,8 @@ import { talepButceleri } from '@/app/lib/talep-butcesi';
 import { istanbulGunu } from '@/app/lib/tarih';
 import { teklifYonlendirmeleri } from '@/app/lib/teklif-yonlendirme';
 import {
+  BAKIYE_YETERSIZ_KODU,
+  BAKIYE_YETERSIZ_METNI,
   KONTENJAN_DOLU_KODU,
   KONTENJAN_DOLU_METNI,
   teklifUcretiOnizle,
@@ -423,6 +425,11 @@ export async function submitOffer(
   if (ucretOnizleme && ucretOnizleme.dolu && !ucretOnizleme.mevcut) {
     return { success: false, error: KONTENJAN_DOLU_METNI };
   }
+  // Asama B (tahsilat acikken): bakiye ucrete yetmiyorsa da burada durulur
+  // (veritabani teklifi reddeder: TU002).
+  if (ucretOnizleme?.tahsilat && ucretOnizleme.bakiye && !ucretOnizleme.bakiye.yeterli) {
+    return { success: false, error: BAKIYE_YETERSIZ_METNI };
+  }
 
   let conversationId: string;
 
@@ -572,6 +579,9 @@ export async function submitOffer(
   if (quoteError || !quote) {
     if (quoteError?.code === KONTENJAN_DOLU_KODU) {
       return { success: false, error: KONTENJAN_DOLU_METNI };
+    }
+    if (quoteError?.code === BAKIYE_YETERSIZ_KODU) {
+      return { success: false, error: BAKIYE_YETERSIZ_METNI };
     }
     return {
       success: false,
