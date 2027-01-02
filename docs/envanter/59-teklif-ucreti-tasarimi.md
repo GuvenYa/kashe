@@ -1,7 +1,7 @@
 # 59 - Teklif ucreti: veritabani ve ekran tasarimi
 
 Yazim: 1 Ocak 2027. Son guncelleme: 2 Ocak 2027 (Asama B: bakiye cekirdegi
-ve bakiye ekranlari).
+ve bakiye ekranlari; teklifsiz yazisma kapisi).
 
 Durum: Asama A'nin veritabani kismi ve ekranlari yazildi. Asama B'nin odeme
 kurulusuna bagli OLMAYAN cekirdegi de yazildi: saglayici bakiyesi, degismez
@@ -10,8 +10,10 @@ KAPALI gelir (tahsilat anahtari kapali); kapaliyken davranis Asama A ile
 aynidir. Hepsi dalda; Sahne ve uretime uygulanmadi. Veritabani yerel test
 veritabaninda sinandi; ekranlar tarayicida DENENMEDI (iki veritabani da
 kapali). Saglayicinin bakiye sayfasi ile yoneticinin bakiye, iade ve tahsilat
-anahtari ekrani da yazildi. Asama B'nin kalani (odeme kurulusu ve cevrim ici
-yukleme, fatura, iletisim kapisi) yazilmadi. Is kurallarinin gerekcesi ve Armut
+anahtari ekrani da yazildi. Saglayicinin teklif vermeden musteriye yazabildigi
+yollari kapatan goc de yazildi (bolum 6b). Asama B'nin kalani (odeme kurulusu
+ve cevrim ici yukleme, fatura, iletisim kapisi) yazilmadi. Is kurallarinin
+gerekcesi ve Armut
 karsilastirmasi "Armut'un gelir modeli ve Kashe teklif ucreti onerisi"
 belgesindedir.
 
@@ -387,7 +389,9 @@ Yonetici fonksiyonlarinin hepsi `admin_audit_log`'a yazar. Odeme kurulusu
 baglanana kadar odenmis bakiye yalniz `bakiye_yukle` ile (ornegin havale
 dekontuyla) yuklenir.
 
-Hata kodlari: `TU001` kontenjan doldu (Asama A), `TU002` bakiye yetersiz.
+Hata kodlari: `TU001` kontenjan doldu (Asama A), `TU002` bakiye yetersiz,
+`TU003` kapali sohbete yazma / baglama, `TU004` sohbet alanlari talepten
+farkli (son ikisi bolum 6b).
 
 ## 6. Iletisim kapisi (Asama B, 2. kisim)
 
@@ -400,12 +404,136 @@ suzgec aynen calisir; boylece ucret odenmeden iletisim kurulamaz.
 Yazilmadi; mesaj suzgecinin kapanmasi KVKK acisindan Fahri'nin yanitini
 bekliyor.
 
-Ayni kisimda ele alinacak bir acik: saglayici, Teklif Topla alicisi oldugu
-musteriyle sohbeti uygulamada ancak teklif vererek acar; ancak veritabani
-kurali sohbeti teklif olmadan acmaya da izin verir. Dogrudan API cagrisiyla
-sohbet acip fiyati duz mesajla yazan saglayici ucret odemez. Uygulamada
-boyle bir yol yok; tahsilat acilmadan once veritabani tarafinda da
-kapatilmalidir.
+Teklif vermeden sohbet acip yazma yolu 2 Ocak 2027'de kapatildi (bolum 6b).
+Iletisim kapisinin bundan sonraki kapsami, bolum 6b'nin sonundaki "Kalan
+yollar" listesidir.
+
+## 6b. Teklifsiz yazisma kapisi (yazildi)
+
+Goc: `20270103100000_teklif_ucreti_teklifsiz_yazisma.sql`. Tahsilat
+anahtarindan bagimsizdir; uygulandigi anda yururluktedir (ucretsiz donemde
+de). Dalda; Sahne ve uretime uygulanmadi.
+
+### Acik neydi
+
+Teklif Topla talebinin alicisi olan saglayici, musteriyle sohbeti uygulamada
+ancak teklif vererek acar. Veritabani ise sohbet satirini teklif olmadan
+acmaya izin veriyordu (`conversations_insert_teklif_topla_alicisi`). Dogrudan
+API cagrisi yapan saglayici, teklif ucreti dogmadan dort yoldan musteriye
+icerik ulastirabiliyordu:
+
+1. Actigi sohbete duz mesaj ya da dosya yazarak (musteriye bildirim ve
+   200 karakterlik onizlemeli e-posta gider).
+2. Sohbetin serbest metin alanlarina (yer, brief; sayi olarak kisi sayisi ve
+   saat) yazarak. Bu alanlar musterinin sohbet sayfasinda gorunur; "Yeni
+   talep" karti da yeri tasir.
+3. Ajanssa: sohbete teklif dosyasi baglayip gondererek (baslik, sohbete sistem
+   mesaji ve musteriye bildirim olarak gider; teklif dosyasi ucret dogurmaz).
+4. Ajanssa: sohbete ekip uyesi atayarak (sohbete "... talebinizle ilgilenmek
+   uzere eklendi" mesaji yazilir).
+
+### Kural
+
+Saglayicinin KENDI actigi sohbet, icinde saglayicinin bir teklifi ya da
+musteri tarafinin bir mesaji olana kadar KAPALIDIR. Kapali sohbete saglayici
+tarafi icerik koyamaz:
+
+- duz mesaj ve dosya eklenemez (`TU003`),
+- teklif dosyasi baglanamaz (`TU003`),
+- ekip uyesi atanamaz (`TU003`).
+
+Teklif her zaman eklenebilir; ucretini Asama A / B uygular. Uygulamanin
+teklif akisi (sohbet -> teklif -> not mesaji -> teklif mesaji) kurala uyar.
+
+Saglayici, sohbetin tanitici alanlarini yalniz alicisi oldugu bir talebin
+degerleriyle yazabilir (`TU004`):
+
+| Alan | Saglayici ne yazabilir |
+| --- | --- |
+| Tarih, etkinlik turu, brief, etkinlik bagi | Talepteki degerin aynisi |
+| Yer | Talebin konum metninin bir parcasi ya da bos (uygulama metni kirpip 200 karaktere keser) |
+| Butce araligi | Talebin butcesinden hesaplanan aralik, bos ya da (butce paylasiliyorsa) `open` |
+| Kisi sayisi, baslangic ve bitis saati | Yalniz bosaltabilir |
+| Talep turu | Yalniz `quote` |
+
+Degisen alanlarin hepsi AYNI talepten gelmelidir. Musteri tarafi (musteri ve
+kurumunun yoneticisi) alanlari eskisi gibi serbestce yazar.
+
+Saglayicinin actigi sohbetin olusturma ve son mesaj zamani sunucu saatidir:
+sohbet ileri tarihli acilip musterinin listesinin basina sabitlenemez.
+
+Kapsam disi: musterinin actigi sohbetler, bu gocten once acilmis butun
+sohbetler (isaret `false` dogar) ve oturumsuz islemler (sistem, zamanlanmis
+isler, servis rolu).
+
+### Veri modeli
+
+`conversations.opened_by_provider` (boolean, varsayilan `false`): satiri
+saglayici tarafi mi ekledi. Istemci secemez: ekleme tetikleyicisi degeri
+oturumdan belirler; sutunun guncelleme yetkisi yoktur.
+
+Isaret sutunu yerine "sohbette musteri mesaji ve teklif yok" olcutu tek basina
+kullanilamadi: musterinin actigi ama icinde henuz mesaj olmayan sohbetler ve
+tohum / test verisindeki bos sohbetler de kapali sayilirdi (onceki uc davranis
+dosyasi, sistemin actigi bos sohbete teklif dosyasi baglar; o olcut bunlari
+reddederdi). Isaret sayesinde kural yalniz bu gocten sonra saglayicinin actigi
+sohbetlere uygulanir; uretimdeki hicbir sohbet etkilenmez.
+
+| Nesne | Is |
+| --- | --- |
+| `fn_tu_sohbet_kapali(sohbet)` | Saglayici acti, teklif yok, gondereni saglayici olmayan mesaj yok |
+| `fn_tu_butce_araligi(paylas, alt, ust)` | Talebin butcesinden aralik anahtari; uygulamadaki `budgetToRangeKey` ile ayni esikler |
+| `trg_tu_sohbet_ekleme`, `trg_tu_sohbet_guncelleme` (conversations) | Isareti yazar; saglayicinin yazdigi alanlari talebe gore dogrular |
+| `trg_tu_teklifsiz_mesaj` (messages) | Kapali sohbete saglayicinin duz mesaj ve dosyasini reddeder |
+| `trg_tu_teklif_dosyasi_sohbeti` (proposals) | Kapali sohbete teklif dosyasi baglanmasini reddeder |
+| `trg_tu_atama_sohbeti` (conversation_assignees) | Kapali sohbete ekip atamasini reddeder |
+
+Sohbete yazilan butun sistem mesajlarinin gondereni saglayicidir (teklif
+durumu, teklif dosyasi, atama); gondereni saglayici olmayan her mesaj musteri
+tarafindandir. Bu yuzden saglayicinin kendi mesajlari sohbeti acmaz.
+
+### Uygulama
+
+Akis degismedi; eski uygulama koduyla da uyumludur (uygulamanin yazdigi
+degerler kurala uyar). Eklenen yalniz hata iletileridir
+(`app/lib/teklif-ucreti.ts`): mesaj ve dosya gonderiminde ve ekip atamasinda
+`TU003`, sohbet acilirken `TU004`. Arayuzde `TU003` yalniz yarim kalmis bir
+teklif denemesinden kalan bos sohbette gorulebilir.
+
+### Kalan yollar (bilerek kapsam disi; karar bekliyor)
+
+Bu goc yalniz "hic teklif vermeden" icerik ulastirma yollarini kapatir.
+Asagidakiler aciktir; cogu normal arayuzden yapilabilir ve tahsilat acilmadan
+once karara baglanmalidir.
+
+| No | Yol | Bugunku onlem |
+| --- | --- | --- |
+| 1 | Teklif verip (ucret ayrilir) notuna ya da sonraki mesaja iletisim bilgisi yazmak, musteri gormeden teklifi geri cekmek: ucret serbest kalir, mesaj musteride kalir | Mesajdaki iletisim bilgisi yoneticiye otomatik bildirilir (Duzeltme 40). Uygulamanin icerik suzgeci sohbet mesajlarini keser; teklif notu ve teklifin aciklamasi suzgecten GECMEZ |
+| 2 | Teklif notu musteriye e-postada 200 karakterlik onizlemeyle gider; musteri Kashe'ye girmeden okur, gorulme kaydi olusmaz | Yok |
+| 3 | Hic gorulmeden geri cekilen ya da suresi dolan teklifin tutari ve aciklamasi musteriye gorunmeye devam eder | Yok |
+| 4 | Onceki isten sohbeti olan saglayici, yeni talebe teklif vermeden eski sohbetten yazabilir | Icerik suzgeci ve otomatik bildirim |
+| 5 | Musterinin dogrudan actigi sohbette saglayici fiyati duz mesajla yazabilir (dogrudan teklif ucretlidir ama teklif vermek zorunlu degildir) | Icerik suzgeci ve otomatik bildirim |
+| 6 | Saglayicinin actigi bos sohbet musterinin mesaj listesinde gorunur (icinde yalniz musterinin kendi talep bilgisi vardir). Musteri yazarsa sohbet acilir | Kapali sohbete icerik konamaz; bildirim ve e-posta gitmez; sohbet listenin basina sabitlenemez |
+| 7 | Ajans, musterinin yazdigi sohbette teklif yerine ucretsiz teklif dosyasi gonderebilir (bolum 1, karar 3). `proposal_create` fonksiyonunun alici argumani dogrulanmiyor (uygulama hep bos gonderir; aliciya bildirim gitmez) | Karar 3; arguman kucuk bir sikilastirma adayi |
+| 8 | Talep sahibi yayinda bir saglayiciysa (or. ajans), alici saglayici ona profil sayfasindan MUSTERI olarak yazabilir; ters yonde ayri bir sohbet acilir | Icerik suzgeci ve otomatik bildirim |
+
+Oneri (Claude; onay bekliyor): "saglayicinin yazdigi icerik, ucret kesilmeden
+musteriye ulasmaz".
+
+- Saglayici, musteri teklifi gorene ya da sohbete yazana kadar duz mesaj ve
+  dosya gonderemez; teklif notu ayri mesaj olarak degil teklifin icinde
+  tasinir (1 ve 2 kapanir).
+- Hic gorulmeden geri cekilen ya da suresi dolan teklifin icerigi musteriye
+  gosterilmez (3 kapanir).
+- Teklif notu ve aciklamasi da icerik suzgecinden gecer.
+- 4, 5 ve 8 urun kararidir: saglayici eski sohbetten, musterinin actigi
+  sohbetten ya da talep sahibinin profilinden teklif vermeden yazabilsin mi.
+  Armut'ta yazamaz.
+- 6 icin: teklifle sohbetin tek islemde acilmasi (tek fonksiyon) ya da kapali
+  sohbetin musteriden gizlenmesi. Riski dusuk; digerlerinden sonra.
+
+Bu oneri saglayicinin bugun yapabildigi bir seyi (teklifin yanina serbest
+mesaj) kisitladigi icin kurucu karari olmadan uygulanmadi.
 
 ## 7. Ekranlar (Asama A - yazildi, tarayicida denenmedi)
 
@@ -571,6 +699,40 @@ kimligiyle yapilan gercek cagrilarla karsilastirildi: hepsi tutuyor. Tutar
 okuyucu sinir degerleriyle ve 100.000 rastgele tutarla denendi. Sayfalar
 TARAYICIDA DENENMEDI.
 
+### Teklifsiz yazisma kapisi
+
+`asama55-teklifsiz-yazisma-kontrol.sql` (dal ve uretim, salt okuma): 10
+kontrol (isaret sutunu ve yetkisi, bes tetikleyici, izlenen on sutun, fonksiyon
+yetkileri, search_path; uc tutarlilik denetimi: kapali sohbette duz mesaj,
+teklif dosyasi bagi ve ekip atamasi yok) ve 2 bilgi satiri. Hepsi ESIT.
+
+`asama55b-teklifsiz-yazisma-davranis.sql` (YALNIZ Sahne; tek islem, sonda
+ROLLBACK): 96 test. Son satir `999|OZET|96 GECTI / 96`. Bolumler: kapi (mesaj
+ve dosya), alanlar sohbet acarken, alanlar var olan sohbette, ajans (teklif
+dosyasi ve ekip atamasi), yardimcilar.
+
+2 Ocak 2027'de yerel test veritabaninda alinan sonuclar:
+
+| Denetim | Sonuc |
+| --- | --- |
+| Goc iki kez ust uste uygulandi | Hatasiz |
+| `asama55` (iki veritabaninda) | 10 ESIT |
+| `asama55b` (iki veritabaninda; sonrasinda iz yok) | 96 GECTI / 96 |
+| `asama53`, `asama53b`, `asama54`, `asama54b`, bu gocten sonra | 15 ESIT; 101 GECTI / 101; 19 ESIT; 80 GECTI / 80 |
+| Onceki 28 davranis dosyasi, bu gocten sonra | Ayni: 742 GECTI; `asama26b` 12 / 26 (beklenen) |
+| Goc zinciri ve uc ucret gocu uygulanmis bos veritabanina Sahne tohumlari | Yuklendi; butun dosyalar ayni sonucu verdi |
+| Degisim denemesi: goc 63 ayri bicimde bozuldu | 63'u de yakalandi |
+| Uygulamanin sohbet yazimi (submitOffer) tohumdaki 29 yanitlanmamis alici icin birebir benzetildi; yer, butce, brief ve etkinlik bagi cesitlendirildi | 29'u da kabul edildi (22 yeni sohbet, 7 guncelleme) |
+
+Ilk denemede onceki iki davranis dosyasi (`asama35b`, `asama36b`) kaldi: butce
+paylasilan talepte sohbetin butce araligini bosaltiyorlardi ve kural bunu
+reddediyordu. Kural, araligin bosaltilmasina izin verecek bicimde duzeltildi
+(bos deger bilgi tasimaz). Bu iki dosya uygulamanin guncelleme satirini
+yazdigi icin, kuralin uygulamayla uyumunun da kanitidir.
+
+Uygulama (2 Ocak 2027): tsc 0 hata; eslint 0 hata (3 dosya; 2 uyari bu turdan
+once de vardi). Tarayicida DENENMEDI.
+
 ## 9. Acik sorular
 
 | Soru | Kime |
@@ -582,7 +744,8 @@ TARAYICIDA DENENMEDI.
 | Mesaj suzgecinin ucret kesilen sohbette kapanmasi KVKK acisindan uygun mu | Fahri |
 | Odenmis bakiyesi olan saglayici hesabini sildirmek isterse surec (once geri odeme) | Fahri |
 | Cevrim ici yukleme gelene kadar bakiye nasil yuklenecek (bakiye sayfasi gecici olarak info@kashe.net adresine yonlendiriyor) | Guven, Fahri |
-| Saglayicinin teklif vermeden (dogrudan API ile) sohbet acip mesajla fiyat vermesi | Claude (2. kisim) |
+| Teklif verildikten sonra ucret kesilmeden icerigin musteriye ulasmasi (bolum 6b, kalan yollar 1 - 3): onerilen kural uygulansin mi | Guven |
+| Eski sohbeti olan saglayici yeni talebe teklif vermeden yazabilsin mi; musterinin actigi sohbette teklif zorunlu olsun mu (bolum 6b, kalan yollar 4, 5 ve 8) | Guven, Fahri |
 
 Kapanan sorular (1 Ocak 2027): kategori referans tutari, "herkese gonder"
 ust siniri, ajansin yanit bicimi - bkz. bolum 1.
@@ -591,6 +754,9 @@ Kapanan sorular (2 Ocak 2027, Guven): Asama B kurallari yazildigi haliyle
 onaylandi. Ayrilan tutar teklifin gecerlilik suresi dolunca ya da teklif geri
 cekilince serbest kalir; "yanit suresinden 7 gun sonra" ve "talep iptalinde
 hemen" serbest birakma uygulanmaz.
+
+Kapanan sorular (2 Ocak 2027, Claude): saglayicinin teklif vermeden sohbet
+acip yazmasi veritabaninda kapatildi (bolum 6b).
 
 ## 10. Siradaki adimlar
 
@@ -601,8 +767,10 @@ hemen" serbest birakma uygulanmaz.
 2. Canliya cikistan sonra ilk ay sonunda olcumler finansal modele yazilir.
 3. Asama B, 1. kisim: goc diger gocle birlikte uygulanir; tahsilat kapali
    kalir. Uretimde `asama54` K20 satiri `false` gostermelidir.
-4. Asama B'nin kalani (acik sorular yanitlandiktan sonra): odeme kurulusu ve
-   cevrim ici yukleme, fatura, iletisim kapisi, teklifsiz mesaj yolunun
-   kapatilmasi, `/bakiye` icin menu baglantisi, tahsilat baslangicinin
-   saglayicilara duyurulmasi. Hepsi ucretsiz 3 ay bitmeden hazir olmalidir;
-   tahsilat anahtari en son acilir.
+4. Teklifsiz yazisma kapisi: goc digerleriyle birlikte uygulanir. Sahne'de
+   `asama55` ve `asama55b`, uretimde `asama55` kosulur (K01 - K10 ESIT).
+5. Asama B'nin kalani (acik sorular yanitlandiktan sonra): odeme kurulusu ve
+   cevrim ici yukleme, fatura, iletisim kapisi (bolum 6b'deki kalan yollar),
+   `/bakiye` icin menu baglantisi, tahsilat baslangicinin saglayicilara
+   duyurulmasi. Hepsi ucretsiz 3 ay bitmeden hazir olmalidir; tahsilat
+   anahtari en son acilir.

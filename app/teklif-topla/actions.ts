@@ -25,6 +25,8 @@ import {
   BAKIYE_YETERSIZ_METNI,
   KONTENJAN_DOLU_KODU,
   KONTENJAN_DOLU_METNI,
+  SOHBET_ALANI_KODU,
+  SOHBET_ALANI_METNI,
   teklifUcretiOnizle,
 } from '@/app/lib/teklif-ucreti';
 
@@ -513,6 +515,10 @@ export async function submitOffer(
       .single();
 
     if (convError || !newConv) {
+      // Sohbet alanlari talepten farkliysa veritabani reddeder (TU004).
+      if (convError?.code === SOHBET_ALANI_KODU) {
+        return { success: false, error: SOHBET_ALANI_METNI };
+      }
       return {
         success: false,
         error: 'Konuşma açılamadı: ' + (convError?.message ?? 'bilinmeyen'),

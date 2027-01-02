@@ -35,6 +35,28 @@ export const BAKIYE_YETERSIZ_KODU = 'TU002';
 export const BAKIYE_YETERSIZ_METNI =
   'Bakiyen bu teklifin ücretine yetmiyor. Teklif verebilmek için bakiye yüklemen gerekiyor.';
 
+/**
+ * Teklifsiz yazisma kapisi (goc 20270103100000). Saglayicinin kendi actigi
+ * sohbet, icinde teklifi ya da musteri tarafinin mesaji olana kadar kapalidir:
+ * duz mesaj, dosya, teklif dosyasi bagi ve ekip atamasi reddedilir.
+ */
+export const TEKLIFSIZ_YAZISMA_KODU = 'TU003';
+
+export const TEKLIFSIZ_YAZISMA_METNI =
+  'Bu sohbette yazabilmek için önce teklif göndermen gerekiyor.';
+
+export const TEKLIFSIZ_ATAMA_METNI =
+  'Bu sohbete ekip üyesi atayabilmek için önce teklif göndermen gerekiyor.';
+
+/**
+ * Saglayici sohbetin tanitici alanlarini yalniz yanitladigi talebin
+ * degerleriyle yazabilir (fn_tu_sohbet_alanlari).
+ */
+export const SOHBET_ALANI_KODU = 'TU004';
+
+export const SOHBET_ALANI_METNI =
+  'Konuşma açılamadı: talep az önce değişmiş olabilir. Sayfayı yenileyip yeniden dene.';
+
 export type TeklifUcretiOnizleme = {
   tur: 'teklif_topla' | 'dogrudan';
   /** Bu ise daha once teklif verilmis: yeni teklif ucret dogurmaz. */

@@ -39,6 +39,11 @@ import {
 } from '@/app/lib/email/templates';
 import { sendPushToUser } from '@/app/lib/push-server';
 import { bildirimAdi } from '@/app/lib/kamu-adi';
+import {
+  TEKLIFSIZ_ATAMA_METNI,
+  TEKLIFSIZ_YAZISMA_KODU,
+  TEKLIFSIZ_YAZISMA_METNI,
+} from '@/app/lib/teklif-ucreti';
 
 export type MessagingActionResult = {
   success: boolean;
@@ -699,6 +704,10 @@ export async function sendMessage(
   });
 
   if (error) {
+    // Teklifsiz yazisma kapisi: teklif verilmeden acilmis sohbet (TU003).
+    if (error.code === TEKLIFSIZ_YAZISMA_KODU) {
+      return { success: false, error: TEKLIFSIZ_YAZISMA_METNI };
+    }
     return { success: false, error: 'Mesaj gönderilemedi: ' + error.message };
   }
 
@@ -874,6 +883,9 @@ export async function assignConversation(
   });
 
   if (error) {
+    if (error.code === TEKLIFSIZ_YAZISMA_KODU) {
+      return { success: false, error: TEKLIFSIZ_ATAMA_METNI };
+    }
     if (error.code !== '23505') {
       return { success: false, error: 'Atama yapılamadı: ' + error.message };
     }
@@ -1026,6 +1038,9 @@ export async function sendMessageWithAttachment(
 
   if (error) {
     await supabase.storage.from('message-attachments').remove([attachment.path]);
+    if (error.code === TEKLIFSIZ_YAZISMA_KODU) {
+      return { success: false, error: TEKLIFSIZ_YAZISMA_METNI };
+    }
     return { success: false, error: 'Dosya gönderilemedi: ' + error.message };
   }
 

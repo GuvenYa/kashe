@@ -531,3 +531,77 @@ Sinir: sayfalar tarayicida DENENMEDI. Sahne'deki tek yonetici Fahri'nin
 rehber hesabi oldugu icin yonetici dugmeleri onizleme turunda da denenmez;
 ilk gercek deneme Guven'in uretimdeki yonetici hesabiyla, kendi test
 saglayicisi uzerinde olur.
+
+## Teklifsiz yazisma kapisi (2 Ocak 2027)
+
+Ayrinti: `59-teklif-ucreti-tasarimi.md` bolum 6b. Goc:
+`20270103100000_teklif_ucreti_teklifsiz_yazisma.sql`. Tahsilat anahtarindan
+bagimsizdir; uygulandigi anda yururluktedir.
+
+### Neden
+
+Teklif Topla alicisi olan saglayici, uygulamada musteriyle sohbeti ancak
+teklif vererek acar; veritabani ise sohbeti teklif olmadan acmaya ve o sohbete
+yazmaya izin veriyordu. Dogrudan API cagrisiyla fiyat ve iletisim bilgisi,
+teklif ucreti dogmadan musteriye ulasabiliyordu (duz mesaj, dosya, sohbetin
+serbest metin alanlari; ajanslar icin teklif dosyasi ve ekip atamasi).
+
+### Ne eklendi
+
+- `conversations.opened_by_provider`: satiri saglayici tarafi mi ekledi.
+  Istemci secemez ve degistiremez.
+- Kapali sohbet: saglayici acti, icinde teklif yok, musteri tarafi yazmadi.
+  Kapali sohbete saglayici duz mesaj ve dosya yazamaz, teklif dosyasi
+  baglayamaz, ekip uyesi atayamaz (`TU003`).
+- Saglayici sohbetin tanitici alanlarini yalniz alicisi oldugu talebin
+  degerleriyle yazabilir; kisi sayisi ve saati yalniz bosaltabilir (`TU004`).
+- Saglayicinin actigi sohbetin olusturma ve son mesaj zamani sunucu saatidir
+  (ileri tarihli acilip musterinin listesinin basina sabitlenemez).
+- Bes tetikleyici (`conversations` iki, `messages`, `proposals`,
+  `conversation_assignees`), iki yardimci fonksiyon.
+- Uygulama: `TU003` ve `TU004` icin Turkce iletiler
+  (`app/lib/teklif-ucreti.ts`, `app/mesajlar/actions.ts`,
+  `app/teklif-topla/actions.ts`). Akis degismedi.
+- `asama55-teklifsiz-yazisma-kontrol.sql` (10 kontrol),
+  `asama55b-teklifsiz-yazisma-davranis.sql` (96 test).
+
+### Kararlar (Claude)
+
+- Kural yalniz bu gocten sonra saglayicinin actigi sohbetlere uygulanir
+  (isaret sutunu). Uretimdeki hicbir sohbet etkilenmez; musterinin actigi
+  sohbetlerde davranis aynidir.
+- Sohbeti teklif ya da musteri tarafinin mesaji acar. Saglayicinin kendi
+  mesajlari (sistem mesajlari dahil) acmaz. Teklif geri cekilse de sohbet acik
+  kalir (bilinen sinir).
+- Yer icin birebir esitlik yerine "talebin konum metninin parcasi" arandi;
+  butce araligi bos ya da (butce paylasiliyorsa) `open` da olabilir.
+  Uygulamanin kirpma ve yedek davranislari yuzunden mesru bir teklifin
+  reddedilmemesi icin.
+- Teklif verildikten sonra ucret kesilmeden icerigin musteriye ulastigi yollar
+  (teklif notu ve e-posta onizlemesi, gorulmeden geri cekilen teklifin
+  icerigi, eski sohbetten yazma) BILEREK kapatilmadi: saglayicinin bugun
+  yapabildigi bir seyi kisitlar, kurucu karari gerekir. Liste ve oneri belge
+  59 bolum 6b'de.
+
+### Davranis degisikligi
+
+Arayuzde gorunen tek degisiklik: yarim kalmis bir teklif denemesinden kalan
+bos sohbette saglayici mesaj yazmak isterse "Bu sohbette yazabilmek icin once
+teklif gondermen gerekiyor" iletisini gorur. Eski uygulama kodu yeni
+veritabaniyla uyumludur.
+
+### Yerel dogrulama
+
+Goc iki kez ust uste hatasiz; `asama55` 10 ESIT; `asama55b` 96 GECTI / 96
+(iz birakmadan); `asama53` 15 ESIT, `asama53b` 101 / 101, `asama54` 19 ESIT,
+`asama54b` 80 / 80; onceki 28 davranis dosyasi ayni (742 GECTI); sifirdan
+kurulan zincire tohumlar yuklendi; 63 degisim denemesinin 63'u yakalandi.
+Uygulamanin sohbet yazimi tohumdaki 29 yanitlanmamis alici icin birebir
+benzetildi (yer, butce, brief, etkinlik bagi cesitlendirilerek): 29'u da kabul
+edildi. tsc 0 hata; eslint 0 hata (2 uyari bu turdan once de vardi).
+
+Ilk denemede `asama35b` ve `asama36b` kaldi (butce araligini bosaltan
+guncelleme reddediliyordu); kural duzeltildi, ikisi de gecti.
+
+Sinir: tarayicida DENENMEDI. Uygulamanin yazdigi satirlarin kabul edildigi
+yerelde benzetimle gosterildi; gercek akis onizleme turunda denenecek.
